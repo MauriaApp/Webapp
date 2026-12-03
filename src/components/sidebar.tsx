@@ -41,7 +41,6 @@ import { useTranslation } from "react-i18next";
 import { applyLocale, readInitialLocale } from "@/lib/utils/translations";
 
 const aurionURL = "https://aurion.junia.com";
-const juniaLearningURL = "https://junia-learning.com";
 const githubURL = "https://github.com/MauriaApp";
 // const preprodURL = "https://mauria-preprod.fly.dev";
 
@@ -174,8 +173,18 @@ export default function Sidebar() {
                             onClick={() => handleNavigate("/internships")}
                         >
                             <Briefcase className="h-5 w-5" />
+                            {t("sidebar.actions.internships")}
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
+                            onClick={() => handleNavigate("/learning")}
+                        >
+                            <Book className="h-5 w-5" />
                             <span className="inline-flex items-center gap-1.5">
-                                {t("sidebar.actions.internships")}
+                                {t("sidebar.actions.juniaLearning")}
                                 <Badge
                                     variant="secondary"
                                     className="px-1.5 py-0 text-[10px] font-semibold"
@@ -193,21 +202,6 @@ export default function Sidebar() {
                         >
                             <ThumbsDown className="h-5 w-5" />
                             {t("sidebar.actions.aurion")}
-                            <div className="justify-end flex-1 flex pr-2 text-muted-foreground transition-colors group-hover:text-accent-foreground">
-                                <ArrowDownRightFromSquare className="size-4!" />
-                            </div>
-                        </Button>
-
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
-                            onClick={() =>
-                                window.open(juniaLearningURL, "_blank")
-                            }
-                        >
-                            <Book className="h-5 w-5" />
-                            {t("sidebar.actions.juniaLearning")}
                             <div className="justify-end flex-1 flex pr-2 text-muted-foreground transition-colors group-hover:text-accent-foreground">
                                 <ArrowDownRightFromSquare className="size-4!" />
                             </div>

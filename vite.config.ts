@@ -19,7 +19,20 @@ export default defineConfig(() => {
             rollupOptions: {
                 output: {
                     entryFileNames: "assets/mauriajs.js",
-                    assetFileNames: "assets/mauriacss[extname]",
+                    // The stylesheet keeps its fixed name (native shell and
+                    // Cloudflare purge target it); anything else — the pdf.js
+                    // worker, future fonts or images — stays content-hashed so
+                    // two assets can never overwrite each other.
+                    assetFileNames: (asset) => {
+                        const name = asset.names[0] ?? "";
+                        if (name.endsWith(".css")) return "assets/mauriacss.css";
+                        // nginx has no MIME type for .mjs and serves it as
+                        // octet-stream, which module workers refuse to load:
+                        // the pdf.js worker ships with a .js name instead.
+                        return name.endsWith(".mjs")
+                            ? "assets/[name]-[hash].js"
+                            : "assets/[name]-[hash][extname]";
+                    },
                 },
             },
         },
