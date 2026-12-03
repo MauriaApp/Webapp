@@ -950,7 +950,8 @@
     "zoomIn": "Zoomer",
     "zoomOut": "Dézoomer",
     "zoomFit": "Ajuster",
-    "allHidden": "Tout ce niveau est hors catalogue, active l'affichage pour le voir."
+    "allHidden": "Tout ce niveau est hors catalogue, active l'affichage pour le voir.",
+    "siteLink": "Lien externe vers Junia Learning"
   },
   "drawerPlanningContent": {
     "place": "Lieu",
