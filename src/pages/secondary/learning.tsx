@@ -408,8 +408,22 @@ export function LearningPage() {
                 variants={staggerGroup}
                 initial="hidden"
                 animate="show"
-                className="pb-4"
+                className="mx-auto max-w-4xl pb-4"
             >
+                <motion.div variants={fadeIn} className="pb-4">
+                    <a
+                        href="https://junia-learning.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-4 px-1"
+                    >
+                        <Label className="text-left cursor-pointer">
+                            {t("learningPage.siteLink")}
+                        </Label>
+                        <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
+                    </a>
+                </motion.div>
+
                 {showHiddenRow && (
                     <motion.div
                         variants={fadeIn}

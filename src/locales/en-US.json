@@ -950,7 +950,8 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "zoomFit": "Fit",
-    "allHidden": "This whole level is outside your catalogue, turn the switch on to see it."
+    "allHidden": "This whole level is outside your catalogue, turn the switch on to see it.",
+    "siteLink": "External link to Junia Learning"
   },
   "drawerPlanningContent": {
     "place": "Place",
