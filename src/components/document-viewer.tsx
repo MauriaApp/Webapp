@@ -88,6 +88,10 @@ function clampZoom(value: number): number {
  * disables `pinchGestureRecognizer` on iOS and keeps the Android zoom off by
  * default, and neither can be scoped to one area anyway. Rendering at the
  * zoomed width (instead of scaling a canvas in CSS) keeps the text sharp.
+ *
+ * One-finger panning stays native on both axes (`pan-x pan-y`): the token
+ * `pinch-zoom` is absent, so the browser never zooms the page itself and the
+ * custom pinch keeps the two-finger gesture.
  */
 function PdfPages({ blob }: { blob: Blob }) {
     const { t } = useTranslation();
@@ -289,7 +293,7 @@ function PdfPages({ blob }: { blob: Blob }) {
             <div
                 ref={scrollerRef}
                 className="overflow-x-auto overscroll-x-contain"
-                style={{ touchAction: "pan-y" }}
+                style={{ touchAction: "pan-x pan-y" }}
             >
                 <div
                     ref={holderRef}

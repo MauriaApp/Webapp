@@ -408,7 +408,7 @@ export function LearningPage() {
                 variants={staggerGroup}
                 initial="hidden"
                 animate="show"
-                className="pb-4"
+                className="mx-auto max-w-4xl pb-4"
             >
                 {showHiddenRow && (
                     <motion.div
