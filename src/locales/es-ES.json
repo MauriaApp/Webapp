@@ -279,7 +279,7 @@
       "title": "Salas libres",
       "button": "Salas libres",
       "back": "Horario",
-      "error": "No se pudo obtener la disponibilidad de las salas.",
+      "error": "No se pudo obtener la disponibilidad de las salas. Mientras tanto, puedes consultar el horario de una sala concreta en Palantir.",
       "statusFree": "Libre",
       "statusBusy": "Ocupada",
       "statusClosed": "Cerrada",
@@ -943,6 +943,9 @@
     "hiddenShown": "Mostrados",
     "hiddenHidden": "Ocultos",
     "hiddenNone": "Ninguno",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "zoomFit": "Ajustar",
     "allHidden": "Todo este nivel está fuera del catálogo, activa el interruptor para verlo."
   },
   "drawerPlanningContent": {

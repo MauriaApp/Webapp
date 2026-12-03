@@ -279,7 +279,7 @@
       "title": "Free rooms",
       "button": "Free rooms",
       "back": "Schedule",
-      "error": "Couldn't fetch room availability right now.",
+      "error": "Couldn't fetch room availability right now. In the meantime, you can check a specific room's timetable on Palantir.",
       "statusFree": "Free",
       "statusBusy": "Occupied",
       "statusClosed": "Closed",
@@ -943,6 +943,9 @@
     "hiddenShown": "Shown",
     "hiddenHidden": "Hidden",
     "hiddenNone": "None",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomFit": "Fit",
     "allHidden": "This whole level is outside your catalogue, turn the switch on to see it."
   },
   "drawerPlanningContent": {

@@ -24,6 +24,7 @@ import { PullToRefresh } from "@/components/pull-to-refresh";
 import { DocumentViewer } from "@/components/document-viewer";
 import {
     downloadLearningFile,
+    downloadName,
     fetchLearningCategory,
     fetchLearningCourse,
     fetchLearningFile,
@@ -964,7 +965,7 @@ function FileContents({
         setDownloading(true);
         const outcome = await downloadLearningFile(
             url,
-            file?.ok ? file.filename : name,
+            downloadName(file, name),
             file?.ok ? file.blob : undefined
         );
         setDownloading(false);
@@ -1003,7 +1004,7 @@ function FileContents({
                 <DocumentViewer
                     blob={file.blob}
                     contentType={file.contentType}
-                    filename={file.filename}
+                    filename={file.filename || name}
                 />
             ) : (
                 <div className="rounded-lg bg-mauria-card p-8 text-center shadow-md">

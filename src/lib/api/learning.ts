@@ -164,8 +164,41 @@ export async function fetchLearningFile(url: string): Promise<LearningFile> {
         ok: true,
         blob,
         contentType: contentType || blob.type,
-        filename: filename ? decode(filename) : "fichier",
+        filename: filename ? decode(filename) : "",
     };
+}
+
+/** Fallback extension per content type, for a label Junia Learning gives bare. */
+const EXTENSIONS: Record<string, string> = {
+    "application/pdf": "pdf",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/gif": "gif",
+    "image/webp": "webp",
+    "image/svg+xml": "svg",
+    "audio/mpeg": "mp3",
+    "video/mp4": "mp4",
+    "text/plain": "txt",
+    "text/csv": "csv",
+};
+
+/**
+ * The name the saved file carries: the one Moodle gave it (that is the
+ * filename on Junia Learning, cleaned by the API), or the label shown in the
+ * app when the header did not make it through, extension included so the
+ * phone still knows what to open.
+ */
+export function downloadName(file: LearningFile | null, label: string): string {
+    if (file?.ok && file.filename) return file.filename;
+    const base =
+        label
+            .replace(/[<>:"/\\|?*]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim() || "fichier";
+    if (/\.[a-z0-9]{1,5}$/i.test(base)) return base;
+    const type = (file?.ok ? file.contentType : "").split(";")[0]?.trim() ?? "";
+    const extension = EXTENSIONS[type.toLowerCase()];
+    return extension ? `${base}.${extension}` : base;
 }
 
 /**

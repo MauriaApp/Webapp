@@ -279,7 +279,7 @@
       "title": "Salles libres",
       "button": "Salles libres",
       "back": "Planning",
-      "error": "Impossible de récupérer les disponibilités pour le moment.",
+      "error": "Impossible de récupérer les disponibilités pour le moment. En attendant, tu peux vérifier l'emploi du temps d'une salle spécifique sur Palantir.",
       "statusFree": "Libre",
       "statusBusy": "Occupée",
       "statusClosed": "Fermée",
@@ -943,6 +943,9 @@
     "hiddenShown": "Affichés",
     "hiddenHidden": "Masqués",
     "hiddenNone": "Aucun",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "zoomFit": "Ajuster",
     "allHidden": "Tout ce niveau est hors catalogue, active l'affichage pour le voir."
   },
   "drawerPlanningContent": {
