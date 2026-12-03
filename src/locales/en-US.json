@@ -1019,6 +1019,10 @@
         "title": "Haptic feedback",
         "description": "A light vibration on each interaction."
       },
+      "juniaLearning": {
+        "title": "Junia Learning integration",
+        "description": "Browse your courses and resources straight from the app."
+      },
       "generalOptimizations": {
         "title": "General optimizations",
         "description": "A smoother app, especially on phones."

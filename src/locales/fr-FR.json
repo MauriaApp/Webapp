@@ -1019,6 +1019,10 @@
         "title": "Retours haptiques",
         "description": "Une vibration légère à chaque action."
       },
+      "juniaLearning": {
+        "title": "Intégration Junia Learning",
+        "description": "Retrouve tes cours et tes ressources directement dans l'app."
+      },
       "generalOptimizations": {
         "title": "Optimisations générales",
         "description": "Une app plus fluide, surtout sur téléphone."

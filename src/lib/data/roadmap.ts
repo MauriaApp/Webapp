@@ -1,5 +1,6 @@
 import {
     Bell,
+    BookOpen,
     Bug,
     CalendarClock,
     CalendarSync,
@@ -65,6 +66,12 @@ export const ROADMAP_FEATURES: RoadmapFeature[] = [
         status: "pending",
         platforms: ["ios", "android"],
         icon: Vibrate,
+    },
+    {
+        id: "juniaLearning",
+        status: "pending",
+        platforms: ["web", "ios", "android"],
+        icon: BookOpen,
     },
     {
         id: "generalOptimizations",
