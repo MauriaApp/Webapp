@@ -1,0 +1,202 @@
+import {
+    LearningCategoryPage,
+    LearningCourseContents,
+    LearningFolderFile,
+    LearningLoginStatus,
+} from "@/types/learning";
+import { apiRequest, APIResponse, API_URL } from "./helper";
+import { getSession } from "./aurion";
+
+/**
+ * Junia Learning (Moodle behind Microsoft SSO) via API-v2.
+ *
+ * The data requests ride the API's cached Moodle session; when there is
+ * none (cold app, expired session), they answer `learningLoginRequired`
+ * and the page runs the interactive A2F flow: `startLearningLogin` drives
+ * the Microsoft login up to the push and returns the number-matching code,
+ * `pollLearningLoginStatus` follows the approval.
+ */
+
+export const LEARNING_LOGIN_REQUIRED = "learningLoginRequired";
+
+async function learningRequest<T>(
+    path: string,
+    extra?: Record<string, unknown>
+): Promise<APIResponse<T> | null> {
+    const session = getSession();
+    if (!session) return null;
+    return apiRequest<APIResponse<T>>(path, "POST", {
+        ...session,
+        ...extra,
+    });
+}
+
+export async function startLearningLogin(): Promise<
+    APIResponse<{ attemptId: string; state: string; code: string | null }> | null
+> {
+    const session = getSession();
+    if (!session) return null;
+    return apiRequest<
+        APIResponse<{
+            attemptId: string;
+            state: string;
+            code: string | null;
+        }>
+    >("/learning/login/start", "POST", session);
+}
+
+export async function pollLearningLoginStatus(
+    attemptId: string
+): Promise<APIResponse<LearningLoginStatus> | null> {
+    return apiRequest<APIResponse<LearningLoginStatus>>(
+        `/learning/login/status?attemptId=${encodeURIComponent(attemptId)}`,
+        "GET"
+    );
+}
+
+/**
+ * One level of the catalogue: no `categoryId` for the root categories
+ * (JUNIA, CPGE - Ozanam, ...), a category id for its sub-categories and
+ * courses. `refresh` drops the API's cached enrolments, so a new or lost
+ * course shows up immediately instead of after the session TTL.
+ */
+export async function fetchLearningCategory(
+    categoryId?: number,
+    refresh?: boolean
+): Promise<APIResponse<LearningCategoryPage> | null> {
+    return learningRequest<LearningCategoryPage>("/learning/categories", {
+        categoryId,
+        refresh: refresh === true,
+    });
+}
+
+export async function fetchLearningCourse(
+    courseId: number
+): Promise<APIResponse<LearningCourseContents> | null> {
+    return learningRequest<LearningCourseContents>("/learning/course", {
+        courseId,
+    });
+}
+
+export async function fetchLearningFolder(
+    url: string
+): Promise<APIResponse<LearningFolderFile[]> | null> {
+    return learningRequest<LearningFolderFile[]>("/learning/folder", {
+        url,
+    });
+}
+
+/**
+ * URL the browser can download a Moodle file from: a short-lived token
+ * stamped by the API, which streams the file with its own session cookies.
+ */
+export async function getLearningDownloadUrl(
+    url: string
+): Promise<string | null> {
+    const data = await learningRequest<{ token: string }>(
+        "/learning/download-link",
+        { url }
+    );
+    const token = data?.data?.token;
+    if (!token) return null;
+    return `${API_URL}/learning/file?token=${encodeURIComponent(token)}`;
+}
+
+export type LearningFile =
+    | { ok: true; blob: Blob; filename: string; contentType: string }
+    | { ok: false; error: string };
+
+/** Both Capacitor shells drop blob downloads; the system browser saves them. */
+function isNativeShell(): boolean {
+    const capacitor = (
+        window as unknown as {
+            Capacitor?: { isNativePlatform?: () => boolean };
+        }
+    ).Capacitor;
+    if (capacitor?.isNativePlatform?.()) return true;
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+function decode(value: string): string {
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+}
+
+/**
+ * The bytes of a Moodle file, credentials included like every other request:
+ * the viewer renders them inside the app, so a click never navigates away
+ * and the proxy's token URL is not needed. Errors travel back as JSON, the
+ * `learningLoginRequired` sentinel included.
+ */
+export async function fetchLearningFile(url: string): Promise<LearningFile> {
+    const session = getSession();
+    if (!session) return { ok: false, error: LEARNING_LOGIN_REQUIRED };
+
+    let response: Response;
+    try {
+        response = await fetch(`${API_URL}/learning/file`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...session, url }),
+        });
+    } catch {
+        return { ok: false, error: "network" };
+    }
+
+    const contentType = response.headers.get("content-type") ?? "";
+    if (contentType.includes("application/json")) {
+        const payload = (await response.json()) as APIResponse<unknown>;
+        return { ok: false, error: payload.error ?? "fileError" };
+    }
+    if (!response.ok) {
+        return { ok: false, error: `HTTP ${response.status}` };
+    }
+
+    const blob = await response.blob();
+    const disposition = response.headers.get("content-disposition") ?? "";
+    const filename = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(
+        disposition
+    )?.[1];
+    return {
+        ok: true,
+        blob,
+        contentType: contentType || blob.type,
+        filename: filename ? decode(filename) : "fichier",
+    };
+}
+
+/**
+ * Saves a file outside the app: the native shells hand the token URL to the
+ * system browser (their WebViews ignore blob downloads), the desktop browser
+ * saves the blob itself — the one the viewer already holds.
+ */
+export async function downloadLearningFile(
+    url: string,
+    filename: string,
+    loaded?: Blob
+): Promise<"saved" | "handedOff" | "error"> {
+    if (isNativeShell()) {
+        const link = await getLearningDownloadUrl(url);
+        if (!link) return "error";
+        window.location.assign(link);
+        return "handedOff";
+    }
+    let blob = loaded;
+    if (!blob) {
+        const file = await fetchLearningFile(url);
+        if (!file.ok) return "error";
+        blob = file.blob;
+    }
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(objectUrl);
+    return "saved";
+}

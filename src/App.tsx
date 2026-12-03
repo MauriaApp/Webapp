@@ -28,6 +28,7 @@ import { WelcomePage } from "./pages/secondary/welcome";
 import { CampusPage } from "./pages/secondary/campus";
 import { PreparingPage } from "./pages/secondary/preparing";
 import { DocumentsPage } from "./pages/secondary/documents";
+import { LearningPage } from "./pages/secondary/learning";
 import { VersionsPage } from "./pages/secondary/versions";
 import { RoadmapPage } from "./pages/secondary/roadmap";
 import { PrintPage } from "./pages/secondary/print";
@@ -123,6 +124,7 @@ function AppRoutes() {
                         path="/documents"
                         element={<DocumentsPage />}
                     />
+                    <Route path="/learning" element={<LearningPage />} />
                     <Route path="/print" element={<PrintPage />} />
                     <Route path="/palantir" element={<PalantirPage />} />
                     <Route
