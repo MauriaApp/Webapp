@@ -921,6 +921,10 @@
     "loadingHint": "It's normal if it takes a while, fetching takes about 20 seconds"
   },
   "learningPage": {
+    "warningTitle": "Junia Learning, at your own risk",
+    "warningDescription": "Opening your Microsoft session from Mauria is not an official feature and is not really allowed by Microsoft: it can break at any time.\n\nYou alone are responsible for anything that happens to your account. Only continue if you accept those risks.",
+    "warningAccept": "Continue",
+    "warningDecline": "Never mind",
     "loginRequired": "Junia Learning sign-in required",
     "loginRequiredDescription": "Your Junia credentials also cover Microsoft. Validate the A2F to open your session.",
     "connect": "Sign in",
@@ -1046,10 +1050,6 @@
       "haptics": {
         "title": "Haptic feedback",
         "description": "A light vibration on each interaction."
-      },
-      "juniaLearning": {
-        "title": "Junia Learning integration",
-        "description": "Browse your courses and resources straight from the app."
       },
       "generalOptimizations": {
         "title": "General optimizations",

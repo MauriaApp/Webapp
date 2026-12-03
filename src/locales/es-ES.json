@@ -921,6 +921,10 @@
     "loadingHint": "Es normal si tarda, la recuperación tarda unos 30 segundos"
   },
   "learningPage": {
+    "warningTitle": "Junia Learning, bajo tu responsabilidad",
+    "warningDescription": "Abrir tu sesión de Microsoft desde Mauria no es una función oficial y Microsoft no la autoriza realmente: puede fallar en cualquier momento.\n\nEres el único responsable de lo que le pueda pasar a tu cuenta. Continúa solo si aceptas esos riesgos.",
+    "warningAccept": "Continuar",
+    "warningDecline": "Mejor no",
     "loginRequired": "Conexión a Junia Learning necesaria",
     "loginRequiredDescription": "Tus credenciales de Junia también sirven para Microsoft. Valida el A2F para abrir tu sesión.",
     "connect": "Conectarse",
@@ -1046,10 +1050,6 @@
       "haptics": {
         "title": "Respuesta háptica",
         "description": "Una vibración ligera en cada acción."
-      },
-      "juniaLearning": {
-        "title": "Integración de Junia Learning",
-        "description": "Consulta tus cursos y recursos directamente en la app."
       },
       "generalOptimizations": {
         "title": "Optimizaciones generales",

@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
+    AlertTriangle,
     ArrowLeft,
     BookOpen,
     ChevronRight,
@@ -16,6 +17,7 @@ import {
     ShieldCheck,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -46,6 +48,10 @@ import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { fadeIn, staggerGroup } from "@/lib/motion";
 import { cn } from "@/lib/utils/cn";
+import {
+    acceptLearningWarning,
+    readLearningWarningAccepted,
+} from "@/lib/utils/learning";
 import { toast } from "sonner";
 
 /**
@@ -111,6 +117,12 @@ function learningRetry(failureCount: number, error: Error): boolean {
 export function LearningPage() {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
+    // The Microsoft sign-in is not an official feature: nothing is fetched —
+    // and the A2F flow cannot start — until the student accepted the warning.
+    const [warningAccepted, setWarningAccepted] = useState<boolean>(
+        readLearningWarningAccepted
+    );
     // Navigation stack: categories → sub-category → course → folder → file.
     const [stack, setStack] = useState<View[]>([
         { kind: "categories", categoryId: null, name: "" },
@@ -132,6 +144,23 @@ export function LearningPage() {
     const pushView = (next: View) => setStack((s) => [...s, next]);
     const popView = () =>
         setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
+
+    const handleAcceptWarning = useCallback(() => {
+        acceptLearningWarning();
+        setWarningAccepted(true);
+    }, []);
+
+    // The decline button is a plain "back": the page is reached from the
+    // sidebar, so the previous screen is the one the student came from. On a
+    // first entry (deep link, fresh PWA launch) there is nothing to go back
+    // to, and the warning card would be a dead end.
+    const handleDeclineWarning = useCallback(() => {
+        if (window.history.length > 1) {
+            navigate(-1);
+        } else {
+            navigate("/");
+        }
+    }, [navigate]);
 
     const categoryQuery = useQuery<LearningCategoryPage, Error>({
         queryKey: [
@@ -156,7 +185,7 @@ export function LearningPage() {
             }
             return result.data;
         },
-        enabled: view.kind === "categories",
+        enabled: warningAccepted && view.kind === "categories",
         retry: learningRetry,
         staleTime: 1000 * 60 * 10,
         gcTime: 1000 * 60 * 60 * 24,
@@ -179,7 +208,7 @@ export function LearningPage() {
             }
             return result.data.sections;
         },
-        enabled: view.kind === "course",
+        enabled: warningAccepted && view.kind === "course",
         retry: learningRetry,
         staleTime: 1000 * 60 * 10,
         gcTime: 1000 * 60 * 60 * 24,
@@ -202,7 +231,7 @@ export function LearningPage() {
             }
             return result.data;
         },
-        enabled: view.kind === "folder",
+        enabled: warningAccepted && view.kind === "folder",
         retry: learningRetry,
         staleTime: 1000 * 60 * 10,
         gcTime: 1000 * 60 * 60 * 24,
@@ -348,8 +377,9 @@ export function LearningPage() {
     // The row is shown on every level — categories, course, folder, file — so
     // the page never jumps; it is disabled when the level has nothing to hide
     // (a course's own folders and files are never "out of catalogue"). Never
-    // above the A2F card.
-    const showHiddenRow = !loginRequired && a2f.phase === "idle";
+    // above the A2F card, nor above the warning.
+    const showHiddenRow =
+        warningAccepted && !loginRequired && a2f.phase === "idle";
 
     const viewLabel = (target: View): string => {
         if (target.kind === "categories") {
@@ -366,7 +396,10 @@ export function LearningPage() {
             onRefresh={refreshLearning}
             className="space-y-4 pt-4"
             isPullable={
-                !activeQuery?.isFetching && !loginRequired && a2f.phase === "idle"
+                warningAccepted &&
+                !activeQuery?.isFetching &&
+                !loginRequired &&
+                a2f.phase === "idle"
             }
             pullingText={t("common.pullToRefresh")}
             refreshingText={t("common.refreshing")}
@@ -438,7 +471,12 @@ export function LearningPage() {
                     </motion.div>
                 )}
 
-                {a2f.phase !== "idle" ? (
+                {!warningAccepted ? (
+                    <WarningCard
+                        onDecline={handleDeclineWarning}
+                        onAccept={handleAcceptWarning}
+                    />
+                ) : a2f.phase !== "idle" ? (
                     <A2fCard a2f={a2f} onRetry={startA2f} />
                 ) : loginRequired ? (
                     <LoginRequiredCard onConnect={startA2f} />
@@ -497,6 +535,52 @@ export function LearningPage() {
                 )}
             </motion.div>
         </PullToRefresh>
+    );
+}
+
+/**
+ * Shown once, before the Microsoft sign-in: the feature is not official and
+ * Microsoft does not allow it, so the student accepts the risk explicitly.
+ * Only "continue" stores the flag; backing out leaves it unset and the card
+ * comes back on the next visit.
+ */
+function WarningCard({
+    onDecline,
+    onAccept,
+}: {
+    onDecline: () => void;
+    onAccept: () => void;
+}) {
+    const { t } = useTranslation();
+    return (
+        <motion.div variants={fadeIn}>
+            <Card className="border-none bg-white shadow-md dark:bg-mauria-card">
+                <CardContent className="p-6 space-y-4 text-center">
+                    <div className="w-16 h-16 bg-muted-foreground/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <AlertTriangle className="w-8 h-8 text-muted-foreground" />
+                    </div>
+                    <h3 className="text-lg font-semibold">
+                        {t("learningPage.warningTitle")}
+                    </h3>
+                    <p className="text-sm text-muted-foreground whitespace-pre-line">
+                        {t("learningPage.warningDescription")}
+                    </p>
+                    <div className="flex flex-col gap-2 pt-2">
+                        <Button onClick={onAccept}>
+                            {t("learningPage.warningAccept")}
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            className="gap-2"
+                            onClick={onDecline}
+                        >
+                            <ArrowLeft className="size-4" />
+                            {t("learningPage.warningDecline")}
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
+        </motion.div>
     );
 }
 
