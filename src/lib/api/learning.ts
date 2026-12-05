@@ -54,6 +54,35 @@ export async function pollLearningLoginStatus(
     );
 }
 
+/** How far the API-side scrape has come, while a slow request is in flight. */
+export interface LearningProgress {
+    phase: "catalogue" | "course";
+    done: number;
+    total: number;
+}
+
+/**
+ * Progress of the scrape currently running on the API (enrolment catalogue
+ * for the root categories, sections for a course). Null when nothing is
+ * running — polled while the matching query is in flight, never blocking.
+ */
+export async function fetchLearningProgress(
+    email: string
+): Promise<LearningProgress | null> {
+    try {
+        const response = await fetch(
+            `${API_URL}/learning/progress?email=${encodeURIComponent(email)}`
+        );
+        if (!response.ok) return null;
+        const payload = (await response.json()) as APIResponse<
+            LearningProgress | null
+        >;
+        return payload.success ? (payload.data ?? null) : null;
+    } catch {
+        return null;
+    }
+}
+
 /**
  * One level of the catalogue: no `categoryId` for the root categories
  * (JUNIA, CPGE - Ozanam, ...), a category id for its sub-categories and
@@ -129,9 +158,14 @@ function decode(value: string): string {
  * The bytes of a Moodle file, credentials included like every other request:
  * the viewer renders them inside the app, so a click never navigates away
  * and the proxy's token URL is not needed. Errors travel back as JSON, the
- * `learningLoginRequired` sentinel included.
+ * `learningLoginRequired` sentinel included. The body is read as a stream so
+ * `onProgress` can report bytes against the `content-length` the API passes
+ * through (null when Moodle did not announce a size).
  */
-export async function fetchLearningFile(url: string): Promise<LearningFile> {
+export async function fetchLearningFile(
+    url: string,
+    onProgress?: (received: number, total: number | null) => void
+): Promise<LearningFile> {
     const session = getSession();
     if (!session) return { ok: false, error: LEARNING_LOGIN_REQUIRED };
 
@@ -155,7 +189,31 @@ export async function fetchLearningFile(url: string): Promise<LearningFile> {
         return { ok: false, error: `HTTP ${response.status}` };
     }
 
-    const blob = await response.blob();
+    const totalHeader = response.headers.get("content-length");
+    const total = totalHeader ? Number(totalHeader) : null;
+    let blob: Blob;
+    if (!response.body) {
+        blob = await response.blob();
+        onProgress?.(blob.size, blob.size);
+    } else {
+        const reader = response.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let received = 0;
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) {
+                chunks.push(value);
+                received += value.byteLength;
+                onProgress?.(received, total);
+            }
+        }
+        // Uint8Array<ArrayBufferLike> (what the reader yields) is not
+        // assignable to BlobPart in this TS version; the cast is type-only.
+        blob = new Blob(chunks as unknown as BlobPart[], {
+            type: contentType || "application/octet-stream",
+        });
+    }
     const disposition = response.headers.get("content-disposition") ?? "";
     const filename = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(
         disposition
