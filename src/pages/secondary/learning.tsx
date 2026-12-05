@@ -852,11 +852,11 @@ function CategoryContents({
                             className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
                             onClick={() => onOpenCategory(category)}
                         >
-                            <CardContent className="p-3 flex items-center gap-3">
+                            <CardContent className="p-3 flex items-start gap-3">
                                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                     <FolderTree className="w-5 h-5 text-muted-foreground" />
                                 </div>
-                                <p className="text-sm font-medium truncate flex-1">
+                                <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                     {category.name}
                                 </p>
                             </CardContent>
@@ -875,11 +875,11 @@ function CategoryContents({
                             className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
                             onClick={() => onOpenCourse(course)}
                         >
-                            <CardContent className="p-3 flex items-center gap-3">
+                            <CardContent className="p-3 flex items-start gap-3">
                                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                     <BookOpen className="w-5 h-5 text-muted-foreground" />
                                 </div>
-                                <p className="text-sm font-medium truncate flex-1">
+                                <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                     {course.name}
                                 </p>
                             </CardContent>
@@ -988,27 +988,33 @@ const CourseContents = memo(function CourseContents({
                                           }
                                 }
                             >
-                                <CardContent className="p-3 flex items-center gap-3">
+                                <CardContent className="p-3 flex items-start gap-3">
                                     <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                         <Icon className="w-5 h-5 text-muted-foreground" />
                                     </div>
-                                    <p className="text-sm font-medium truncate flex-1">
+                                    <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                         {item.name}
                                     </p>
-                                    {isLabel
-                                        ? null
-                                        : opening ? (
-                                              <LoadingRing
-                                                  progress={openingProgress}
-                                                  size={16}
-                                                  strokeWidth={3}
-                                              />
-                                          ) : item.type === "folder" ||
-                                            item.type === "file" ? (
-                                              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                                          ) : (
-                                              <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
-                                          )}
+                                    {isLabel ? null : (
+                                        // Same 40 px band as the icon box on
+                                        // the left: the indicator stays on
+                                        // one vertical axis with it, however
+                                        // many lines the name takes.
+                                        <span className="flex h-10 shrink-0 items-center">
+                                            {opening ? (
+                                                <LoadingRing
+                                                    progress={openingProgress}
+                                                    size={16}
+                                                    strokeWidth={3}
+                                                />
+                                            ) : item.type === "folder" ||
+                                              item.type === "file" ? (
+                                                <ChevronRight className="size-4 text-muted-foreground" />
+                                            ) : (
+                                                <ExternalLink className="size-4 text-muted-foreground" />
+                                            )}
+                                        </span>
+                                    )}
                                 </CardContent>
                             </Card>
                         );
@@ -1063,22 +1069,24 @@ function FolderContents({
                         className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
                         onClick={() => onOpenFile(file)}
                     >
-                        <CardContent className="p-3 flex items-center gap-3">
+                        <CardContent className="p-3 flex items-start gap-3">
                             <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                 <FileText className="w-5 h-5 text-muted-foreground" />
                             </div>
-                            <p className="text-sm font-medium truncate flex-1">
+                            <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                 {file.name}
                             </p>
-                            {opening ? (
-                                <LoadingRing
-                                    progress={openingProgress}
-                                    size={16}
-                                    strokeWidth={3}
-                                />
-                            ) : (
-                                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                            )}
+                            <span className="flex h-10 shrink-0 items-center">
+                                {opening ? (
+                                    <LoadingRing
+                                        progress={openingProgress}
+                                        size={16}
+                                        strokeWidth={3}
+                                    />
+                                ) : (
+                                    <ChevronRight className="size-4 text-muted-foreground" />
+                                )}
+                            </span>
                         </CardContent>
                     </Card>
                 );
@@ -1152,8 +1160,8 @@ function FileContents({
 
     return (
         <motion.div variants={fadeIn} className="space-y-3 pb-4">
-            <div className="flex items-center gap-3 px-1">
-                <p className="text-sm font-medium truncate flex-1">{name}</p>
+            <div className="flex items-start gap-3 px-1">
+                <p className="text-sm font-medium break-words flex-1 min-w-0">{name}</p>
                 <Button
                     variant="ghost"
                     size="sm"
