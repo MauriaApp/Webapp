@@ -942,6 +942,7 @@
     "downloadStarted": "Download started",
     "downloadFile": "Download",
     "fileError": "This file cannot be opened",
+    "openError": "Could not open this activity",
     "previewUnavailable": "Preview unavailable, download the file to open it",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",

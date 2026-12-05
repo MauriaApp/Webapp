@@ -31,6 +31,7 @@ import {
     fetchLearningFolder,
     fetchLearningProgress,
     pollLearningLoginStatus,
+    resolveLearningActivity,
     startLearningLogin,
     LEARNING_LOGIN_REQUIRED,
     LearningFile,
@@ -357,6 +358,51 @@ export function LearningPage() {
     const handleOpenFolder = (item: LearningCourseItem) =>
         pushView({ kind: "folder", name: item.name, url: item.url });
 
+    // Every activity but files and folders lives behind a Moodle page, and
+    // that page needs a Junia Learning session the browser does not have.
+    // Most of them (Wooclap events, links, external tools) ultimately hand
+    // over to another site: the API reads the target out of the page and the
+    // browser opens it directly — no session, no iframe. What has no external
+    // target (page, forum, quiz) keeps Moodle's own UI as a fallback, which
+    // works as soon as the browser itself is logged into Junia Learning. The
+    // tab is opened before the request because iOS Safari refuses
+    // `window.open` once the handler has awaited.
+    const handleOpenActivity = async (item: LearningCourseItem) => {
+        const tab = window.open("", "_blank");
+        const open = (target: string) => {
+            if (tab) {
+                tab.location.href = target;
+                return;
+            }
+            window.location.assign(target);
+        };
+        const resolved = await resolveLearningActivity(item.url);
+        if (isLoginRequired(resolved)) {
+            // Same A2F card as the viewer: the Moodle session died between
+            // the course scrape and the click.
+            tab?.close();
+            setFileLoginRequired(true);
+            return;
+        }
+        const target = resolved?.success ? resolved.data?.url : null;
+        if (target) {
+            open(target);
+            return;
+        }
+        if (resolved?.error) {
+            console.warn(
+                "[learning] activity has no external link",
+                resolved.error
+            );
+            open(item.url);
+            return;
+        }
+        // No answer at all: the API is unreachable, nothing can be opened.
+        console.warn("[learning] activity resolution failed", "no response");
+        tab?.close();
+        toast.error(t("learningPage.openError"));
+    };
+
     // Opening a file always fetches its bytes — its real type is only known
     // then, Moodle titles carrying no extension. What the viewer can render
     // opens in it with the bytes already in hand; the rest (Office
@@ -509,6 +555,7 @@ export function LearningPage() {
                                 progress={scrapeProgress}
                                 onOpenFolder={handleOpenFolder}
                                 onOpenFile={handleOpenFile}
+                                onOpenActivity={handleOpenActivity}
                                 openingUrl={openingUrl}
                                 openingProgress={openingProgress}
                             />
@@ -856,6 +903,7 @@ const CourseContents = memo(function CourseContents({
     progress,
     onOpenFolder,
     onOpenFile,
+    onOpenActivity,
     openingUrl,
     openingProgress,
 }: {
@@ -865,6 +913,7 @@ const CourseContents = memo(function CourseContents({
     progress?: LearningProgress | null;
     onOpenFolder: (item: LearningCourseItem) => void;
     onOpenFile: (file: { name: string; url: string }) => void;
+    onOpenActivity: (item: LearningCourseItem) => void;
     openingUrl: string | null;
     openingProgress: number | null;
 }) {
@@ -930,14 +979,11 @@ const CourseContents = memo(function CourseContents({
                                                   // cannot render the file.
                                                   onOpenFile(item);
                                               } else {
-                                                  // Pages, links,
-                                                  // assignments... need
-                                                  // Moodle's own UI: hand
-                                                  // them off.
-                                                  window.open(
-                                                      item.url,
-                                                      "_blank"
-                                                  );
+                                                  // Another site when the
+                                                  // activity hands over to
+                                                  // one, Moodle's own page
+                                                  // otherwise.
+                                                  void onOpenActivity(item);
                                               }
                                           }
                                 }

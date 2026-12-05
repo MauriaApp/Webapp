@@ -942,6 +942,7 @@
     "downloadStarted": "Descarga iniciada",
     "downloadFile": "Descargar",
     "fileError": "No se puede abrir este archivo",
+    "openError": "No se pudo abrir esta actividad",
     "previewUnavailable": "Vista previa no disponible, descarga el archivo para abrirlo",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
