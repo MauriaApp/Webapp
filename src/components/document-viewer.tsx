@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
-import { FileQuestion, Loader2, Minus, Plus } from "lucide-react";
+import { FileQuestion, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ProgressRing } from "@/components/progress-ring";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -375,7 +376,13 @@ function PdfPages({ blob }: { blob: Blob }) {
             </div>
 
             {status === "loading" && (
-                <Loader2 className="mx-auto my-8 size-6 animate-spin text-muted-foreground" />
+                <ProgressRing
+                    value={0}
+                    indeterminate
+                    size={24}
+                    className="mx-auto my-8 text-muted-foreground"
+                    trackClassName="stroke-black/10 dark:stroke-white/20"
+                />
             )}
 
             <div
@@ -412,7 +419,13 @@ function TextFile({ blob }: { blob: Blob }) {
 
     if (text === null) {
         return (
-            <Loader2 className="mx-auto my-8 size-6 animate-spin text-muted-foreground" />
+            <ProgressRing
+                value={0}
+                indeterminate
+                size={24}
+                className="mx-auto my-8 text-muted-foreground"
+                trackClassName="stroke-black/10 dark:stroke-white/20"
+            />
         );
     }
     return (

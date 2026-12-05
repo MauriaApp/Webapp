@@ -12,7 +12,6 @@ import {
     Folder,
     FolderTree,
     KeyRound,
-    Loader2,
     ShieldCheck,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PullToRefresh } from "@/components/pull-to-refresh";
+import { ProgressRing } from "@/components/progress-ring";
 import { DocumentViewer, previewable } from "@/components/document-viewer";
 import {
     downloadLearningFile,
@@ -29,11 +29,14 @@ import {
     fetchLearningCourse,
     fetchLearningFile,
     fetchLearningFolder,
+    fetchLearningProgress,
     pollLearningLoginStatus,
     startLearningLogin,
     LEARNING_LOGIN_REQUIRED,
     LearningFile,
+    LearningProgress,
 } from "@/lib/api/learning";
+import { getSession } from "@/lib/api/aurion";
 import {
     LearningCategory,
     LearningCategoryPage,
@@ -310,6 +313,37 @@ export function LearningPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [a2f.phase, a2f.attemptId]);
 
+    // The first root fetch (and every course) runs a multi-request scrape on
+    // the API; its progress is polled while the query is in flight so the
+    // loading ring can show how far along it is instead of just spinning.
+    const slowFetchInFlight =
+        (view.kind === "categories" &&
+            categoryQuery.isFetching &&
+            !categoryQuery.data) ||
+        (view.kind === "course" &&
+            courseQuery.isFetching &&
+            !courseQuery.data);
+    const [scrapeProgress, setScrapeProgress] =
+        useState<LearningProgress | null>(null);
+    useEffect(() => {
+        if (!slowFetchInFlight) {
+            setScrapeProgress(null);
+            return;
+        }
+        let cancelled = false;
+        const tick = async () => {
+            const session = getSession();
+            if (!session || cancelled) return;
+            setScrapeProgress(await fetchLearningProgress(session.email));
+        };
+        void tick();
+        const interval = setInterval(tick, 500);
+        return () => {
+            cancelled = true;
+            clearInterval(interval);
+        };
+    }, [slowFetchInFlight]);
+
     const handleOpenCategory = (category: LearningCategory) =>
         pushView({
             kind: "categories",
@@ -329,11 +363,24 @@ export function LearningPage() {
     // documents, archives) downloads right away, the viewer having nothing
     // to show for them.
     const [openingUrl, setOpeningUrl] = useState<string | null>(null);
+    // Percentage of the file being opened from its card, shown on the card
+    // itself; null while the API has not announced a size.
+    const [openingProgress, setOpeningProgress] = useState<number | null>(
+        null
+    );
     const handleOpenFile = async (file: { name: string; url: string }) => {
         if (openingUrl) return;
         setOpeningUrl(file.url);
+        setOpeningProgress(null);
         try {
-            const loaded = await fetchLearningFile(file.url);
+            const loaded = await fetchLearningFile(
+                file.url,
+                (received, total) => {
+                    setOpeningProgress(
+                        total ? Math.round((received / total) * 100) : null
+                    );
+                }
+            );
             if (!loaded.ok) {
                 // The viewer owns the A2F card and the error states.
                 pushView({ kind: "file", name: file.name, url: file.url });
@@ -360,6 +407,7 @@ export function LearningPage() {
             toast.success(t("learningPage.downloadStarted"));
         } finally {
             setOpeningUrl(null);
+            setOpeningProgress(null);
         }
     };
 
@@ -444,6 +492,7 @@ export function LearningPage() {
                                 page={categoryQuery.data ?? null}
                                 isLoading={categoryQuery.isLoading}
                                 isError={!!categoryQuery.error}
+                                progress={scrapeProgress}
                                 onOpenCategory={handleOpenCategory}
                                 onOpenCourse={handleOpenCourse}
                             />
@@ -457,9 +506,11 @@ export function LearningPage() {
                                     courseQuery.isFetching
                                 }
                                 isError={!!courseQuery.error}
+                                progress={scrapeProgress}
                                 onOpenFolder={handleOpenFolder}
                                 onOpenFile={handleOpenFile}
                                 openingUrl={openingUrl}
+                                openingProgress={openingProgress}
                             />
                         )}
                         {view.kind === "folder" && (
@@ -473,6 +524,7 @@ export function LearningPage() {
                                 isError={!!folderQuery.error}
                                 onOpenFile={handleOpenFile}
                                 openingUrl={openingUrl}
+                                openingProgress={openingProgress}
                             />
                         )}
                         {view.kind === "file" && (
@@ -555,7 +607,9 @@ function A2fCard({ a2f, onRetry }: { a2f: A2fState; onRetry: () => void }) {
                             <h3 className="text-lg font-semibold">
                                 {t("learningPage.loginInProgress")}
                             </h3>
-                            <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
+                            <div className="flex justify-center">
+                                <LoadingRing progress={null} size={24} />
+                            </div>
                         </>
                     )}
                     {a2f.phase === "pending" && (
@@ -571,7 +625,9 @@ function A2fCard({ a2f, onRetry }: { a2f: A2fState; onRetry: () => void }) {
                                     {a2f.code}
                                 </p>
                             ) : (
-                                <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
+                                <div className="flex justify-center">
+                                    <LoadingRing progress={null} size={24} />
+                                </div>
                             )}
                         </>
                     )}
@@ -620,18 +676,47 @@ function LoginRequiredCard({ onConnect }: { onConnect: () => void }) {
     );
 }
 
+/**
+ * The app's circular progress: the percentage when it is known, a spinning
+ * arc while it is not. Same ring as the top bar's fetch indicator.
+ */
+function LoadingRing({
+    progress,
+    size = 32,
+    strokeWidth = 4,
+}: {
+    /** 0-100, or null while there is nothing to measure yet. */
+    progress: number | null;
+    size?: number;
+    strokeWidth?: number;
+}) {
+    return (
+        <ProgressRing
+            value={progress ?? 0}
+            indeterminate={progress === null}
+            size={size}
+            strokeWidth={strokeWidth}
+            className="text-muted-foreground"
+            trackClassName="stroke-black/10 dark:stroke-white/20"
+        />
+    );
+}
+
 function EmptyState({
     icon: Icon,
     title,
     isLoading,
     isError,
     placeholder,
+    progress,
 }: {
     icon: typeof Folder;
     title: string;
     isLoading: boolean;
     isError: boolean;
     placeholder?: string;
+    /** API-side scrape progress while the level's query is in flight. */
+    progress?: LearningProgress | null;
 }) {
     const { t } = useTranslation();
     return (
@@ -639,7 +724,13 @@ function EmptyState({
             <div className="bg-mauria-card rounded-xl shadow-md p-8 max-w-md mx-auto">
                 <div className="w-16 h-16 bg-muted-foreground/10 rounded-full flex items-center justify-center mx-auto mb-4">
                     {isLoading ? (
-                        <Loader2 className="w-8 h-8 text-muted-foreground animate-spin" />
+                        <LoadingRing
+                            progress={
+                                progress && progress.total > 0
+                                    ? (progress.done / progress.total) * 100
+                                    : null
+                            }
+                        />
                     ) : (
                         <Icon className="w-8 h-8 text-muted-foreground" />
                     )}
@@ -651,6 +742,11 @@ function EmptyState({
                           ? t("common.error")
                           : title}
                 </h3>
+                {isLoading && progress && progress.total > 0 && (
+                    <p className="text-muted-foreground tabular-nums">
+                        {`${progress.done} / ${progress.total}`}
+                    </p>
+                )}
                 {!isLoading && !isError && placeholder && (
                     <p className="text-muted-foreground">{placeholder}</p>
                 )}
@@ -663,12 +759,14 @@ function CategoryContents({
     page,
     isLoading,
     isError,
+    progress,
     onOpenCategory,
     onOpenCourse,
 }: {
     page: LearningCategoryPage | null;
     isLoading: boolean;
     isError: boolean;
+    progress?: LearningProgress | null;
     onOpenCategory: (category: LearningCategory) => void;
     onOpenCourse: (course: LearningCourse) => void;
 }) {
@@ -689,6 +787,7 @@ function CategoryContents({
                 }
                 isLoading={isLoading}
                 isError={isError}
+                progress={progress}
             />
         );
     }
@@ -754,16 +853,20 @@ const CourseContents = memo(function CourseContents({
     sections,
     isLoading,
     isError,
+    progress,
     onOpenFolder,
     onOpenFile,
     openingUrl,
+    openingProgress,
 }: {
     sections: LearningCourseSection[];
     isLoading: boolean;
     isError: boolean;
+    progress?: LearningProgress | null;
     onOpenFolder: (item: LearningCourseItem) => void;
     onOpenFile: (file: { name: string; url: string }) => void;
     openingUrl: string | null;
+    openingProgress: number | null;
 }) {
     const { t } = useTranslation();
     if (sections.length === 0) {
@@ -779,6 +882,7 @@ const CourseContents = memo(function CourseContents({
                 }
                 isLoading={isLoading}
                 isError={isError}
+                progress={progress}
             />
         );
     }
@@ -848,7 +952,11 @@ const CourseContents = memo(function CourseContents({
                                     {isLabel
                                         ? null
                                         : opening ? (
-                                              <Loader2 className="size-4 shrink-0 text-muted-foreground animate-spin" />
+                                              <LoadingRing
+                                                  progress={openingProgress}
+                                                  size={16}
+                                                  strokeWidth={3}
+                                              />
                                           ) : item.type === "folder" ||
                                             item.type === "file" ? (
                                               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -871,12 +979,14 @@ function FolderContents({
     isError,
     onOpenFile,
     openingUrl,
+    openingProgress,
 }: {
     files: LearningFolderFile[];
     isLoading: boolean;
     isError: boolean;
     onOpenFile: (file: { name: string; url: string }) => void;
     openingUrl: string | null;
+    openingProgress: number | null;
 }) {
     const { t } = useTranslation();
     if (files.length === 0) {
@@ -915,7 +1025,11 @@ function FolderContents({
                                 {file.name}
                             </p>
                             {opening ? (
-                                <Loader2 className="size-4 shrink-0 text-muted-foreground animate-spin" />
+                                <LoadingRing
+                                    progress={openingProgress}
+                                    size={16}
+                                    strokeWidth={3}
+                                />
                             ) : (
                                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                             )}
@@ -948,12 +1062,20 @@ function FileContents({
     const { t } = useTranslation();
     const [file, setFile] = useState<LearningFile | null>(preloaded ?? null);
     const [downloading, setDownloading] = useState(false);
+    // Percentage of the fetch, null until the API announces a size.
+    const [fileProgress, setFileProgress] = useState<number | null>(null);
 
     useEffect(() => {
         if (preloaded) return;
         let alive = true;
         setFile(null);
-        void fetchLearningFile(url).then((result) => {
+        setFileProgress(null);
+        void fetchLearningFile(url, (received, total) => {
+            if (!alive) return;
+            setFileProgress(
+                total ? Math.round((received / total) * 100) : null
+            );
+        }).then((result) => {
             if (!alive) return;
             if (!result.ok && result.error === LEARNING_LOGIN_REQUIRED) {
                 onLoginRequired();
@@ -994,7 +1116,14 @@ function FileContents({
                     disabled={downloading}
                 >
                     {downloading ? (
-                        <Loader2 className="size-4 animate-spin" />
+                        <ProgressRing
+                            value={0}
+                            indeterminate
+                            size={16}
+                            strokeWidth={3}
+                            className="text-current"
+                            trackClassName="stroke-black/10 dark:stroke-white/20"
+                        />
                     ) : (
                         <Download className="size-4" />
                     )}
@@ -1003,8 +1132,13 @@ function FileContents({
             </div>
 
             {file === null ? (
-                <div className="flex justify-center py-12">
-                    <Loader2 className="size-6 animate-spin text-muted-foreground" />
+                <div className="flex flex-col items-center justify-center gap-2 py-12">
+                    <LoadingRing progress={fileProgress} />
+                    {fileProgress !== null && (
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                            {`${fileProgress}%`}
+                        </span>
+                    )}
                 </div>
             ) : file.ok ? (
                 <DocumentViewer
