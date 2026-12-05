@@ -116,6 +116,18 @@ export async function fetchLearningFolder(
 }
 
 /**
+ * The external URL an activity points at: the Wooclap event behind its iframe
+ * (signed event URL, code and all), or where a Moodle link redirects. The
+ * Moodle page in front of it needs a session the browser does not have, so it
+ * is the API that reads it out and hands the target over.
+ */
+export async function resolveLearningActivity(
+    url: string
+): Promise<APIResponse<{ url: string }> | null> {
+    return learningRequest<{ url: string }>("/learning/resolve", { url });
+}
+
+/**
  * URL the browser can download a Moodle file from: a short-lived token
  * stamped by the API, which streams the file with its own session cookies.
  */

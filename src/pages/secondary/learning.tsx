@@ -31,6 +31,7 @@ import {
     fetchLearningFolder,
     fetchLearningProgress,
     pollLearningLoginStatus,
+    resolveLearningActivity,
     startLearningLogin,
     LEARNING_LOGIN_REQUIRED,
     LearningFile,
@@ -357,6 +358,51 @@ export function LearningPage() {
     const handleOpenFolder = (item: LearningCourseItem) =>
         pushView({ kind: "folder", name: item.name, url: item.url });
 
+    // Every activity but files and folders lives behind a Moodle page, and
+    // that page needs a Junia Learning session the browser does not have.
+    // Most of them (Wooclap events, links, external tools) ultimately hand
+    // over to another site: the API reads the target out of the page and the
+    // browser opens it directly — no session, no iframe. What has no external
+    // target (page, forum, quiz) keeps Moodle's own UI as a fallback, which
+    // works as soon as the browser itself is logged into Junia Learning. The
+    // tab is opened before the request because iOS Safari refuses
+    // `window.open` once the handler has awaited.
+    const handleOpenActivity = async (item: LearningCourseItem) => {
+        const tab = window.open("", "_blank");
+        const open = (target: string) => {
+            if (tab) {
+                tab.location.href = target;
+                return;
+            }
+            window.location.assign(target);
+        };
+        const resolved = await resolveLearningActivity(item.url);
+        if (isLoginRequired(resolved)) {
+            // Same A2F card as the viewer: the Moodle session died between
+            // the course scrape and the click.
+            tab?.close();
+            setFileLoginRequired(true);
+            return;
+        }
+        const target = resolved?.success ? resolved.data?.url : null;
+        if (target) {
+            open(target);
+            return;
+        }
+        if (resolved?.error) {
+            console.warn(
+                "[learning] activity has no external link",
+                resolved.error
+            );
+            open(item.url);
+            return;
+        }
+        // No answer at all: the API is unreachable, nothing can be opened.
+        console.warn("[learning] activity resolution failed", "no response");
+        tab?.close();
+        toast.error(t("learningPage.openError"));
+    };
+
     // Opening a file always fetches its bytes — its real type is only known
     // then, Moodle titles carrying no extension. What the viewer can render
     // opens in it with the bytes already in hand; the rest (Office
@@ -509,6 +555,7 @@ export function LearningPage() {
                                 progress={scrapeProgress}
                                 onOpenFolder={handleOpenFolder}
                                 onOpenFile={handleOpenFile}
+                                onOpenActivity={handleOpenActivity}
                                 openingUrl={openingUrl}
                                 openingProgress={openingProgress}
                             />
@@ -805,11 +852,11 @@ function CategoryContents({
                             className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
                             onClick={() => onOpenCategory(category)}
                         >
-                            <CardContent className="p-3 flex items-center gap-3">
+                            <CardContent className="p-3 flex items-start gap-3">
                                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                     <FolderTree className="w-5 h-5 text-muted-foreground" />
                                 </div>
-                                <p className="text-sm font-medium truncate flex-1">
+                                <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                     {category.name}
                                 </p>
                             </CardContent>
@@ -828,11 +875,11 @@ function CategoryContents({
                             className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
                             onClick={() => onOpenCourse(course)}
                         >
-                            <CardContent className="p-3 flex items-center gap-3">
+                            <CardContent className="p-3 flex items-start gap-3">
                                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                     <BookOpen className="w-5 h-5 text-muted-foreground" />
                                 </div>
-                                <p className="text-sm font-medium truncate flex-1">
+                                <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                     {course.name}
                                 </p>
                             </CardContent>
@@ -856,6 +903,7 @@ const CourseContents = memo(function CourseContents({
     progress,
     onOpenFolder,
     onOpenFile,
+    onOpenActivity,
     openingUrl,
     openingProgress,
 }: {
@@ -865,6 +913,7 @@ const CourseContents = memo(function CourseContents({
     progress?: LearningProgress | null;
     onOpenFolder: (item: LearningCourseItem) => void;
     onOpenFile: (file: { name: string; url: string }) => void;
+    onOpenActivity: (item: LearningCourseItem) => void;
     openingUrl: string | null;
     openingProgress: number | null;
 }) {
@@ -930,39 +979,42 @@ const CourseContents = memo(function CourseContents({
                                                   // cannot render the file.
                                                   onOpenFile(item);
                                               } else {
-                                                  // Pages, links,
-                                                  // assignments... need
-                                                  // Moodle's own UI: hand
-                                                  // them off.
-                                                  window.open(
-                                                      item.url,
-                                                      "_blank"
-                                                  );
+                                                  // Another site when the
+                                                  // activity hands over to
+                                                  // one, Moodle's own page
+                                                  // otherwise.
+                                                  void onOpenActivity(item);
                                               }
                                           }
                                 }
                             >
-                                <CardContent className="p-3 flex items-center gap-3">
+                                <CardContent className="p-3 flex items-start gap-3">
                                     <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                         <Icon className="w-5 h-5 text-muted-foreground" />
                                     </div>
-                                    <p className="text-sm font-medium truncate flex-1">
+                                    <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                         {item.name}
                                     </p>
-                                    {isLabel
-                                        ? null
-                                        : opening ? (
-                                              <LoadingRing
-                                                  progress={openingProgress}
-                                                  size={16}
-                                                  strokeWidth={3}
-                                              />
-                                          ) : item.type === "folder" ||
-                                            item.type === "file" ? (
-                                              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                                          ) : (
-                                              <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
-                                          )}
+                                    {isLabel ? null : (
+                                        // Same 40 px band as the icon box on
+                                        // the left: the indicator stays on
+                                        // one vertical axis with it, however
+                                        // many lines the name takes.
+                                        <span className="flex h-10 shrink-0 items-center">
+                                            {opening ? (
+                                                <LoadingRing
+                                                    progress={openingProgress}
+                                                    size={16}
+                                                    strokeWidth={3}
+                                                />
+                                            ) : item.type === "folder" ||
+                                              item.type === "file" ? (
+                                                <ChevronRight className="size-4 text-muted-foreground" />
+                                            ) : (
+                                                <ExternalLink className="size-4 text-muted-foreground" />
+                                            )}
+                                        </span>
+                                    )}
                                 </CardContent>
                             </Card>
                         );
@@ -1017,22 +1069,24 @@ function FolderContents({
                         className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
                         onClick={() => onOpenFile(file)}
                     >
-                        <CardContent className="p-3 flex items-center gap-3">
+                        <CardContent className="p-3 flex items-start gap-3">
                             <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                 <FileText className="w-5 h-5 text-muted-foreground" />
                             </div>
-                            <p className="text-sm font-medium truncate flex-1">
+                            <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                 {file.name}
                             </p>
-                            {opening ? (
-                                <LoadingRing
-                                    progress={openingProgress}
-                                    size={16}
-                                    strokeWidth={3}
-                                />
-                            ) : (
-                                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                            )}
+                            <span className="flex h-10 shrink-0 items-center">
+                                {opening ? (
+                                    <LoadingRing
+                                        progress={openingProgress}
+                                        size={16}
+                                        strokeWidth={3}
+                                    />
+                                ) : (
+                                    <ChevronRight className="size-4 text-muted-foreground" />
+                                )}
+                            </span>
                         </CardContent>
                     </Card>
                 );
@@ -1106,8 +1160,8 @@ function FileContents({
 
     return (
         <motion.div variants={fadeIn} className="space-y-3 pb-4">
-            <div className="flex items-center gap-3 px-1">
-                <p className="text-sm font-medium truncate flex-1">{name}</p>
+            <div className="flex items-start gap-3 px-1">
+                <p className="text-sm font-medium break-words flex-1 min-w-0">{name}</p>
                 <Button
                     variant="ghost"
                     size="sm"
