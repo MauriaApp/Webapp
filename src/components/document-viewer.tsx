@@ -109,6 +109,14 @@ function PdfPages({ blob }: { blob: Blob }) {
     const holderRef = useRef<HTMLDivElement>(null);
     const pdfRef = useRef<PDFDocumentProxy | null>(null);
     const zoomRef = useRef(MIN_ZOOM);
+    /**
+     * Where the scroller must sit once the pages are re-rendered at the new
+     * zoom: the content point the zoom was anchored on (the pinch midpoint
+     * or the viewport centre for the buttons) has to stay where it was on
+     * screen. The re-render empties the holder first, collapsing the scroll
+     * to 0, so it is re-applied as every page comes back.
+     */
+    const scrollTargetRef = useRef<{ x: number; y: number } | null>(null);
     const [zoom, setZoom] = useState(MIN_ZOOM);
     const [pageCount, setPageCount] = useState(0);
     const [status, setStatus] = useState<"loading" | "rendering" | "error">(
@@ -155,6 +163,7 @@ function PdfPages({ blob }: { blob: Blob }) {
     useEffect(() => {
         const pdf = pdfRef.current;
         const holder = holderRef.current;
+        const scroller = scrollerRef.current;
         if (!pdf || !holder || pageCount === 0) return;
         let cancelled = false;
 
@@ -176,7 +185,16 @@ function PdfPages({ blob }: { blob: Blob }) {
                 canvas.className = "block w-full bg-white";
                 holder.appendChild(canvas);
                 await page.render({ canvas, viewport }).promise;
+                // The holder was emptied above, which reset the scroll: put
+                // the anchored position back as the pages restore the
+                // scrollable height.
+                const target = scrollTargetRef.current;
+                if (target && scroller) {
+                    scroller.scrollLeft = target.x;
+                    scroller.scrollTop = target.y;
+                }
             }
+            if (!cancelled) scrollTargetRef.current = null;
         };
 
         void run().catch(() => {
@@ -188,13 +206,47 @@ function PdfPages({ blob }: { blob: Blob }) {
         };
     }, [pageCount, zoom]);
 
+    /**
+     * Applies a new zoom around a point of the viewport (the pinch
+     * midpoint), or around its centre when none is given (the buttons):
+     * the content under that point stays put.
+     */
+    const zoomTo = (next: number, mid?: { x: number; y: number }) => {
+        const scroller = scrollerRef.current;
+        const clamped = clampZoom(next);
+        const current = zoomRef.current;
+        if (scroller && clamped !== current) {
+            const rect = scroller.getBoundingClientRect();
+            const vx = mid ? mid.x - rect.left : rect.width / 2;
+            const vy = mid ? mid.y - rect.top : rect.height / 2;
+            const ratio = clamped / current;
+            scrollTargetRef.current = {
+                x: (scroller.scrollLeft + vx) * ratio - vx,
+                y: (scroller.scrollTop + vy) * ratio - vy,
+            };
+        }
+        setZoom(clamped);
+    };
+
     // Pinch: preview with a transform while the fingers move, commit the
-    // scale on release so the pages are re-rendered sharp.
+    // scale on release so the pages are re-rendered sharp. The zoom is
+    // anchored on the midpoint of the fingers — the content under it stays
+    // under it, like a native zoom — instead of scaling from the top-left
+    // corner, which glued the reader to the top of the document.
     useEffect(() => {
         const scroller = scrollerRef.current;
         if (!scroller) return;
-        let gesture: { distance: number; zoom: number; preview: number } | null =
-            null;
+        let gesture: {
+            distance: number;
+            zoom: number;
+            preview: number;
+            /** Content point (layout px) under the fingers at the start. */
+            ax: number;
+            ay: number;
+            /** Viewport position of the midpoint, updated as the fingers move. */
+            vx: number;
+            vy: number;
+        } | null = null;
 
         const spread = (touches: TouchList): number => {
             const [first, second] = [touches[0], touches[1]];
@@ -205,15 +257,26 @@ function PdfPages({ blob }: { blob: Blob }) {
             );
         };
 
+        const midpoint = (touches: TouchList) => ({
+            x: (touches[0].clientX + touches[1].clientX) / 2,
+            y: (touches[0].clientY + touches[1].clientY) / 2,
+        });
+
         const start = (event: TouchEvent) => {
             if (event.touches.length !== 2) return;
             // Keep the two-finger gesture for the reader: the pull-to-refresh
             // wrapper above would otherwise read it as a pull.
             event.stopPropagation();
+            const rect = scroller.getBoundingClientRect();
+            const mid = midpoint(event.touches);
             gesture = {
                 distance: spread(event.touches),
                 zoom: zoomRef.current,
                 preview: zoomRef.current,
+                ax: scroller.scrollLeft + (mid.x - rect.left),
+                ay: scroller.scrollTop + (mid.y - rect.top),
+                vx: mid.x - rect.left,
+                vy: mid.y - rect.top,
             };
         };
 
@@ -223,19 +286,34 @@ function PdfPages({ blob }: { blob: Blob }) {
             event.stopPropagation();
             const ratio = spread(event.touches) / (gesture.distance || 1);
             gesture.preview = clampZoom(gesture.zoom * ratio);
+            const scale = gesture.preview / gesture.zoom;
             const holder = holderRef.current;
             if (holder) {
-                holder.style.transform = `scale(${gesture.preview / gesture.zoom})`;
+                holder.style.transform = `scale(${scale})`;
             }
+            // Keep the anchored content point under the midpoint while the
+            // transform grows around the top-left corner.
+            const rect = scroller.getBoundingClientRect();
+            const mid = midpoint(event.touches);
+            gesture.vx = mid.x - rect.left;
+            gesture.vy = mid.y - rect.top;
+            scroller.scrollLeft = gesture.ax * scale - gesture.vx;
+            scroller.scrollTop = gesture.ay * scale - gesture.vy;
         };
 
         const end = () => {
             if (!gesture) return;
-            const preview = gesture.preview;
+            const { preview, zoom: base, ax, ay, vx, vy } = gesture;
             gesture = null;
             const holder = holderRef.current;
             if (holder) holder.style.transform = "";
-            setZoom(clampZoom(preview));
+            if (preview === base) return;
+            const scale = preview / base;
+            scrollTargetRef.current = {
+                x: ax * scale - vx,
+                y: ay * scale - vy,
+            };
+            setZoom(preview);
         };
 
         scroller.addEventListener("touchstart", start, { passive: true });
@@ -269,7 +347,7 @@ function PdfPages({ blob }: { blob: Blob }) {
                         variant="ghost"
                         size="icon"
                         className="size-8"
-                        onClick={() => setZoom((value) => clampZoom(value - ZOOM_STEP))}
+                        onClick={() => zoomTo(zoomRef.current - ZOOM_STEP)}
                         disabled={zoom <= MIN_ZOOM}
                         aria-label={t("learningPage.zoomOut")}
                     >
@@ -279,7 +357,7 @@ function PdfPages({ blob }: { blob: Blob }) {
                         variant="ghost"
                         size="icon"
                         className="size-8"
-                        onClick={() => setZoom((value) => clampZoom(value + ZOOM_STEP))}
+                        onClick={() => zoomTo(zoomRef.current + ZOOM_STEP)}
                         disabled={zoom >= MAX_ZOOM}
                         aria-label={t("learningPage.zoomIn")}
                     >
@@ -288,7 +366,7 @@ function PdfPages({ blob }: { blob: Blob }) {
                     <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => setZoom(MIN_ZOOM)}
+                        onClick={() => zoomTo(MIN_ZOOM)}
                         disabled={zoom === MIN_ZOOM}
                     >
                         {t("learningPage.zoomFit")}
