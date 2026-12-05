@@ -695,7 +695,14 @@
       "tipe": "TIPE",
       "pix": "PIX",
       "stage": "Internship",
-      "projet": "Project"
+      "projet": "Project",
+      "chemistry": "Chemistry",
+      "eea": "Electronics",
+      "mfe": "Mechanics",
+      "ome": "Management",
+      "hl": "Humanities",
+      "ot": "Electives",
+      "international": "International"
     }
   },
   "absencesPage": {

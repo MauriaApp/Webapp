@@ -113,6 +113,38 @@ const gradeBadgeKeywordMap: Array<{ keyword: string; labelKey: string }> = [
     { keyword: "langue vivante", labelKey: "gradesPage.subjects.lv2" },
     { keyword: "tipe", labelKey: "gradesPage.subjects.tipe" },
     { keyword: "projet passion", labelKey: "gradesPage.subjects.tipe" },
+    // HEI3: one subject per UE of the official barème (guide d'année
+    // FISE) — CME, EEA, MFE, NDC (→ Informatique), OME, HL, OT, Projet,
+    // International. Must stay ahead of the generic "stage"/"projet"
+    // entries: OME3_PROJET is a Marketing grade, not a Projet UE one.
+    { keyword: "cme", labelKey: "gradesPage.subjects.chemistry" },
+    { keyword: "eea", labelKey: "gradesPage.subjects.eea" },
+    { keyword: "mfe", labelKey: "gradesPage.subjects.mfe" },
+    { keyword: "ndc", labelKey: "gradesPage.subjects.computerScience" },
+    { keyword: "ome", labelKey: "gradesPage.subjects.ome" },
+    { keyword: "fh1", labelKey: "gradesPage.subjects.hl" },
+    { keyword: "fh2", labelKey: "gradesPage.subjects.hl" },
+    { keyword: "fh3", labelKey: "gradesPage.subjects.hl" },
+    { keyword: "fh4", labelKey: "gradesPage.subjects.hl" },
+    { keyword: "fh5", labelKey: "gradesPage.subjects.hl" },
+    { keyword: "fh6", labelKey: "gradesPage.subjects.hl" },
+    { keyword: "fh7", labelKey: "gradesPage.subjects.hl" },
+    { keyword: "ar0", labelKey: "gradesPage.subjects.hl" },
+    { keyword: "_ia_", labelKey: "gradesPage.subjects.ot" },
+    { keyword: "cyber", labelKey: "gradesPage.subjects.ot" },
+    { keyword: "ot1", labelKey: "gradesPage.subjects.ot" },
+    { keyword: "prj1", labelKey: "gradesPage.subjects.projet" },
+    { keyword: "prj2", labelKey: "gradesPage.subjects.projet" },
+    { keyword: "prj3", labelKey: "gradesPage.subjects.projet" },
+    { keyword: "break", labelKey: "gradesPage.subjects.international" },
+    { keyword: "_ib_", labelKey: "gradesPage.subjects.international" },
+    // S6 "Communication interculturelle": the bare "intercultur" keyword
+    // below belongs to CIR's COMP_REL UE, so match the HEI3 code shape
+    // specifically (all H3 codes carry the HEI_INGE_A3 class token).
+    {
+        keyword: "a3_s6_intercultur",
+        labelKey: "gradesPage.subjects.international",
+    },
     // CIR: UE Stage / UE Projet — après "projet passion" pour ne pas
     // capturer les codes CPG (PROJ_INFO/PROJ_ELEC matchent info/elec avant)
     { keyword: "stage", labelKey: "gradesPage.subjects.stage" },
@@ -126,7 +158,8 @@ export type StudentClass =
     | "CPG2_MPI"
     | "CPG2_PSI"
     | "CIR1"
-    | "CIR2";
+    | "CIR2"
+    | "H3";
 
 const CLASS_PATTERNS: Array<{ pattern: string; cls: StudentClass }> = [
     { pattern: "CPG1_MP2I", cls: "CPG1_MP2I" },
@@ -141,6 +174,11 @@ const CLASS_PATTERNS: Array<{ pattern: string; cls: StudentClass }> = [
     { pattern: "_ISEN_A2_", cls: "CIR2" },
     { pattern: "CIR1", cls: "CIR1" },
     { pattern: "CIR2", cls: "CIR2" },
+    // HEI 3rd year of the ingé cycle (Junia FISE): Aurion marks its
+    // grades 2627_HEI_INGE_A3_S5_<module>_<eval>_Gr<group>, for both
+    // semesters (S5/S6). Earlier years (H1/H2 "Adimaker") follow a
+    // different scheme and stay unsupported for now.
+    { pattern: "_HEI_INGE_A3_", cls: "H3" },
 ];
 
 export function detectStudentClass(grades: Grade[]): StudentClass | null {
@@ -167,8 +205,16 @@ export function isCirClass(cls: StudentClass | null): cls is "CIR1" | "CIR2" {
     return cls === "CIR1" || cls === "CIR2";
 }
 
+// Classes whose averages follow the official UE/module barèmes (CIR,
+// HEI3) rather than the flat per-subject coefficient tables.
+export function isUeClass(
+    cls: StudentClass | null
+): cls is "CIR1" | "CIR2" | "H3" {
+    return isCirClass(cls) || cls === "H3";
+}
+
 const subjectCoefficientsPerClass: Record<
-    Exclude<StudentClass, "CIR1" | "CIR2">,
+    Exclude<StudentClass, "CIR1" | "CIR2" | "H3">,
     Record<string, number>
 > = {
     CPG1_MP2I: {
@@ -218,17 +264,16 @@ const subjectCoefficientsPerClass: Record<
     },
 };
 
-// CIR averages follow the UE/ECTS scheme of the official "Calcul de
-// moyenne" barèmes: a subject's coefficient is its UE's ECTS weight, and
-// it changes between the two semesters of the year (Aurion encodes the
-// semester in the grade codes, e.g. 2526_ISEN_CIR1_S2_MATH3_CC). Anglais
-// is a module of the Humanités UE, so its ECTS share is split by the
-// module's official weight within that UE. The Stage/Projet UEs have no
-// subject slot: the stage is not graded, and the project grades fold
-// into the subject of their module (PROJ_INFO → Informatique,
-// PROJ_ELEC → Physique).
-const cirSubjectCoefficients: Record<
-    "CIR1" | "CIR2",
+// UE-based averages (CIR, HEI3) follow the UE/ECTS scheme of the
+// official "Calcul de moyenne" barèmes: a subject's coefficient is its
+// UE's ECTS weight, and it changes between the two semesters of the
+// year (Aurion encodes the semester in the grade codes, e.g.
+// 2526_ISEN_CIR1_S2_MATH3_CC, 2627_HEI_INGE_A3_S6_...). CIR splits the
+// Humanités UE between Anglais and FHS by module weight; HEI3 keeps one
+// subject per UE. The Stage/Projet handling is CIR-specific: HEI3 grades
+// its Projet UE and its IB UE like any other UE.
+const ueSubjectCoefficients: Record<
+    "CIR1" | "CIR2" | "H3",
     [Record<string, number>, Record<string, number>] // [semester 1, semester 2]
 > = {
     CIR1: [
@@ -269,11 +314,39 @@ const cirSubjectCoefficients: Record<
             "gradesPage.subjects.projet": 3,
         },
     ],
+    H3: [
+        {
+            // HEI3 S5 — UE ECTS from the guide d'année FISE: CME, EEA,
+            // MFE, NDC, OME, HL and OT/Projet (one of the two per
+            // semester) weigh 4 each, International Break 2.
+            "gradesPage.subjects.chemistry": 4,
+            "gradesPage.subjects.eea": 4,
+            "gradesPage.subjects.mfe": 4,
+            "gradesPage.subjects.computerScience": 4,
+            "gradesPage.subjects.ome": 4,
+            "gradesPage.subjects.hl": 4,
+            "gradesPage.subjects.ot": 4,
+            "gradesPage.subjects.projet": 4,
+            "gradesPage.subjects.international": 2,
+        },
+        {
+            // HEI3 S6 — same UE spread as S5
+            "gradesPage.subjects.chemistry": 4,
+            "gradesPage.subjects.eea": 4,
+            "gradesPage.subjects.mfe": 4,
+            "gradesPage.subjects.computerScience": 4,
+            "gradesPage.subjects.ome": 4,
+            "gradesPage.subjects.hl": 4,
+            "gradesPage.subjects.ot": 4,
+            "gradesPage.subjects.projet": 4,
+            "gradesPage.subjects.international": 2,
+        },
+    ],
 };
 
 // Same recency rule as detectStudentClass: the semester of the most
 // recent dated grade wins. Only matters for mixed-semester views.
-function detectCirSemester(grades: Grade[]): 0 | 1 {
+function detectUeSemester(grades: Grade[]): 0 | 1 {
     let best: { sem: 1 | 2; date: number } | null = null;
     for (const grade of grades) {
         const sem = semesterFromCode(grade.code);
@@ -288,29 +361,32 @@ export function getSubjectCoefficients(
     grades: Grade[]
 ): Record<string, number> {
     const cls = detectStudentClass(grades);
-    if (isCirClass(cls)) {
-        return cirSubjectCoefficients[cls][detectCirSemester(grades)];
+    if (isUeClass(cls)) {
+        return ueSubjectCoefficients[cls][detectUeSemester(grades)];
     }
     return subjectCoefficientsPerClass[cls ?? "CPG1_MP2I"];
 }
 
-// CIR: official "Poids du module dans l'UE" from the barèmes. Each grade
-// is attached to a module by substring-matching its code (entries are
-// ordered most-specific first); the subject average then weights the
-// module averages by these instead of the raw coefficient mass, matching
-// the school's "Calcul de moyenne" sheets. Grades of a subject that match
-// no module fall back to the coefficient-mass averaging (see
-// computeAverages). Modules evaluated outside their UE's official barème
-// (S2 Projet UE, S4 ODD) get an ECTS-proportional pseudo-weight.
-export type CirModuleWeight = {
+// CIR and HEI3: official "Poids du module dans l'UE" from the barèmes.
+// Each grade is attached to a module by substring-matching its code
+// (entries are ordered most-specific first); the subject average then
+// weights the module averages by these instead of the raw coefficient
+// mass, matching the school's "Calcul de moyenne" sheets. Grades of a
+// subject that match no module fall back to the coefficient-mass
+// averaging (see computeAverages). CIR modules evaluated outside their
+// UE's official barème (S2 Projet UE, S4 ODD) get an ECTS-proportional
+// pseudo-weight; HEI3 modules without an official weight (FH4/FH5
+// "Conférences"/"PPP", "Découverte des Domaines") are ungraded and
+// left out.
+export type UeModuleWeight = {
     match: string;
     module: string;
     weight: number;
 };
 
-const cirModuleWeights: Record<
-    "CIR1" | "CIR2",
-    [CirModuleWeight[], CirModuleWeight[]] // [semester 1, semester 2]
+const ueModuleWeights: Record<
+    "CIR1" | "CIR2" | "H3",
+    [UeModuleWeight[], UeModuleWeight[]] // [semester 1, semester 2]
 > = {
     CIR1: [
         [
@@ -386,14 +462,94 @@ const cirModuleWeights: Record<
             { match: "PROJET", module: "PROJET", weight: 100 },
         ],
     ],
+    H3: [
+        [
+            // HEI3 S5 — guide d'année FISE, §5.1
+            // UE1–UE3 (CME, EEA, MFE): each student follows a single
+            // module per UE per semester (menu- and group-dependent),
+            // so one accumulator per UE with the full UE weight.
+            { match: "CME", module: "CME", weight: 100 },
+            { match: "EEA", module: "EEA", weight: 100 },
+            { match: "MFE", module: "MFE", weight: 100 },
+            // UE4 NDC — Analyse de données 100, or FrontEnd WEB 50 +
+            // Objets connectés 50
+            { match: "NDC6", module: "NDC6", weight: 100 },
+            { match: "NDC1", module: "NDC1", weight: 50 },
+            { match: "NDC3", module: "NDC3", weight: 50 },
+            // UE5 OME — Économie 35, Marketing 35, Comptabilité 30 /
+            // Enjeux des transitions 60, SST 20, Organisation 20
+            { match: "OME1", module: "OME1", weight: 35 },
+            { match: "OME2", module: "OME2", weight: 30 },
+            { match: "OME3", module: "OME3", weight: 35 },
+            { match: "OME4", module: "OME4", weight: 60 },
+            { match: "OME6", module: "OME6", weight: 20 },
+            { match: "OME9", module: "OME9", weight: 20 },
+            // UE6 HL — Anglais 30, LV2-FLE 20, Compétences
+            // relationnelles 25, Éthique or Décryptage 25. Anglais
+            // renforcé (AR0*) takes the LV2 slot of francophone
+            // students, hence the same 20 weight.
+            { match: "FH1", module: "FH1", weight: 30 },
+            { match: "FH2", module: "FH2", weight: 20 },
+            { match: "AR0", module: "AR0", weight: 20 },
+            { match: "FH3", module: "FH3", weight: 25 },
+            { match: "FH6", module: "FH6", weight: 25 },
+            { match: "FH7", module: "FH7", weight: 25 },
+            // UE10 OT — IA 50, Cybersécurité 50
+            { match: "_IA_", module: "IA", weight: 50 },
+            { match: "CYBER", module: "CYBER", weight: 50 },
+            { match: "OT1", module: "CYBER", weight: 50 },
+            // UE8 Projet — Management de projet 35, Innovation/Design
+            // Thinking 35, Projet Piste 30
+            { match: "PRJ1", module: "PRJ1", weight: 35 },
+            { match: "PRJ2", module: "PRJ2", weight: 35 },
+            { match: "PRJ3", module: "PRJ3", weight: 30 },
+            // UE7 IB — International Break 100
+            { match: "BREAK", module: "IB", weight: 100 },
+            { match: "_IB_", module: "IB", weight: 100 },
+        ],
+        [
+            // HEI3 S6 — guide d'année FISE, §5.2. Same UE/module spread
+            // as S5 (the OT and Projet UEs trade places between the two
+            // student groups, which the keyword/module matches cover
+            // unchanged); only the Internationalisation UE differs.
+            { match: "CME", module: "CME", weight: 100 },
+            { match: "EEA", module: "EEA", weight: 100 },
+            { match: "MFE", module: "MFE", weight: 100 },
+            { match: "NDC6", module: "NDC6", weight: 100 },
+            { match: "NDC1", module: "NDC1", weight: 50 },
+            { match: "NDC3", module: "NDC3", weight: 50 },
+            { match: "OME1", module: "OME1", weight: 35 },
+            { match: "OME2", module: "OME2", weight: 30 },
+            { match: "OME3", module: "OME3", weight: 35 },
+            { match: "OME4", module: "OME4", weight: 60 },
+            { match: "OME6", module: "OME6", weight: 20 },
+            { match: "OME9", module: "OME9", weight: 20 },
+            { match: "FH1", module: "FH1", weight: 30 },
+            { match: "FH2", module: "FH2", weight: 20 },
+            { match: "AR0", module: "AR0", weight: 20 },
+            { match: "FH3", module: "FH3", weight: 25 },
+            { match: "FH6", module: "FH6", weight: 25 },
+            { match: "FH7", module: "FH7", weight: 25 },
+            { match: "_IA_", module: "IA", weight: 50 },
+            { match: "CYBER", module: "CYBER", weight: 50 },
+            { match: "OT1", module: "CYBER", weight: 50 },
+            { match: "PRJ1", module: "PRJ1", weight: 35 },
+            { match: "PRJ2", module: "PRJ2", weight: 35 },
+            { match: "PRJ3", module: "PRJ3", weight: 30 },
+            // UE7 Internationalisation — Communication interculturelle
+            // 50 + Préparation IB 50 (a student who did the S5
+            // International Break is graded on it instead)
+            { match: "BREAK", module: "IB", weight: 100 },
+            { match: "_IB_", module: "IB", weight: 50 },
+            { match: "INTERCULTUR", module: "INTERCULTUR", weight: 50 },
+        ],
+    ],
 };
 
-export function getCirModuleWeights(
-    grades: Grade[]
-): CirModuleWeight[] | null {
+export function getUeModuleWeights(grades: Grade[]): UeModuleWeight[] | null {
     const cls = detectStudentClass(grades);
-    if (!isCirClass(cls)) return null;
-    return cirModuleWeights[cls][detectCirSemester(grades)];
+    if (!isUeClass(cls)) return null;
+    return ueModuleWeights[cls][detectUeSemester(grades)];
 }
 
 export function getGradeBadgeInfoFromCode(

@@ -1,9 +1,9 @@
 import { Grade } from "@/types/aurion";
 import {
-    getCirModuleWeights,
+    getUeModuleWeights,
     getGradeBadgeInfoFromCode,
     getSubjectCoefficients,
-    CirModuleWeight,
+    UeModuleWeight,
 } from "@/lib/utils/grades";
 
 // Calcul des moyennes (matiere par matiere puis generale) et de leur
@@ -39,10 +39,10 @@ type SubjectAcc = {
 };
 
 function findModule(
-    moduleWeights: CirModuleWeight[] | null,
+    moduleWeights: UeModuleWeight[] | null,
     info: ReturnType<typeof getGradeBadgeInfoFromCode>,
     code: string
-): CirModuleWeight | null {
+): UeModuleWeight | null {
     if (!moduleWeights) return null;
     const normalizedCode = info?.normalizedCode ?? code.toUpperCase();
     return (
@@ -52,7 +52,7 @@ function findModule(
 
 export function computeAverages(grades: Grade[]) {
     const coefficients = getSubjectCoefficients(grades);
-    const moduleWeights = getCirModuleWeights(grades);
+    const moduleWeights = getUeModuleWeights(grades);
     const subjectMap = new Map<string, SubjectAcc>();
 
     for (const grade of grades) {
@@ -60,9 +60,10 @@ export function computeAverages(grades: Grade[]) {
         const avg = parseGradeValue(grade.average);
         const isPartiel = grade.code.toUpperCase().includes("PART");
         const rawCoef = parseGradeValue(grade.coefficient) ?? 1;
-        // CIR : le coefficient Aurion est deja le poids officiel de
-        // l'epreuve dans son module (partiel 60, CC 20, hebdo 1…), le
-        // rebalancage partiel/CC propre au CPG ne doit pas s'appliquer.
+        // Cycles à barème UE (CIR, HEI3) : le coefficient Aurion est déjà
+        // le poids officiel de l'épreuve dans son module (partiel 60, CC
+        // 20, hebdo 1…), le rebalancage partiel/CC propre au CPG ne doit
+        // pas s'appliquer.
         const coef =
             moduleWeights !== null ? rawCoef : rawCoef * (isPartiel ? 1 : 2);
         const info = getGradeBadgeInfoFromCode(grade.code);
