@@ -3,16 +3,12 @@ export type LearningCourse = {
     name: string;
     shortname: string;
     url: string;
-    /** False for the other section's courses, listed by the same category. */
-    inCatalogue?: boolean;
 };
 
 /** One category of the Junia Learning catalogue. */
 export type LearningCategory = {
     id: number;
     name: string;
-    /** Absent when the API could not work out the student's own catalogue. */
-    inCatalogue?: boolean;
 };
 
 /** One catalogue level: its sub-categories and its courses. */

@@ -8,7 +8,6 @@ import {
     ChevronRight,
     Download,
     ExternalLink,
-    EyeOff,
     FileText,
     Folder,
     FolderTree,
@@ -21,7 +20,6 @@ import { useNavigate } from "react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { PullToRefresh } from "@/components/pull-to-refresh";
 import { DocumentViewer } from "@/components/document-viewer";
 import {
@@ -47,7 +45,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { fadeIn, staggerGroup } from "@/lib/motion";
-import { cn } from "@/lib/utils/cn";
 import {
     acceptLearningWarning,
     readLearningWarningAccepted,
@@ -63,8 +60,8 @@ import { toast } from "sonner";
 type View =
     | { kind: "categories"; categoryId: number | null; name: string }
     | { kind: "course"; course: LearningCourse }
-    | { kind: "folder"; name: string; url: string; inCatalogue?: boolean }
-    | { kind: "file"; name: string; url: string; inCatalogue?: boolean };
+    | { kind: "folder"; name: string; url: string }
+    | { kind: "file"; name: string; url: string };
 
 type A2fPhase = "idle" | "starting" | "pending" | "failed";
 
@@ -84,11 +81,11 @@ const IDLE_A2F: A2fState = {
 
 /**
  * Payload version, part of every query key: bumping it retires the entries
- * the persister kept in localStorage from an older build — they can lack a
- * field added since (e.g. `inCatalogue`), and TanStack would serve them for
- * their whole staleTime.
+ * the persister kept in localStorage from an older build — their shape can
+ * have changed since, and TanStack would serve them for their whole
+ * staleTime.
  */
-const LEARNING_PAYLOAD_VERSION = "v2";
+const LEARNING_PAYLOAD_VERSION = "v3";
 
 /** The login-required sentinel, thrown by the page's queries. */
 class LoginRequiredError extends Error {
@@ -129,9 +126,6 @@ export function LearningPage() {
     ]);
     const view = stack[stack.length - 1]!;
     const parent = stack.length > 1 ? stack[stack.length - 2]! : null;
-    // Off by default: the other sections' entries stay out of the way until
-    // the student asks for them.
-    const [showHidden, setShowHidden] = useState(false);
     // Set by pull-to-refresh: the next category call asks the API to recompute
     // the enrolment catalogue instead of reusing its cached copy.
     const forceCatalogue = useRef(false);
@@ -249,18 +243,6 @@ export function LearningPage() {
     const loginRequired =
         activeQuery?.error instanceof LoginRequiredError || fileLoginRequired;
 
-    // Entries of the current level that are not part of the student's
-    // catalogue: they drive the toggle and its "everything hidden" hint.
-    const hiddenCount =
-        view.kind === "categories"
-            ? (categoryQuery.data?.categories ?? []).filter(
-                  (category) => category.inCatalogue === false
-              ).length +
-              (categoryQuery.data?.courses ?? []).filter(
-                  (course) => course.inCatalogue === false
-              ).length
-            : 0;
-
     // A real refresh: `resetQueries` drops the cached payloads (the persisted
     // copy too) instead of only marking them stale, then refetches what is on
     // screen. During that fetch the view is pending with no data, so the level
@@ -337,49 +319,16 @@ export function LearningPage() {
     const handleOpenCourse = (course: LearningCourse) =>
         pushView({ kind: "course", course });
 
-    // Everything below a course belongs to it: the "hors catalogue" marker
-    // travels down the stack with folders and files.
-    const currentInCatalogue =
-        view.kind === "course"
-            ? view.course.inCatalogue
-            : view.kind === "categories"
-              ? true
-              : view.inCatalogue;
-
     const handleOpenFolder = (item: LearningCourseItem) =>
-        pushView({
-            kind: "folder",
-            name: item.name,
-            url: item.url,
-            inCatalogue: currentInCatalogue,
-        });
+        pushView({ kind: "folder", name: item.name, url: item.url });
 
     const handleOpenFile = (file: { name: string; url: string }) =>
-        pushView({
-            kind: "file",
-            name: file.name,
-            url: file.url,
-            inCatalogue: currentInCatalogue,
-        });
-
-    const parentOutOfCatalogue =
-        parent !== null &&
-        parent.kind !== "categories" &&
-        (parent.kind === "course"
-            ? parent.course.inCatalogue === false
-            : parent.inCatalogue === false);
+        pushView({ kind: "file", name: file.name, url: file.url });
 
     const handleFileLoginRequired = useCallback(
         () => setFileLoginRequired(true),
         []
     );
-
-    // The row is shown on every level — categories, course, folder, file — so
-    // the page never jumps; it is disabled when the level has nothing to hide
-    // (a course's own folders and files are never "out of catalogue"). Never
-    // above the A2F card, nor above the warning.
-    const showHiddenRow =
-        warningAccepted && !loginRequired && a2f.phase === "idle";
 
     const viewLabel = (target: View): string => {
         if (target.kind === "categories") {
@@ -424,50 +373,6 @@ export function LearningPage() {
                     </a>
                 </motion.div>
 
-                {showHiddenRow && (
-                    <motion.div
-                        variants={fadeIn}
-                        className={cn(
-                            "flex items-center justify-between gap-4 px-1 pb-4",
-                            hiddenCount === 0 && "opacity-60"
-                        )}
-                    >
-                        <div className="flex min-w-0 flex-1 items-center gap-3">
-                            <EyeOff className="h-5 w-5 shrink-0 text-muted-foreground" />
-                            <div className="flex min-w-0 flex-col items-start">
-                                <Label
-                                    htmlFor="learning-outside"
-                                    className={cn(
-                                        "text-left",
-                                        hiddenCount > 0
-                                            ? "cursor-pointer"
-                                            : "cursor-not-allowed"
-                                    )}
-                                >
-                                    {t("learningPage.outOfCatalogue")} (
-                                    {hiddenCount})
-                                </Label>
-                                <span className="text-xs text-muted-foreground">
-                                    {hiddenCount === 0
-                                        ? t("learningPage.hiddenNone")
-                                        : showHidden
-                                          ? t("learningPage.hiddenShown")
-                                          : t("learningPage.hiddenHidden")}
-                                </span>
-                            </div>
-                        </div>
-                        <div className="flex shrink-0 justify-end">
-                            <Switch
-                                id="learning-outside"
-                                checked={showHidden}
-                                onCheckedChange={setShowHidden}
-                                disabled={hiddenCount === 0}
-                                aria-label={t("learningPage.outOfCatalogue")}
-                            />
-                        </div>
-                    </motion.div>
-                )}
-
                 {parent && (
                     <motion.div variants={fadeIn} className="mb-4">
                         <Button
@@ -480,7 +385,6 @@ export function LearningPage() {
                             <span className="truncate max-w-[70vw]">
                                 {viewLabel(parent)}
                             </span>
-                            {parentOutOfCatalogue && <OutOfCatalogueBadge />}
                         </Button>
                     </motion.div>
                 )}
@@ -504,17 +408,11 @@ export function LearningPage() {
                                 isError={!!categoryQuery.error}
                                 onOpenCategory={handleOpenCategory}
                                 onOpenCourse={handleOpenCourse}
-                                showHidden={showHidden}
-                                hiddenCount={hiddenCount}
                             />
                         )}
                         {view.kind === "course" && (
                             <CourseContents
                                 key={`course-${view.course.id}`}
-                                name={view.course.name}
-                                outOfCatalogue={
-                                    view.course.inCatalogue === false
-                                }
                                 sections={courseQuery.data ?? []}
                                 isLoading={
                                     courseQuery.isLoading ||
@@ -681,38 +579,6 @@ function LoginRequiredCard({ onConnect }: { onConnect: () => void }) {
     );
 }
 
-/** Marks a course or a folder that lives outside the student's catalogue. */
-function OutOfCatalogueBadge() {
-    const { t } = useTranslation();
-    return (
-        <span className="flex shrink-0 items-center gap-1 rounded-full border border-dashed border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-            <EyeOff className="size-3" />
-            {t("learningPage.outOfCatalogue")}
-        </span>
-    );
-}
-
-/**
- * The student's own entries first, the ones Moodle would normally hide for
- * them last — stable inside each group, so Moodle's order stays readable.
- */
-function ownFirst<T extends { inCatalogue?: boolean }>(items: T[]): T[] {
-    return [...items].sort(
-        (a, b) =>
-            Number(a.inCatalogue === false) - Number(b.inCatalogue === false)
-    );
-}
-
-/** Card shell: the marked entries are dashed and flat instead of raised. */
-function entryCardClass(outOfCatalogue: boolean): string {
-    return cn(
-        "bg-white dark:bg-mauria-card cursor-pointer hover:bg-muted/50",
-        outOfCatalogue
-            ? "border border-dashed border-border"
-            : "border-none shadow-md"
-    );
-}
-
 function EmptyState({
     icon: Icon,
     title,
@@ -758,24 +624,16 @@ function CategoryContents({
     isError,
     onOpenCategory,
     onOpenCourse,
-    showHidden,
-    hiddenCount,
 }: {
     page: LearningCategoryPage | null;
     isLoading: boolean;
     isError: boolean;
     onOpenCategory: (category: LearningCategory) => void;
     onOpenCourse: (course: LearningCourse) => void;
-    showHidden: boolean;
-    hiddenCount: number;
 }) {
     const { t } = useTranslation();
-    const visible = <T extends { inCatalogue?: boolean }>(items: T[]): T[] =>
-        ownFirst(items).filter(
-            (item) => showHidden || item.inCatalogue !== false
-        );
-    const categories = visible(page?.categories ?? []);
-    const courses = visible(page?.courses ?? []);
+    const categories = page?.categories ?? [];
+    const courses = page?.courses ?? [];
 
     if (categories.length === 0 && courses.length === 0) {
         return (
@@ -790,11 +648,6 @@ function CategoryContents({
                 }
                 isLoading={isLoading}
                 isError={isError}
-                placeholder={
-                    hiddenCount > 0 && !showHidden
-                        ? t("learningPage.allHidden")
-                        : undefined
-                }
             />
         );
     }
@@ -809,27 +662,16 @@ function CategoryContents({
                     {categories.map((category) => (
                         <Card
                             key={`category-${category.id}`}
-                            className={entryCardClass(
-                                category.inCatalogue === false
-                            )}
+                            className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
                             onClick={() => onOpenCategory(category)}
                         >
                             <CardContent className="p-3 flex items-center gap-3">
                                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                     <FolderTree className="w-5 h-5 text-muted-foreground" />
                                 </div>
-                                <p
-                                    className={cn(
-                                        "text-sm font-medium truncate flex-1",
-                                        category.inCatalogue === false &&
-                                            "text-muted-foreground"
-                                    )}
-                                >
+                                <p className="text-sm font-medium truncate flex-1">
                                     {category.name}
                                 </p>
-                                {category.inCatalogue === false && (
-                                    <OutOfCatalogueBadge />
-                                )}
                             </CardContent>
                         </Card>
                     ))}
@@ -843,27 +685,16 @@ function CategoryContents({
                     {courses.map((course) => (
                         <Card
                             key={`course-${course.id}`}
-                            className={entryCardClass(
-                                course.inCatalogue === false
-                            )}
+                            className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
                             onClick={() => onOpenCourse(course)}
                         >
                             <CardContent className="p-3 flex items-center gap-3">
                                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
                                     <BookOpen className="w-5 h-5 text-muted-foreground" />
                                 </div>
-                                <p
-                                    className={cn(
-                                        "text-sm font-medium truncate flex-1",
-                                        course.inCatalogue === false &&
-                                            "text-muted-foreground"
-                                    )}
-                                >
+                                <p className="text-sm font-medium truncate flex-1">
                                     {course.name}
                                 </p>
-                                {course.inCatalogue === false && (
-                                    <OutOfCatalogueBadge />
-                                )}
                             </CardContent>
                         </Card>
                     ))}
@@ -879,16 +710,12 @@ const itemIcon = (type: string) => {
 };
 
 const CourseContents = memo(function CourseContents({
-    name,
-    outOfCatalogue,
     sections,
     isLoading,
     isError,
     onOpenFolder,
     onOpenFile,
 }: {
-    name: string;
-    outOfCatalogue: boolean;
     sections: LearningCourseSection[];
     isLoading: boolean;
     isError: boolean;
@@ -914,12 +741,6 @@ const CourseContents = memo(function CourseContents({
     }
     return (
         <div className="space-y-4 pb-4">
-            {outOfCatalogue && (
-                <div className="flex items-center gap-2 px-1">
-                    <h3 className="text-sm font-semibold truncate">{name}</h3>
-                    <OutOfCatalogueBadge />
-                </div>
-            )}
             {sections.map((section, index) => (
                 <motion.div
                     key={`${section.name}-${index}`}
@@ -932,23 +753,43 @@ const CourseContents = memo(function CourseContents({
                         </h3>
                     )}
                     {section.items.map((item) => {
+                        // A label is a text banner Moodle renders inline: it
+                        // has no page of its own, so the card stays inert —
+                        // opening its URL would hit a 404.
+                        const isLabel = item.type === "label";
                         const Icon = itemIcon(item.type);
                         return (
                             <Card
                                 key={item.id}
-                                className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
-                                onClick={() => {
-                                    if (item.type === "folder") {
-                                        onOpenFolder(item);
-                                    } else if (item.type === "file") {
-                                        // Opened in the in-app viewer.
-                                        onOpenFile(item);
-                                    } else {
-                                        // Pages, links, assignments... need
-                                        // Moodle's own UI: hand them off.
-                                        window.open(item.url, "_blank");
-                                    }
-                                }}
+                                className={`border-none bg-white shadow-md dark:bg-mauria-card ${
+                                    isLabel
+                                        ? ""
+                                        : "cursor-pointer hover:bg-muted/50"
+                                }`}
+                                onClick={
+                                    isLabel
+                                        ? undefined
+                                        : () => {
+                                              if (item.type === "folder") {
+                                                  onOpenFolder(item);
+                                              } else if (
+                                                  item.type === "file"
+                                              ) {
+                                                  // Opened in the in-app
+                                                  // viewer.
+                                                  onOpenFile(item);
+                                              } else {
+                                                  // Pages, links,
+                                                  // assignments... need
+                                                  // Moodle's own UI: hand
+                                                  // them off.
+                                                  window.open(
+                                                      item.url,
+                                                      "_blank"
+                                                  );
+                                              }
+                                          }
+                                }
                             >
                                 <CardContent className="p-3 flex items-center gap-3">
                                     <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
@@ -957,12 +798,14 @@ const CourseContents = memo(function CourseContents({
                                     <p className="text-sm font-medium truncate flex-1">
                                         {item.name}
                                     </p>
-                                    {item.type === "folder" ||
-                                    item.type === "file" ? (
-                                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                                    ) : (
-                                        <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
-                                    )}
+                                    {isLabel
+                                        ? null
+                                        : item.type === "folder" ||
+                                          item.type === "file" ? (
+                                              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                                          ) : (
+                                              <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
+                                          )}
                                 </CardContent>
                             </Card>
                         );

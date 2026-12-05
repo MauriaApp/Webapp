@@ -943,14 +943,9 @@
     "downloadFile": "Descargar",
     "fileError": "No se puede abrir este archivo",
     "previewUnavailable": "Vista previa no disponible, descarga el archivo para abrirlo",
-    "outOfCatalogue": "Fuera del catálogo",
-    "hiddenShown": "Mostrados",
-    "hiddenHidden": "Ocultos",
-    "hiddenNone": "Ninguno",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "zoomFit": "Ajustar",
-    "allHidden": "Todo este nivel está fuera del catálogo, activa el interruptor para verlo.",
     "siteLink": "Enlace externo a Junia Learning"
   },
   "drawerPlanningContent": {
