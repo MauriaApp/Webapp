@@ -21,7 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PullToRefresh } from "@/components/pull-to-refresh";
-import { DocumentViewer } from "@/components/document-viewer";
+import { DocumentViewer, previewable } from "@/components/document-viewer";
 import {
     downloadLearningFile,
     downloadName,
@@ -53,15 +53,16 @@ import { toast } from "sonner";
 
 /**
  * Junia Learning browser: catalogue categories → sub-categories → courses
- * (the "folders") → sections, folders and files. A click on a file opens it
- * in the in-app viewer; the Microsoft A2F sign-in runs inline when the API
- * has no cached Moodle session.
+ * (the "folders") → sections, folders and files. A click on a file fetches
+ * its bytes: the viewer opens with them when it can render the file, and
+ * the rest (Office documents, archives) downloads right away. The Microsoft
+ * A2F sign-in runs inline when the API has no cached Moodle session.
  */
 type View =
     | { kind: "categories"; categoryId: number | null; name: string }
     | { kind: "course"; course: LearningCourse }
     | { kind: "folder"; name: string; url: string }
-    | { kind: "file"; name: string; url: string };
+    | { kind: "file"; name: string; url: string; preloaded?: LearningFile };
 
 type A2fPhase = "idle" | "starting" | "pending" | "failed";
 
@@ -322,8 +323,45 @@ export function LearningPage() {
     const handleOpenFolder = (item: LearningCourseItem) =>
         pushView({ kind: "folder", name: item.name, url: item.url });
 
-    const handleOpenFile = (file: { name: string; url: string }) =>
-        pushView({ kind: "file", name: file.name, url: file.url });
+    // Opening a file always fetches its bytes — its real type is only known
+    // then, Moodle titles carrying no extension. What the viewer can render
+    // opens in it with the bytes already in hand; the rest (Office
+    // documents, archives) downloads right away, the viewer having nothing
+    // to show for them.
+    const [openingUrl, setOpeningUrl] = useState<string | null>(null);
+    const handleOpenFile = async (file: { name: string; url: string }) => {
+        if (openingUrl) return;
+        setOpeningUrl(file.url);
+        try {
+            const loaded = await fetchLearningFile(file.url);
+            if (!loaded.ok) {
+                // The viewer owns the A2F card and the error states.
+                pushView({ kind: "file", name: file.name, url: file.url });
+                return;
+            }
+            if (previewable(loaded.contentType, loaded.filename || file.name)) {
+                pushView({
+                    kind: "file",
+                    name: file.name,
+                    url: file.url,
+                    preloaded: loaded,
+                });
+                return;
+            }
+            const outcome = await downloadLearningFile(
+                file.url,
+                downloadName(loaded, file.name),
+                loaded.blob
+            );
+            if (outcome === "error") {
+                toast.error(t("learningPage.downloadError"));
+                return;
+            }
+            toast.success(t("learningPage.downloadStarted"));
+        } finally {
+            setOpeningUrl(null);
+        }
+    };
 
     const handleFileLoginRequired = useCallback(
         () => setFileLoginRequired(true),
@@ -421,6 +459,7 @@ export function LearningPage() {
                                 isError={!!courseQuery.error}
                                 onOpenFolder={handleOpenFolder}
                                 onOpenFile={handleOpenFile}
+                                openingUrl={openingUrl}
                             />
                         )}
                         {view.kind === "folder" && (
@@ -433,6 +472,7 @@ export function LearningPage() {
                                 }
                                 isError={!!folderQuery.error}
                                 onOpenFile={handleOpenFile}
+                                openingUrl={openingUrl}
                             />
                         )}
                         {view.kind === "file" && (
@@ -440,6 +480,7 @@ export function LearningPage() {
                                 key={`file-${view.url}-${fileRetry}`}
                                 name={view.name}
                                 url={view.url}
+                                preloaded={view.preloaded}
                                 onLoginRequired={handleFileLoginRequired}
                             />
                         )}
@@ -715,12 +756,14 @@ const CourseContents = memo(function CourseContents({
     isError,
     onOpenFolder,
     onOpenFile,
+    openingUrl,
 }: {
     sections: LearningCourseSection[];
     isLoading: boolean;
     isError: boolean;
     onOpenFolder: (item: LearningCourseItem) => void;
     onOpenFile: (file: { name: string; url: string }) => void;
+    openingUrl: string | null;
 }) {
     const { t } = useTranslation();
     if (sections.length === 0) {
@@ -758,6 +801,9 @@ const CourseContents = memo(function CourseContents({
                         // opening its URL would hit a 404.
                         const isLabel = item.type === "label";
                         const Icon = itemIcon(item.type);
+                        // While the file's bytes are being fetched to tell
+                        // the viewer from a direct download.
+                        const opening = openingUrl === item.url;
                         return (
                             <Card
                                 key={item.id}
@@ -775,8 +821,9 @@ const CourseContents = memo(function CourseContents({
                                               } else if (
                                                   item.type === "file"
                                               ) {
-                                                  // Opened in the in-app
-                                                  // viewer.
+                                                  // The viewer, or a
+                                                  // direct download when it
+                                                  // cannot render the file.
                                                   onOpenFile(item);
                                               } else {
                                                   // Pages, links,
@@ -800,8 +847,10 @@ const CourseContents = memo(function CourseContents({
                                     </p>
                                     {isLabel
                                         ? null
-                                        : item.type === "folder" ||
-                                          item.type === "file" ? (
+                                        : opening ? (
+                                              <Loader2 className="size-4 shrink-0 text-muted-foreground animate-spin" />
+                                          ) : item.type === "folder" ||
+                                            item.type === "file" ? (
                                               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                                           ) : (
                                               <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
@@ -821,11 +870,13 @@ function FolderContents({
     isLoading,
     isError,
     onOpenFile,
+    openingUrl,
 }: {
     files: LearningFolderFile[];
     isLoading: boolean;
     isError: boolean;
     onOpenFile: (file: { name: string; url: string }) => void;
+    openingUrl: string | null;
 }) {
     const { t } = useTranslation();
     if (files.length === 0) {
@@ -846,23 +897,32 @@ function FolderContents({
     }
     return (
         <motion.div variants={fadeIn} className="space-y-3 pb-4">
-            {files.map((file) => (
-                <Card
-                    key={file.url}
-                    className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
-                    onClick={() => onOpenFile(file)}
-                >
-                    <CardContent className="p-3 flex items-center gap-3">
-                        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
-                            <FileText className="w-5 h-5 text-muted-foreground" />
-                        </div>
-                        <p className="text-sm font-medium truncate flex-1">
-                            {file.name}
-                        </p>
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                    </CardContent>
-                </Card>
-            ))}
+            {files.map((file) => {
+                // While the file's bytes are being fetched to tell the
+                // viewer from a direct download.
+                const opening = openingUrl === file.url;
+                return (
+                    <Card
+                        key={file.url}
+                        className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
+                        onClick={() => onOpenFile(file)}
+                    >
+                        <CardContent className="p-3 flex items-center gap-3">
+                            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
+                                <FileText className="w-5 h-5 text-muted-foreground" />
+                            </div>
+                            <p className="text-sm font-medium truncate flex-1">
+                                {file.name}
+                            </p>
+                            {opening ? (
+                                <Loader2 className="size-4 shrink-0 text-muted-foreground animate-spin" />
+                            ) : (
+                                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                            )}
+                        </CardContent>
+                    </Card>
+                );
+            })}
         </motion.div>
     );
 }
@@ -875,17 +935,22 @@ function FolderContents({
 function FileContents({
     name,
     url,
+    preloaded,
     onLoginRequired,
 }: {
     name: string;
     url: string;
+    /** Bytes fetched before the view was pushed: the file was opened from
+     * its card, which had to load them to tell the viewer from a download. */
+    preloaded?: LearningFile;
     onLoginRequired: () => void;
 }) {
     const { t } = useTranslation();
-    const [file, setFile] = useState<LearningFile | null>(null);
+    const [file, setFile] = useState<LearningFile | null>(preloaded ?? null);
     const [downloading, setDownloading] = useState(false);
 
     useEffect(() => {
+        if (preloaded) return;
         let alive = true;
         setFile(null);
         void fetchLearningFile(url).then((result) => {
@@ -899,7 +964,7 @@ function FileContents({
         return () => {
             alive = false;
         };
-    }, [url, onLoginRequired]);
+    }, [url, onLoginRequired, preloaded]);
 
     const handleDownload = async () => {
         if (downloading) return;

@@ -38,6 +38,16 @@ function kindOf(contentType: string, filename: string): Kind {
     return "other";
 }
 
+/**
+ * Whether the viewer can render a file — asked before its view mounts, to
+ * decide between the reader and a direct download. Moodle titles carry no
+ * extension ("Présentation"), so this needs the bytes' content type, not the
+ * label alone.
+ */
+export function previewable(contentType: string, filename: string): boolean {
+    return kindOf(contentType, filename) !== "other";
+}
+
 export function DocumentViewer({
     blob,
     contentType,
