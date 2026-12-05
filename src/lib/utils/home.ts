@@ -1,6 +1,7 @@
 import { Lesson } from "@/types/aurion";
 import { PreparedLesson, HomeUpcoming } from "@/types/home";
 import i18n from "@/i18n";
+import { getDateLocale } from "@/lib/utils/translations";
 import {
     addDays,
     format,
@@ -80,6 +81,21 @@ export const parseFromTitle = (lesson: Lesson) => {
     };
 };
 
+// The section title of the next day with events: "Demain" when it falls
+// tomorrow, the weekday name otherwise ("Lundi" on a Friday evening once
+// the week is over, since Aurion plannings carry no Saturday class).
+const upcomingDayTitle = (day: Date, now: Date): string => {
+    if (isSameDay(day, addDays(now, 1))) {
+        return i18n.t("homePage.tomorrow");
+    }
+    // date-fns lowercases the French weekday ("lundi"); the other section
+    // headers are capitalized, so is this one.
+    const weekday = format(day, "EEEE", {
+        locale: getDateLocale(i18n.language),
+    });
+    return weekday.charAt(0).toUpperCase() + weekday.slice(1);
+};
+
 export const getHomeUpcoming = ({
     lessons,
 }: {
@@ -87,24 +103,21 @@ export const getHomeUpcoming = ({
 }): HomeUpcoming => {
     const now = new Date();
 
-    const enriched = lessons
+    const timed = lessons
         .map((l) => ({ lesson: l, start: toDate(l.start), end: toDate(l.end) }))
-        .filter(
-            ({ start }) =>
-                isSameDay(start, now) || isSameDay(start, addDays(now, 1))
-        );
+        .sort((a, b) => a.start.getTime() - b.start.getTime());
 
-    const current = enriched.find(({ start, end }) =>
+    const current = timed.find(({ start, end }) =>
         isWithinInterval(now, { start, end })
     );
 
-    const todaysUpcoming = enriched
-        .filter(({ start }) => isSameDay(start, now) && isAfter(start, now))
-        .sort((a, b) => a.start.getTime() - b.start.getTime());
+    const todaysUpcoming = timed.filter(
+        ({ start }) => isSameDay(start, now) && isAfter(start, now)
+    );
 
-    const tomorrows = enriched
-        .filter(({ start }) => isSameDay(start, addDays(now, 1)))
-        .sort((a, b) => a.start.getTime() - b.start.getTime());
+    const later = timed.filter(
+        ({ start }) => isAfter(start, now) && !isSameDay(start, now)
+    );
 
     const toCourse = ({
         lesson,
@@ -120,10 +133,20 @@ export const getHomeUpcoming = ({
         return { courseTitle, time, location, type, details: lesson, teacher };
     };
 
+    const nextDayStart = later[0]?.start ?? null;
+
     return {
         current: current ? toCourse(current) : null,
         today: todaysUpcoming.map(toCourse),
-        tomorrow: tomorrows.map(toCourse),
+        nextDay: nextDayStart
+            ? {
+                  day: nextDayStart,
+                  title: upcomingDayTitle(nextDayStart, now),
+                  lessons: later
+                      .filter(({ start }) => isSameDay(start, nextDayStart))
+                      .map(toCourse),
+              }
+            : null,
     };
 };
 

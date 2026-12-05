@@ -100,7 +100,7 @@ export function HomePage() {
         [resolvedLessons, extraTimeEnabled]
     );
 
-    const { current, today, tomorrow } = getHomeUpcoming({
+    const { current, today, nextDay } = getHomeUpcoming({
         lessons: [...shownLessons, ...colles],
     });
 
@@ -167,18 +167,18 @@ export function HomePage() {
                         }}
                     />
                 )}
-                {!current && today.length === 0 && tomorrow.length > 0 && (
+                {!current && today.length === 0 && nextDay && (
                     <LessonsSection
-                        title={t("homePage.tomorrow")}
-                        lessons={tomorrow}
-                        keyPrefix="tomorrow"
+                        title={nextDay.title}
+                        lessons={nextDay.lessons}
+                        keyPrefix="nextDay"
                         onClick={(lesson) => () => {
                             setDrawerOpen(true);
                             setCurrentLesson(lesson);
                         }}
                     />
                 )}
-                {!current && today.length === 0 && tomorrow.length === 0 && (
+                {!current && today.length === 0 && !nextDay && (
                     <EmptyState />
                 )}
             </motion.div>
