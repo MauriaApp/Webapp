@@ -695,7 +695,14 @@
       "tipe": "TIPE",
       "pix": "PIX",
       "stage": "Stage",
-      "projet": "Projet"
+      "projet": "Projet",
+      "chemistry": "Chimie",
+      "eea": "Élec",
+      "mfe": "Méca",
+      "ome": "Management",
+      "hl": "Humanités",
+      "ot": "Ouvertures",
+      "international": "International"
     }
   },
   "absencesPage": {

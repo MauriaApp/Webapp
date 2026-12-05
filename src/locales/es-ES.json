@@ -695,7 +695,14 @@
       "tipe": "TIPE",
       "pix": "PIX",
       "stage": "Prácticas",
-      "projet": "Proyecto"
+      "projet": "Proyecto",
+      "chemistry": "Química",
+      "eea": "Electrónica",
+      "mfe": "Mecánica",
+      "ome": "Gestión",
+      "hl": "Humanidades",
+      "ot": "Electivas",
+      "international": "Internacional"
     }
   },
   "absencesPage": {
