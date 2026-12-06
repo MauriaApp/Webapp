@@ -20,6 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PullToRefresh } from "@/components/pull-to-refresh";
+import { MathText } from "@/components/math-text";
 import { ProgressRing } from "@/components/progress-ring";
 import { DocumentViewer, previewable } from "@/components/document-viewer";
 import {
@@ -90,7 +91,7 @@ const IDLE_A2F: A2fState = {
  * have changed since, and TanStack would serve them for their whole
  * staleTime.
  */
-const LEARNING_PAYLOAD_VERSION = "v3";
+const LEARNING_PAYLOAD_VERSION = "v5";
 
 /** The login-required sentinel, thrown by the page's queries. */
 class LoginRequiredError extends Error {
@@ -950,9 +951,22 @@ const CourseContents = memo(function CourseContents({
                     )}
                     {section.items.map((item) => {
                         // A label is a text banner Moodle renders inline: it
-                        // has no page of its own, so the card stays inert —
-                        // opening its URL would hit a 404.
-                        const isLabel = item.type === "label";
+                        // has no page of its own, so its content is shown as
+                        // text instead of an inert card.
+                        if (item.type === "label") {
+                            return (
+                                <Card
+                                    key={item.id}
+                                    className="border-none bg-white shadow-md dark:bg-mauria-card"
+                                >
+                                    <CardContent className="p-3">
+                                        <p className="text-sm whitespace-pre-line break-words">
+                                            <MathText text={item.text || item.name} />
+                                        </p>
+                                    </CardContent>
+                                </Card>
+                            );
+                        }
                         const Icon = itemIcon(item.type);
                         // While the file's bytes are being fetched to tell
                         // the viewer from a direct download.
@@ -960,33 +974,21 @@ const CourseContents = memo(function CourseContents({
                         return (
                             <Card
                                 key={item.id}
-                                className={`border-none bg-white shadow-md dark:bg-mauria-card ${
-                                    isLabel
-                                        ? ""
-                                        : "cursor-pointer hover:bg-muted/50"
-                                }`}
-                                onClick={
-                                    isLabel
-                                        ? undefined
-                                        : () => {
-                                              if (item.type === "folder") {
-                                                  onOpenFolder(item);
-                                              } else if (
-                                                  item.type === "file"
-                                              ) {
-                                                  // The viewer, or a
-                                                  // direct download when it
-                                                  // cannot render the file.
-                                                  onOpenFile(item);
-                                              } else {
-                                                  // Another site when the
-                                                  // activity hands over to
-                                                  // one, Moodle's own page
-                                                  // otherwise.
-                                                  void onOpenActivity(item);
-                                              }
-                                          }
-                                }
+                                className="border-none bg-white shadow-md dark:bg-mauria-card cursor-pointer hover:bg-muted/50"
+                                onClick={() => {
+                                    if (item.type === "folder") {
+                                        onOpenFolder(item);
+                                    } else if (item.type === "file") {
+                                        // The viewer, or a direct download
+                                        // when it cannot render the file.
+                                        onOpenFile(item);
+                                    } else {
+                                        // Another site when the activity
+                                        // hands over to one, Moodle's own
+                                        // page otherwise.
+                                        void onOpenActivity(item);
+                                    }
+                                }}
                             >
                                 <CardContent className="p-3 flex items-start gap-3">
                                     <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted-foreground/10 flex items-center justify-center">
@@ -995,26 +997,24 @@ const CourseContents = memo(function CourseContents({
                                     <p className="text-sm font-medium break-words flex-1 min-w-0 flex min-h-10 items-center">
                                         {item.name}
                                     </p>
-                                    {isLabel ? null : (
-                                        // Same 40 px band as the icon box on
-                                        // the left: the indicator stays on
-                                        // one vertical axis with it, however
-                                        // many lines the name takes.
-                                        <span className="flex h-10 shrink-0 items-center">
-                                            {opening ? (
-                                                <LoadingRing
-                                                    progress={openingProgress}
-                                                    size={16}
-                                                    strokeWidth={3}
-                                                />
-                                            ) : item.type === "folder" ||
-                                              item.type === "file" ? (
-                                                <ChevronRight className="size-4 text-muted-foreground" />
-                                            ) : (
-                                                <ExternalLink className="size-4 text-muted-foreground" />
-                                            )}
-                                        </span>
-                                    )}
+                                    {/* Same 40 px band as the icon box on the
+                                        left: the indicator stays on one
+                                        vertical axis with it, however many
+                                        lines the name takes. */}
+                                    <span className="flex h-10 shrink-0 items-center">
+                                        {opening ? (
+                                            <LoadingRing
+                                                progress={openingProgress}
+                                                size={16}
+                                                strokeWidth={3}
+                                            />
+                                        ) : item.type === "folder" ||
+                                          item.type === "file" ? (
+                                            <ChevronRight className="size-4 text-muted-foreground" />
+                                        ) : (
+                                            <ExternalLink className="size-4 text-muted-foreground" />
+                                        )}
+                                    </span>
                                 </CardContent>
                             </Card>
                         );
