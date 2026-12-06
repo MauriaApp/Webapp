@@ -228,8 +228,61 @@
     "title": "Horario",
     "lastUpdate": "Última actualización:",
     "noExport": "La exportación del horario no está disponible actualmente.",
-    "warnExport": "Esto exportará tu horario como un archivo .ics que podrás importar en tu aplicación de calendario.",
-    "exportSchedule": "Exportar el horario",
+    "exportDrawer": {
+      "openButton": "Exportar o sincronizar el horario",
+      "title": "Exportar o sincronizar el horario",
+      "description": "Descarga un archivo único o suscribe tu app de calendario al horario de Mauria.",
+      "downloadTitle": "Descargar el archivo .ics",
+      "downloadDescription": "Esto exportará tu horario como archivo .ics que podrás importar en tu app de calendario.",
+      "downloadButton": "Descargar",
+      "syncTitle": "Sincronizar mi calendario",
+      "syncDescription": "Suscribe tu app de calendarios (Apple, Google, Outlook) a tu horario de Mauria",
+      "generate": "Generar mi enlace",
+      "generating": "Generando…",
+      "generated": "Enlace de sincronización generado",
+      "generateError": "No se pudo generar el enlace. Comprueba tu conexión y tus credenciales.",
+      "copy": "Copiar el enlace",
+      "copyError": "No se pudo copiar",
+      "passwordNote": "Si cambias tu contraseña de Aurion, regenera tu enlace y sustituye el calendario antiguo.",
+      "brokenBanner": "Tu sincronización está rota (¿cambiaste tu contraseña de Aurion?) — regenera tu enlace y sustituye el calendario antiguo.",
+      "tutorial": {
+        "title": "Cómo añadirlo a tus apps",
+        "apple": {
+          "label": "Apple Calendar",
+          "title": "Apple Calendar",
+          "steps": [
+            "Copia el enlace de sincronización",
+            "Abre la app Calendario",
+            "«@calendar» abajo de la pantalla",
+            "«@calendarPlus Añadir calendario» abajo del menú",
+            "«@radio Añadir calendario suscrito»",
+            "Pega el enlace de sincronización, luego «Buscar»"
+          ]
+        },
+        "google": {
+          "label": "Google Calendar",
+          "title": "Google Calendar",
+          "steps": [
+            "Copia el enlace de sincronización",
+            "Abre Google Calendar en un ordenador",
+            "«+» junto a «Otros calendarios»",
+            "«Desde URL»",
+            "Pega el enlace y luego «Añadir calendario»"
+          ]
+        },
+        "outlook": {
+          "label": "Outlook",
+          "title": "Outlook",
+          "steps": [
+            "Copia el enlace de sincronización",
+            "Abre Outlook en la web y ve al calendario",
+            "«Añadir calendario»",
+            "«Suscribirse desde la web»",
+            "Pega el enlace y guarda"
+          ]
+        }
+      }
+    },
     "calendar": {
       "untitledEvent": "Evento sin título",
       "teacher": "Profesor",

@@ -228,8 +228,61 @@
     "title": "Schedule",
     "lastUpdate": "Last updated:",
     "noExport": "Exporting the schedule is currently not available.",
-    "warnExport": "This will export your schedule as an .ics file that you can import in your calendar app.",
-    "exportSchedule": "Export schedule",
+    "exportDrawer": {
+      "openButton": "Export or sync the planning",
+      "title": "Export or sync the planning",
+      "description": "Download a one-shot file or subscribe your calendar app to the Mauria planning.",
+      "downloadTitle": "Download the .ics file",
+      "downloadDescription": "This exports your planning as an .ics file you can import into your calendar app.",
+      "downloadButton": "Download",
+      "syncTitle": "Sync my calendar",
+      "syncDescription": "Subscribe your calendar app (Apple, Google, Outlook) to your Mauria planning",
+      "generate": "Generate my link",
+      "generating": "Generating…",
+      "generated": "Sync link generated",
+      "generateError": "Couldn't generate the link. Check your connection and credentials.",
+      "copy": "Copy link",
+      "copyError": "Couldn't copy",
+      "passwordNote": "If you change your Aurion password, regenerate your link and replace the old calendar.",
+      "brokenBanner": "Your calendar sync is broken (Aurion password changed?) — regenerate your link and replace the old calendar.",
+      "tutorial": {
+        "title": "How to add it to your apps",
+        "apple": {
+          "label": "Apple Calendar",
+          "title": "Apple Calendar",
+          "steps": [
+            "Copy the sync link",
+            "Open the Calendar app",
+            "«@calendar» at the bottom of the screen",
+            "«@calendarPlus Add Calendar» at the bottom of the menu",
+            "«@radio Add Subscribed Calendar»",
+            "Paste the sync link, then «Search»"
+          ]
+        },
+        "google": {
+          "label": "Google Calendar",
+          "title": "Google Calendar",
+          "steps": [
+            "Copy the sync link",
+            "Open Google Calendar on a computer",
+            "«+» next to «Other calendars»",
+            "«From URL»",
+            "Paste the link, then «Add calendar»"
+          ]
+        },
+        "outlook": {
+          "label": "Outlook",
+          "title": "Outlook",
+          "steps": [
+            "Copy the sync link",
+            "Open Outlook on the web and go to the calendar",
+            "«Add calendar»",
+            "«Subscribe from web»",
+            "Paste the link, then save"
+          ]
+        }
+      }
+    },
     "loadingSchedule": "Loading schedule data…",
     "calendar": {
       "untitledEvent": "Untitled event",

@@ -228,8 +228,61 @@
     "title": "Planning",
     "lastUpdate": "Dernière mise à jour :",
     "noExport": "L'exportation du planning n'est pas disponible pour le moment.",
-    "warnExport": "Cela exportera votre planning sous forme de fichier .ics que vous pourrez importer dans votre application de calendrier.",
-    "exportSchedule": "Exporter le planning",
+    "exportDrawer": {
+      "openButton": "Exporter ou synchroniser le planning",
+      "title": "Exporter ou synchroniser le planning",
+      "description": "Télécharge un fichier unique ou abonne ton app calendrier au planning Mauria.",
+      "downloadTitle": "Télécharger le fichier .ics",
+      "downloadDescription": "Cela exportera votre planning sous forme de fichier .ics que vous pourrez importer dans votre application de calendrier.",
+      "downloadButton": "Télécharger",
+      "syncTitle": "Synchroniser mon calendrier",
+      "syncDescription": "Abonne ton app calendrier (Apple, Google, Outlook) à ton planning Mauria",
+      "generate": "Générer mon lien",
+      "generating": "Génération…",
+      "generated": "Lien de synchro généré",
+      "generateError": "Impossible de générer le lien. Vérifie ta connexion et tes identifiants.",
+      "copy": "Copier le lien",
+      "copyError": "Copie impossible",
+      "passwordNote": "Si tu changes ton mot de passe Aurion, régénère ton lien et remplace l'ancien agenda.",
+      "brokenBanner": "Ta synchro calendrier est cassée (mot de passe Aurion changé ?) — régénère ton lien et remplace l'ancien agenda.",
+      "tutorial": {
+        "title": "Tuto pour ajouter aux applications",
+        "apple": {
+          "label": "Apple Calendar",
+          "title": "Apple Calendar",
+          "steps": [
+            "Copie le lien de synchro",
+            "Ouvre l'app Calendrier",
+            "«@calendar» en bas de l'écran",
+            "«@calendarPlus Nouv. calendrier» en bas du menu",
+            "«@radio Ajouter un calendrier avec abonnement»",
+            "Colle le lien de synchro, puis «Rechercher»"
+          ]
+        },
+        "google": {
+          "label": "Google Calendar",
+          "title": "Google Calendar",
+          "steps": [
+            "Copie le lien de synchro",
+            "Ouvre Google Calendar sur ordinateur",
+            "«+» à côté de «Autres agendas»",
+            "«De l'URL»",
+            "Colle le lien, puis «Ajouter un agenda»"
+          ]
+        },
+        "outlook": {
+          "label": "Outlook",
+          "title": "Outlook",
+          "steps": [
+            "Copie le lien de synchro",
+            "Ouvre Outlook sur le web et va dans le calendrier",
+            "«Ajouter un calendrier»",
+            "«S'abonner à partir du web»",
+            "Colle le lien, puis enregistre"
+          ]
+        }
+      }
+    },
     "loadingSchedule": "Données du planning en cours de chargement…",
     "calendar": {
       "untitledEvent": "Événement sans titre",
