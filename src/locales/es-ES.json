@@ -257,6 +257,7 @@
       "brokenBanner": "Tu sincronización está rota (¿cambiaste tu contraseña de Aurion?) — vuelve a iniciar sesión en Mauria con tu nueva contraseña, genera un nuevo enlace, luego elimina el calendario antiguo en tu app de calendario y suscríbete al nuevo.",
       "tutorial": {
         "title": "Cómo añadirlo a tus apps",
+        "webOnly": "Solo en la web, no en la app de calendario.",
         "apple": {
           "label": "Apple Calendar",
           "title": "Apple Calendar",
@@ -277,8 +278,8 @@
           "title": "Google Calendar",
           "steps": [
             "Copia el enlace de sincronización",
-            "Abre «@web calendar.google.com»",
-            "Abrir la barra lateral",
+            "Abre «@web calendar.google.com» **en la web**",
+            "Abre la barra lateral",
             "«@plus» junto a «Otros calendarios»",
             "«Desde URL»",
             "Pega el enlace de sincronización",
@@ -291,8 +292,8 @@
           "title": "Outlook",
           "steps": [
             "Copia el enlace de sincronización",
-            "Abre «@web outlook.cloud.microsoft.com/calendar»",
-            "Abrir la barra lateral",
+            "Abre «@web outlook.cloud.microsoft.com/calendar» **en la web**",
+            "Abre la barra lateral",
             "«@calendarPlus Añadir calendario»",
             "«@circleEllipsis Suscribirse desde la web»",
             "Pega el enlace de sincronización y personaliza el aspecto",

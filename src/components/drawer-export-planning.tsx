@@ -53,8 +53,13 @@ const TUTORIALS = [
 
 type Tutorial = (typeof TUTORIALS)[number]["id"];
 
-/** The external site each tutorial's «@web …» chip links to, if any. */
-const TUTORIAL_LINKS: Record<Tutorial, string | null> = {
+/**
+ * The site each tutorial's «@web …» chip copies, if any. The chip does not
+ * link to it: on phones the OS hands the link to the installed calendar app
+ * (Universal Links / App Links), which never offers the subscription option
+ * the tutorial describes.
+ */
+const TUTORIAL_URLS: Record<Tutorial, string | null> = {
     apple: null,
     google: "https://calendar.google.com",
     outlook: "https://outlook.cloud.microsoft.com/calendar",
@@ -83,7 +88,7 @@ const chipClass =
  * One tutorial step, with the UI elements it references (« … ») rendered as
  * button-like chips. The quoted content is either a text label — shown as
  * written — or «@icon label», which shows the element's glyph next to its
- * name.
+ * name. Text between the chips is emphasized with ** … **.
  */
 function StepText({ text, tutorial }: { text: string; tutorial: Tutorial }) {
     const parts = text.split(/«([^»]*)»/g);
@@ -92,7 +97,17 @@ function StepText({ text, tutorial }: { text: string; tutorial: Tutorial }) {
             {parts.map((part, index) => {
                 if (index % 2 === 0) {
                     return part ? (
-                        <span key={index}>{part}</span>
+                        <span key={index}>
+                            {part.split(/\*\*(.*?)\*\*/g).map((piece, i) =>
+                                i % 2 === 1 ? (
+                                    <strong key={i} className="font-semibold">
+                                        {piece}
+                                    </strong>
+                                ) : (
+                                    piece
+                                )
+                            )}
+                        </span>
                     ) : null;
                 }
                 const content = part.trim();
@@ -100,20 +115,9 @@ function StepText({ text, tutorial }: { text: string; tutorial: Tutorial }) {
                 if (iconMatch) {
                     const token = iconMatch[1] ?? "";
                     const label = iconMatch[2];
-                    const link = TUTORIAL_LINKS[tutorial];
-                    if (token === "web" && link) {
-                        return (
-                            <a
-                                key={index}
-                                href={link}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={chipClass}
-                            >
-                                <ExternalLink className="size-3.5" />
-                                {label && <span>{label}</span>}
-                            </a>
-                        );
+                    const url = TUTORIAL_URLS[tutorial];
+                    if (token === "web" && url) {
+                        return <WebChip key={index} url={url} label={label} />;
                     }
                     const Icon = CHIP_ICONS[token];
                     if (Icon) {
@@ -151,6 +155,50 @@ function copyWithExecCommand(text: string): boolean {
     } finally {
         document.body.removeChild(textarea);
     }
+}
+
+async function copyText(text: string): Promise<boolean> {
+    try {
+        if (navigator.clipboard) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+        return copyWithExecCommand(text);
+    } catch {
+        return copyWithExecCommand(text);
+    }
+}
+
+/**
+ * A step's web address. The whole chip copies the address instead of opening
+ * the site: these subscription options only exist in the web UI, and on
+ * phones the OS hands a link to the installed calendar app (Universal Links /
+ * App Links), which has no such option.
+ */
+function WebChip({ url, label }: { url: string; label: string }) {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = async () => {
+        if (!(await copyText(url))) return;
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+    };
+
+    return (
+        <button
+            type="button"
+            onClick={handleCopy}
+            className={`${chipClass} cursor-pointer hover:bg-border/60`}
+        >
+            <ExternalLink className="size-3.5" />
+            {label && <span>{label}</span>}
+            {copied ? (
+                <Check className="size-3.5 text-emerald-500" />
+            ) : (
+                <Copy className="size-3.5" />
+            )}
+        </button>
+    );
 }
 
 /**
@@ -227,17 +275,7 @@ export function DrawerExportPlanning({
 
     const handleCopyCalendarUrl = async () => {
         if (!calendarUrl) return;
-        let copied = false;
-        try {
-            if (navigator.clipboard) {
-                await navigator.clipboard.writeText(calendarUrl);
-                copied = true;
-            } else {
-                copied = copyWithExecCommand(calendarUrl);
-            }
-        } catch {
-            copied = copyWithExecCommand(calendarUrl);
-        }
+        const copied = await copyText(calendarUrl);
         if (copied) {
             setCalendarUrlCopied(true);
             window.setTimeout(() => setCalendarUrlCopied(false), 2000);
@@ -421,6 +459,13 @@ export function DrawerExportPlanning({
                                 {tutorialTitle}
                             </DialogTitle>
                         </DialogHeader>
+                        {TUTORIAL_URLS[tutorial] && (
+                            <p className="text-left text-xs font-medium">
+                                {t(
+                                    "schedulePage.exportDrawer.tutorial.webOnly"
+                                )}
+                            </p>
+                        )}
                         <ol className="list-decimal space-y-2 pl-5 text-left text-sm text-muted-foreground">
                             {(Array.isArray(tutorialSteps)
                                 ? tutorialSteps
