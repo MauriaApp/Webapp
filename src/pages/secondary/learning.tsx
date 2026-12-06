@@ -336,7 +336,7 @@ export function LearningPage() {
         const tick = async () => {
             const session = getSession();
             if (!session || cancelled) return;
-            setScrapeProgress(await fetchLearningProgress(session.email));
+            setScrapeProgress(await fetchLearningProgress(session));
         };
         void tick();
         const interval = setInterval(tick, 500);
