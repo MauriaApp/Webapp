@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { addHours, isSameDay, startOfDay, startOfHour } from "date-fns";
+import { isSameDay, startOfDay } from "date-fns";
 import { BookOpen, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -9,16 +9,12 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "./ui/drawer";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
-import { ChipButton, DayChips, TimeField, TimeGrid } from "./date-time-fields";
-import { atTime, formatTime, toTime, useHour12 } from "@/lib/utils/date-time";
+import { ChipButton, DayChips } from "./date-time-fields";
 import { saveTaskToLocalStorage } from "@/lib/utils/agenda";
 import { findNextLessonOfCurrentCourse } from "@/lib/utils/home";
 import { usePlanning } from "@/lib/hooks/use-planning";
 import { useColles } from "@/lib/hooks/use-colles";
 import { TaskData } from "@/types/data";
-
-// The usual deadlines: morning class, noon, end of the day, midnight.
-const QUICK_TIMES = ["08:00", "12:00", "18:00", "23:59"];
 
 // French elision: "Prochain cours d'Informatique" rather than
 // "de Informatique" when the course starts with a vowel.
@@ -41,14 +37,11 @@ export function DrawerTask({
     onDelete?: (task: TaskData) => void;
 }) {
     const { t } = useTranslation();
-    const hour12 = useHour12();
     const isEdit = Boolean(task);
 
     const [title, setTitle] = useState("");
     const [notes, setNotes] = useState("");
     const [day, setDay] = useState(() => startOfDay(new Date()));
-    const [time, setTime] = useState("");
-    const [timeOpen, setTimeOpen] = useState(false);
 
     const planning = usePlanning();
     const colles = useColles();
@@ -63,21 +56,15 @@ export function DrawerTask({
         [open, planning, colles]
     );
 
-    // Reset the form each time the drawer opens, from the edited task or the
-    // next full hour.
+    // Reset the form each time the drawer opens, from the edited task or today.
     useEffect(() => {
         if (!open) return;
-        const due = task
-            ? new Date(task.date)
-            : startOfHour(addHours(new Date(), 1));
         setTitle(task?.task ?? "");
         setNotes(task?.notes ?? "");
-        setDay(startOfDay(due));
-        setTime(toTime(due));
-        setTimeOpen(false);
+        setDay(startOfDay(task ? new Date(task.date) : new Date()));
     }, [open, task]);
 
-    const canSubmit = title.trim() !== "" && time !== "";
+    const canSubmit = title.trim() !== "";
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -87,7 +74,7 @@ export function DrawerTask({
             task: {
                 id: task?.id ?? crypto.randomUUID(),
                 task: title.trim(),
-                date: atTime(day, time),
+                date: startOfDay(day),
                 notes: notes.trim() || undefined,
             },
         });
@@ -142,15 +129,13 @@ export function DrawerTask({
                                 nextLesson && (
                                     <ChipButton
                                         className="h-auto max-w-full py-1.5 text-left whitespace-normal"
-                                        active={
-                                            isSameDay(day, nextLesson.start) &&
-                                            time === toTime(nextLesson.start)
+                                        active={isSameDay(
+                                            day,
+                                            nextLesson.start
+                                        )}
+                                        onClick={() =>
+                                            setDay(startOfDay(nextLesson.start))
                                         }
-                                        onClick={() => {
-                                            setDay(startOfDay(nextLesson.start));
-                                            setTime(toTime(nextLesson.start));
-                                            setTimeOpen(false);
-                                        }}
                                     >
                                         <BookOpen className="h-4 w-4 shrink-0" />
                                         {t(
@@ -165,40 +150,6 @@ export function DrawerTask({
                                 )
                             }
                         />
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="task-time">
-                            {t("agendaPage.dueTime")}
-                        </Label>
-                        <TimeField
-                            id="task-time"
-                            value={time}
-                            hour12={hour12}
-                            active={timeOpen}
-                            onClick={() => setTimeOpen((o) => !o)}
-                        />
-                        {timeOpen && (
-                            <TimeGrid
-                                value={time}
-                                hour12={hour12}
-                                onChange={setTime}
-                            />
-                        )}
-                        <div className="flex flex-wrap gap-2 pt-1">
-                            {QUICK_TIMES.map((quick) => (
-                                <ChipButton
-                                    key={quick}
-                                    active={time === quick}
-                                    onClick={() => {
-                                        setTime(quick);
-                                        setTimeOpen(false);
-                                    }}
-                                >
-                                    {formatTime(quick, hour12)}
-                                </ChipButton>
-                            ))}
-                        </div>
                     </div>
 
                     <div className="space-y-2">

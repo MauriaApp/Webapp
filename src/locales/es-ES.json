@@ -797,7 +797,6 @@
     "taskTitle": "Título",
     "taskTitlePlaceholder": "Ej.: Entregar la práctica de física",
     "dueDate": "Fecha límite",
-    "dueTime": "Hora",
     "nextLesson": "Próxima clase de {{course}}",
     "nextLessonElided": "Próxima clase de {{course}}",
     "notes": "Notas",
@@ -1102,10 +1101,6 @@
       "flashbang": {
         "title": "Pantalla en blanco en iOS",
         "description": "La app se queda bloqueada en una pantalla en blanco sin interacción."
-      },
-      "calendarSync": {
-        "title": "Sincronización de calendario",
-        "description": "Suscribirte al horario desde Apple Calendar, Google Calendar o Notion, sin exportación manual."
       },
       "offline": {
         "title": "Modo sin conexión",

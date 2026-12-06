@@ -2,7 +2,6 @@ import {
     Bell,
     Bug,
     CalendarClock,
-    CalendarSync,
     Gauge,
     Smartphone,
     Vibrate,
@@ -29,12 +28,6 @@ export const ROADMAP_FEATURES: RoadmapFeature[] = [
         status: "pending",
         platforms: ["ios"],
         icon: Bug,
-    },
-    {
-        id: "calendarSync",
-        status: "pending",
-        platforms: ["ios", "android"],
-        icon: CalendarSync,
     },
     {
         id: "offline",

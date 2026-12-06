@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { format, isToday, isTomorrow, startOfDay } from "date-fns";
-import { Check, ClipboardListIcon, Clock, Plus } from "lucide-react";
+import { Check, ClipboardListIcon, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { DrawerTask } from "@/components/drawer-task";
-import { formatTime, toTime, useHour12 } from "@/lib/utils/date-time";
 import { Button } from "@/components/ui/button";
 import {
     getTasksFromLocalStorage,
@@ -28,11 +27,10 @@ type TaskGroup = {
 export function AgendaPage() {
     const { t, i18n } = useTranslation();
     const locale = getDateLocale(i18n.language);
-    const hour12 = useHour12();
     const [tasks, setTasks] = useState<TaskData[]>(getTasksFromLocalStorage);
     const [formOpen, setFormOpen] = useState(false);
     const [editedTask, setEditedTask] = useState<TaskData | null>(null);
-    // Ticks every minute so tasks slide into "overdue" while the page is open.
+    // Ticks every minute so the groups roll over at midnight while it's open.
     const [now, setNow] = useState(() => new Date());
 
     useEffect(() => {
@@ -67,7 +65,10 @@ export function AgendaPage() {
 
     const groups = useMemo<TaskGroup[]>(() => {
         const result: TaskGroup[] = [];
-        const overdue = tasks.filter((task) => task.date < now);
+        // Tasks are due on a day, not at an hour: one due today only becomes
+        // overdue tomorrow.
+        const today = startOfDay(now);
+        const overdue = tasks.filter((task) => task.date < today);
         if (overdue.length > 0) {
             result.push({
                 key: "overdue",
@@ -77,7 +78,7 @@ export function AgendaPage() {
             });
         }
         tasks
-            .filter((task) => task.date >= now)
+            .filter((task) => task.date >= today)
             .forEach((task) => {
                 const day = startOfDay(task.date);
                 const key = day.toISOString();
@@ -96,13 +97,10 @@ export function AgendaPage() {
         return result;
     }, [tasks, now, t, locale]);
 
-    const formatDue = (task: TaskData, overdue: boolean) => {
-        const time = formatTime(toTime(task.date), hour12);
-        // Overdue tasks share one group: each one needs its own day.
-        return overdue
-            ? `${format(task.date, "EEE d MMM", { locale })} · ${time}`
-            : time;
-    };
+    // The group header already names the day, so only the overdue group, which
+    // mixes days, needs one per task.
+    const formatDue = (task: TaskData, overdue: boolean) =>
+        overdue ? format(task.date, "EEE d MMM", { locale }) : undefined;
 
     return (
         <motion.div
@@ -155,7 +153,6 @@ export function AgendaPage() {
                                         <TaskCard
                                             key={task.id}
                                             task={task}
-                                            overdue={group.overdue}
                                             due={formatDue(task, group.overdue)}
                                             onOpen={() => openForm(task)}
                                             onComplete={() =>
@@ -207,14 +204,13 @@ export function AgendaPage() {
 
 function TaskCard({
     task,
-    overdue,
     due,
     onOpen,
     onComplete,
 }: {
     task: TaskData;
-    overdue: boolean;
-    due: string;
+    /** Only overdue tasks get one: their group mixes several days. */
+    due?: string;
     onOpen: () => void;
     onComplete: () => void;
 }) {
@@ -246,15 +242,11 @@ function TaskCard({
                 <p className="break-words font-semibold leading-tight">
                     {task.task}
                 </p>
-                <p
-                    className={cn(
-                        "flex items-center gap-1 text-sm",
-                        overdue ? "text-destructive" : "text-muted-foreground"
-                    )}
-                >
-                    <Clock className="h-3.5 w-3.5 shrink-0" />
-                    {due}
-                </p>
+                {due && (
+                    <p className="flex items-center gap-1 text-sm text-destructive">
+                        {due}
+                    </p>
+                )}
                 {task.notes && (
                     <p className="line-clamp-2 whitespace-pre-line text-sm text-muted-foreground">
                         {task.notes}

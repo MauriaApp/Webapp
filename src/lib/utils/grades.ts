@@ -40,7 +40,9 @@ export function getGrades({
  */
 function semesterFromCode(code: string): 1 | 2 | null {
     const m =
-        code.match(/_PART([12])(?:_|$)/i) ?? code.match(/_S([1-9])(?:_|$)/i);
+        code.match(/_PART([12])(?:_|$)/i) ??
+        // Two digits too: HEI5's last semester is _S10_.
+        code.match(/_S([1-9][0-9]?)(?:_|$)/i);
     if (!m) return null;
     return Number(m[1]) % 2 === 0 ? 2 : 1;
 }
@@ -159,7 +161,13 @@ export type StudentClass =
     | "CPG2_PSI"
     | "CIR1"
     | "CIR2"
-    | "H3";
+    | "H3"
+    | "H4"
+    | "H5";
+
+/** Classes whose averages follow the official UE/module barèmes rather than
+ * the flat per-subject coefficient tables. */
+type UeClass = "CIR1" | "CIR2" | "H3" | "H4" | "H5";
 
 const CLASS_PATTERNS: Array<{ pattern: string; cls: StudentClass }> = [
     { pattern: "CPG1_MP2I", cls: "CPG1_MP2I" },
@@ -179,6 +187,10 @@ const CLASS_PATTERNS: Array<{ pattern: string; cls: StudentClass }> = [
     // semesters (S5/S6). Earlier years (H1/H2 "Adimaker") follow a
     // different scheme and stay unsupported for now.
     { pattern: "_HEI_INGE_A3_", cls: "H3" },
+    // HEI4/HEI5 keep the same code shape with the A4/A5 token and the
+    // S7–S10 semesters, but a different barème (see HEI4_/HEI5_ tables).
+    { pattern: "_HEI_INGE_A4_", cls: "H4" },
+    { pattern: "_HEI_INGE_A5_", cls: "H5" },
 ];
 
 export function detectStudentClass(grades: Grade[]): StudentClass | null {
@@ -206,15 +218,18 @@ export function isCirClass(cls: StudentClass | null): cls is "CIR1" | "CIR2" {
 }
 
 // Classes whose averages follow the official UE/module barèmes (CIR,
-// HEI3) rather than the flat per-subject coefficient tables.
-export function isUeClass(
-    cls: StudentClass | null
-): cls is "CIR1" | "CIR2" | "H3" {
-    return isCirClass(cls) || cls === "H3";
+// HEI3/H4/H5) rather than the flat per-subject coefficient tables.
+export function isUeClass(cls: StudentClass | null): cls is UeClass {
+    return (
+        isCirClass(cls) ||
+        cls === "H3" ||
+        cls === "H4" ||
+        cls === "H5"
+    );
 }
 
 const subjectCoefficientsPerClass: Record<
-    Exclude<StudentClass, "CIR1" | "CIR2" | "H3">,
+    Exclude<StudentClass, UeClass>,
     Record<string, number>
 > = {
     CPG1_MP2I: {
@@ -264,16 +279,42 @@ const subjectCoefficientsPerClass: Record<
     },
 };
 
-// UE-based averages (CIR, HEI3) follow the UE/ECTS scheme of the
-// official "Calcul de moyenne" barèmes: a subject's coefficient is its
-// UE's ECTS weight, and it changes between the two semesters of the
+// UE-based averages (CIR, HEI3, HEI4, HEI5) follow the UE/ECTS scheme of
+// the official "Calcul de moyenne" barèmes: a subject's coefficient is
+// its UE's ECTS weight, and it changes between the two semesters of the
 // year (Aurion encodes the semester in the grade codes, e.g.
 // 2526_ISEN_CIR1_S2_MATH3_CC, 2627_HEI_INGE_A3_S6_...). CIR splits the
 // Humanités UE between Anglais and FHS by module weight; HEI3 keeps one
 // subject per UE. The Stage/Projet handling is CIR-specific: HEI3 grades
 // its Projet UE and its IB UE like any other UE.
+//
+// HEI4/HEI5 (§4.1.3–4.1.6 of the guide d'année FISE) drop HEI3's
+// CME/EEA/MFE/NDC spread for three generalist UEs — SI (Projet Technique
+// + Management de projet), OME and HL — taken alongside one domain track.
+// Only the socle is weighted below: the domain modules are coded
+// S7_BAA013-style, per track (BAA, BTP, CITE, CM, ESE, IMS, INFOFIN,
+// MOIL, MR, SRC, TIMTEX), and no grade sample confirms their shape yet,
+// so their grades keep the per-subject fallback weight.
+const HEI4_SOCLE: Record<string, number> = {
+    "gradesPage.subjects.projet": 4,
+    "gradesPage.subjects.ome": 4,
+    "gradesPage.subjects.hl": 4,
+};
+
+// HEI5 S9 (§4.1.5): UE1 "OME 1" (4 ECTS) and UE2 "OME 2" (4 ECTS) both
+// feed the OME subject; UE3 ENT is the company period / Projet YES (7).
+const HEI5_S9: Record<string, number> = {
+    "gradesPage.subjects.ome": 8,
+    "gradesPage.subjects.stage": 7,
+};
+
+// HEI5 S10 (§4.1.6): a single 30-ECTS UE, the end-of-studies internship.
+const HEI5_S10: Record<string, number> = {
+    "gradesPage.subjects.stage": 30,
+};
+
 const ueSubjectCoefficients: Record<
-    "CIR1" | "CIR2" | "H3",
+    UeClass,
     [Record<string, number>, Record<string, number>] // [semester 1, semester 2]
 > = {
     CIR1: [
@@ -342,6 +383,9 @@ const ueSubjectCoefficients: Record<
             "gradesPage.subjects.international": 2,
         },
     ],
+    // HEI4 S7/S8 share the same three socle UEs (§4.1.3, §4.1.4).
+    H4: [HEI4_SOCLE, HEI4_SOCLE],
+    H5: [HEI5_S9, HEI5_S10],
 };
 
 // Same recency rule as detectStudentClass: the semester of the most
@@ -367,9 +411,9 @@ export function getSubjectCoefficients(
     return subjectCoefficientsPerClass[cls ?? "CPG1_MP2I"];
 }
 
-// CIR and HEI3: official "Poids du module dans l'UE" from the barèmes.
-// Each grade is attached to a module by substring-matching its code
-// (entries are ordered most-specific first); the subject average then
+// CIR, HEI3, HEI4 and HEI5: official "Poids du module dans l'UE" from the
+// barèmes. Each grade is attached to a module by substring-matching its
+// code (entries are ordered most-specific first); the subject average then
 // weights the module averages by these instead of the raw coefficient
 // mass, matching the school's "Calcul de moyenne" sheets. Grades of a
 // subject that match no module fall back to the coefficient-mass
@@ -384,8 +428,45 @@ export type UeModuleWeight = {
     weight: number;
 };
 
+// HEI4 S7/S8 (§5.3, §5.4): the OME UE keeps the same five modules and
+// weights in both semesters.
+const HEI4_OME_MODULES: UeModuleWeight[] = [
+    { match: "OME1", module: "OME1", weight: 35 }, // Comptabilité analytique
+    { match: "OME5", module: "OME5", weight: 35 }, // Stratégie d'entreprise
+    { match: "OME6", module: "OME6", weight: 30 }, // Vente et négociation
+    { match: "OME3", module: "OME3", weight: 40 }, // Lean Manufacturing
+    { match: "OME4", module: "OME4", weight: 60 }, // Qualité et performance
+];
+
+// HL UE: Anglais 30, Éthique 40 or Géopolitique 40, PPP 20, plus a
+// 10-weight module the guide names without any module code (Retour IB in
+// S7, Introduction au Management in S8), so it stays unmatched. The SI
+// UE (Projet Technique 70 / Management de projet 30 in S7, Projet
+// Technique 100 in S8) is coded by label too and keeps the fallback.
+const HEI4_S7_MODULES: UeModuleWeight[] = [
+    ...HEI4_OME_MODULES,
+    { match: "FH1", module: "FH1", weight: 30 },
+    { match: "FH2", module: "FH2", weight: 10 },
+    { match: "FH3", module: "FH3", weight: 40 },
+    { match: "FH4", module: "FH4", weight: 40 },
+];
+
+const HEI4_S8_MODULES: UeModuleWeight[] = [
+    ...HEI4_OME_MODULES,
+    { match: "FH1", module: "FH1", weight: 30 },
+    { match: "FH3", module: "FH3", weight: 40 },
+    { match: "FH4", module: "FH4", weight: 40 },
+];
+
+// HEI5 (§5.5, §5.6): the guide only labels these modules — Gestion de
+// production 55, Recherche opérationnelle 15, Simulation d'entreprise 30,
+// Culture managériale 60, GRH et droit du travail 40 — with no module
+// code, so the subjects keep the coefficient-mass averaging. The ECTS
+// weights above still apply to the overall average.
+const HEI5_MODULES: UeModuleWeight[] = [];
+
 const ueModuleWeights: Record<
-    "CIR1" | "CIR2" | "H3",
+    UeClass,
     [UeModuleWeight[], UeModuleWeight[]] // [semester 1, semester 2]
 > = {
     CIR1: [
@@ -544,6 +625,8 @@ const ueModuleWeights: Record<
             { match: "INTERCULTUR", module: "INTERCULTUR", weight: 50 },
         ],
     ],
+    H4: [HEI4_S7_MODULES, HEI4_S8_MODULES],
+    H5: [HEI5_MODULES, HEI5_MODULES],
 };
 
 export function getUeModuleWeights(grades: Grade[]): UeModuleWeight[] | null {
