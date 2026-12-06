@@ -257,6 +257,7 @@
       "brokenBanner": "Your calendar sync is broken (Aurion password changed?) — log in to Mauria again with your new password, generate a new link, then delete the old calendar in your calendar app and subscribe to the new one.",
       "tutorial": {
         "title": "How to add it to your apps",
+        "webOnly": "Web only, not in the calendar app.",
         "apple": {
           "label": "Apple Calendar",
           "title": "Apple Calendar",
@@ -277,7 +278,7 @@
           "title": "Google Calendar",
           "steps": [
             "Copy the sync link",
-            "Open «@web calendar.google.com»",
+            "Open «@web calendar.google.com» **on the web**",
             "Open the sidebar",
             "«@plus» next to «Other calendars»",
             "«From URL»",
@@ -291,7 +292,7 @@
           "title": "Outlook",
           "steps": [
             "Copy the sync link",
-            "Open «@web outlook.cloud.microsoft.com/calendar»",
+            "Open «@web outlook.cloud.microsoft.com/calendar» **on the web**",
             "Open the sidebar",
             "«@calendarPlus Add calendar»",
             "«@circleEllipsis Subscribe from web»",
