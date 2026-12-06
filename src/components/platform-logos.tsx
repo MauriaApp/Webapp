@@ -38,6 +38,30 @@ export function AndroidLogo({ className }: { className?: string }) {
     );
 }
 
+// Junia Learning monogram ("JN"), from the SVG published with the platform's
+// favicon. Its artwork is a single heavy stroke drawn flush with the frame, and
+// the source viewBox clips the bottom of the J. The frame is therefore padded
+// by 12.5% on every side, which unclips the hook and shrinks the mark to the
+// optical size of the lucide icons it sits next to. The stroke follows the
+// surrounding text colour instead of the source's white.
+export function JuniaLearningLogo({ className }: { className?: string }) {
+    return (
+        <svg
+            viewBox="-100 -100 1000 1000"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={113}
+            strokeLinecap="butt"
+            strokeLinejoin="miter"
+            strokeMiterlimit={10}
+            aria-hidden
+            className={className}
+        >
+            <path d="M56.5 0 L56.5 588.1651 C56.5 763.0588 352.3374 825.1814 386.2197 588.1651 L386.2197 56.5 C400.0807 56.5 734.2833 743.5 743.5 743.5 L743.5 0" />
+        </svg>
+    );
+}
+
 // Solid brand silhouettes, also from simple-icons (CC0), for the calendar
 // app tutorial buttons. Unlike the outline marks above, these are filled:
 // the Google Calendar "31" and the Outlook "O" are too fine to survive a
