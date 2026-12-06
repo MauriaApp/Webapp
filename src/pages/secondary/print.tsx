@@ -28,7 +28,11 @@ import {
 import { getDateLocale } from "@/lib/utils/translations";
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
-const REFETCH_INTERVAL = 15_000;
+// The job list is polled fast on purpose: it is how a file sent from the Junia
+// site, or released at the printer, appears without any action in Mauria. The
+// balance only moves when the user prints or tops up, so it can wait.
+const JOBS_REFETCH_INTERVAL = 15_000;
+const BALANCE_REFETCH_INTERVAL = 60_000;
 // Top-up is not exposed by the print API: credits are bought on the official
 // Junia print site, so the balance card links out to it.
 const PRINT_TOP_UP_URL =
@@ -93,7 +97,7 @@ function BalanceSection() {
             if (!res?.success || !res.data) throw new Error("balance");
             return res.data;
         },
-        refetchInterval: REFETCH_INTERVAL,
+        refetchInterval: BALANCE_REFETCH_INTERVAL,
     });
 
     return (
@@ -147,7 +151,7 @@ function JobsSection({ optimistic }: { optimistic: OptimisticJob[] }) {
             if (!res?.success || !res.data) throw new Error("jobs");
             return res.data;
         },
-        refetchInterval: REFETCH_INTERVAL,
+        refetchInterval: JOBS_REFETCH_INTERVAL,
     });
 
     const pendingJobs =
