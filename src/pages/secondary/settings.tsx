@@ -410,6 +410,13 @@ export function SettingsPage() {
                 </div>
             </motion.div>
 
+            <motion.div variants={fadeIn}>
+                <Separator />
+            </motion.div>
+
+            <SectionTitle title={t("settingsPage.sections.appearance")} />
+            {appearanceSelectors.map(renderSelector)}
+
             <motion.div
                 variants={fadeIn}
                 className="flex items-center justify-between gap-4"
@@ -443,13 +450,6 @@ export function SettingsPage() {
                     />
                 </div>
             </motion.div>
-
-            <motion.div variants={fadeIn}>
-                <Separator />
-            </motion.div>
-
-            <SectionTitle title={t("settingsPage.sections.appearance")} />
-            {appearanceSelectors.map(renderSelector)}
 
             <motion.div variants={fadeIn}>
                 <Separator />

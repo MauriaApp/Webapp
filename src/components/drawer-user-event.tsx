@@ -24,7 +24,7 @@ import {
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
-import { ChipButton, DayChips, TimeField, TimeGrid } from "./date-time-fields";
+import { ChipButton, DayChips, TimeField } from "./date-time-fields";
 import { atTime, toTime, useHour12 } from "@/lib/utils/date-time";
 import { saveUserEventToLocalStorage } from "@/lib/utils/planning";
 import { UserEvent } from "@/types/data";
@@ -70,11 +70,7 @@ export function DrawerUserEvent({
     const [day, setDay] = useState(() => startOfDay(new Date()));
     const [startTime, setStartTime] = useState("");
     const [endTime, setEndTime] = useState("");
-    const [openTime, setOpenTime] = useState<"start" | "end" | null>(null);
     const hour12 = useHour12();
-
-    const toggleTime = (field: "start" | "end") =>
-        setOpenTime((current) => (current === field ? null : field));
 
     // Reset the form each time the drawer opens, from the edited event, the
     // selected slot or the next full hour.
@@ -87,7 +83,6 @@ export function DrawerUserEvent({
         setLocation(userEvent?.location ?? "");
         setNotes(userEvent?.notes ?? "");
         setDay(startOfDay(range.start));
-        setOpenTime(null);
         setStartTime(toTime(range.start));
         // A selection ending at midnight belongs to the day it started on.
         setEndTime(
@@ -219,8 +214,7 @@ export function DrawerUserEvent({
                                     id="user-event-start"
                                     value={startTime}
                                     hour12={hour12}
-                                    active={openTime === "start"}
-                                    onClick={() => toggleTime("start")}
+                                    onChange={handleStartChange}
                                 />
                             </div>
                             <div className="space-y-2">
@@ -231,25 +225,11 @@ export function DrawerUserEvent({
                                     id="user-event-end"
                                     value={endTime}
                                     hour12={hour12}
-                                    active={openTime === "end"}
                                     invalid={!timesValid}
-                                    onClick={() => toggleTime("end")}
+                                    onChange={setEndTime}
                                 />
                             </div>
                         </div>
-                        {openTime && (
-                            <TimeGrid
-                                value={
-                                    openTime === "start" ? startTime : endTime
-                                }
-                                hour12={hour12}
-                                onChange={
-                                    openTime === "start"
-                                        ? handleStartChange
-                                        : setEndTime
-                                }
-                            />
-                        )}
                         <div className="flex flex-wrap gap-2 pt-1">
                             {DURATIONS.map((minutes) => (
                                 <ChipButton

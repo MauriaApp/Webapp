@@ -797,7 +797,6 @@
     "taskTitle": "Title",
     "taskTitlePlaceholder": "E.g. Hand in the physics lab report",
     "dueDate": "Due",
-    "dueTime": "Time",
     "nextLesson": "Next {{course}} class",
     "nextLessonElided": "Next {{course}} class",
     "notes": "Notes",
@@ -1102,10 +1101,6 @@
       "flashbang": {
         "title": "White screen on iOS",
         "description": "The app freezes on a blank screen with no interaction."
-      },
-      "calendarSync": {
-        "title": "Calendar sync",
-        "description": "Subscribe to your schedule from Apple Calendar, Google Calendar or Notion, without a manual export."
       },
       "offline": {
         "title": "Offline mode",

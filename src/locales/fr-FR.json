@@ -797,7 +797,6 @@
     "taskTitle": "Titre",
     "taskTitlePlaceholder": "Ex. : Rendre le TP de physique",
     "dueDate": "Échéance",
-    "dueTime": "Heure",
     "nextLesson": "Prochain cours de {{course}}",
     "nextLessonElided": "Prochain cours d'{{course}}",
     "notes": "Notes",
@@ -1102,10 +1101,6 @@
       "flashbang": {
         "title": "Écran blanc sur iOS",
         "description": "L'app se fige sur un écran blanc sans interaction."
-      },
-      "calendarSync": {
-        "title": "Synchronisation calendrier",
-        "description": "S'abonner au planning depuis Apple Calendar, Google Calendar ou Notion, sans export manuel."
       },
       "offline": {
         "title": "Mode hors ligne",

@@ -33,7 +33,7 @@ export type UserEvent = Lesson & {
 export type TaskData = {
     id: string;
     task: string;
-    /** When it's due. */
+    /** The day it's due, at midnight: tasks carry no time. */
     date: Date;
     notes?: string;
 };
