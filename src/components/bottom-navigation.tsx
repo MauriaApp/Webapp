@@ -38,12 +38,6 @@ export default function BottomNavigation() {
             label: t("bottomNavigation.schedule"),
         },
         {
-            id: "education",
-            icon: GraduationCap,
-            path: "/grades",
-            label: t("bottomNavigation.grades"),
-        },
-        {
             id: "agenda",
             icon: ListChecksIcon,
             path: "/agenda",
@@ -54,6 +48,12 @@ export default function BottomNavigation() {
             icon: JuniaLearningLogo,
             path: "/learning",
             label: t("bottomNavigation.learning"),
+        },
+        {
+            id: "education",
+            icon: GraduationCap,
+            path: "/grades",
+            label: t("bottomNavigation.grades"),
         },
     ];
 
@@ -78,7 +78,7 @@ export default function BottomNavigation() {
                         key={item.id}
                         variant="ghost"
                         className={cn(
-                            "group flex h-auto flex-1 flex-col items-center gap-1 rounded-full px-4 pb-2 pt-2 text-[0.7rem] font-medium transition-colors hover:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 [&_svg]:size-7 min-w-0",
+                            "group flex h-auto flex-1 flex-col items-center gap-1 rounded-full px-4 pb-2 pt-2 text-[0.7rem] font-medium transition-colors hover:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 [&_svg]:size-6 min-w-0",
                             isActive
                                 ? "text-mauria-purple dark:text-white oled:text-gray-100"
                                 : "text-gray-400 dark:text-gray-500 oled:text-gray-500"
