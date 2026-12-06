@@ -7,7 +7,7 @@ import {
     HeartHandshake,
     BadgeX,
     ThumbsDown,
-    Book,
+    CalendarOff,
     Printer,
     FileText,
     Radar,
@@ -122,6 +122,16 @@ export default function Sidebar() {
                             variant="ghost"
                             size="sm"
                             className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
+                            onClick={() => handleNavigate("/absences")}
+                        >
+                            <CalendarOff className="h-5 w-5" />
+                            {t("sidebar.actions.absences")}
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
                             onClick={() => handleNavigate("/associations")}
                         >
                             <HeartHandshake className="h-5 w-5" />
@@ -174,24 +184,6 @@ export default function Sidebar() {
                         >
                             <Briefcase className="h-5 w-5" />
                             {t("sidebar.actions.internships")}
-                        </Button>
-
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
-                            onClick={() => handleNavigate("/learning")}
-                        >
-                            <Book className="h-5 w-5" />
-                            <span className="inline-flex items-center gap-1.5">
-                                {t("sidebar.actions.juniaLearning")}
-                                <Badge
-                                    variant="secondary"
-                                    className="px-1.5 py-0 text-[10px] font-semibold"
-                                >
-                                    Beta
-                                </Badge>
-                            </span>
                         </Button>
 
                         <Button

@@ -23,7 +23,10 @@ export type LearningCourseItem = {
     id: number;
     name: string;
     type: string;
+    /** Empty for a label: it is text, not a page. */
     url: string;
+    /** Text of a label ("label" type), one line per paragraph and "•" bullets. */
+    text?: string;
 };
 
 export type LearningCourseSection = {

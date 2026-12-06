@@ -146,9 +146,9 @@
     },
     "actions": {
       "associations": "Asociaciones",
+      "absences": "Ausencias",
       "documents": "Mis documentos",
       "aurion": "Aurion",
-      "juniaLearning": "Junia Learning",
       "print": "Imprimir",
       "versions": "Actualizaciones",
       "settings": "Ajustes",
@@ -165,8 +165,8 @@
     "home": "Inicio",
     "schedule": "Horario",
     "grades": "Notas",
-    "absences": "Ausencias",
-    "agenda": "Agenda"
+    "agenda": "Agenda",
+    "learning": "Junia Learning"
   },
   "homePage": {
     "title": "¡Hola",

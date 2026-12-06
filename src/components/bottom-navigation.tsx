@@ -4,9 +4,9 @@ import {
     Home,
     Calendar,
     GraduationCap,
-    User,
     ListChecksIcon,
 } from "lucide-react";
+import { JuniaLearningLogo } from "@/components/platform-logos";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import { useNavigate, useLocation } from "react-router";
@@ -43,12 +43,17 @@ export default function BottomNavigation() {
             path: "/grades",
             label: t("bottomNavigation.grades"),
         },
-        { id: "profile", icon: User, path: "/absences", label: t("bottomNavigation.absences") },
         {
             id: "agenda",
             icon: ListChecksIcon,
             path: "/agenda",
             label: t("bottomNavigation.agenda"),
+        },
+        {
+            id: "learning",
+            icon: JuniaLearningLogo,
+            path: "/learning",
+            label: t("bottomNavigation.learning"),
         },
     ];
 
@@ -56,8 +61,8 @@ export default function BottomNavigation() {
         if (pathname === "/") return "home";
         if (pathname === "/planning") return "calendar";
         if (pathname === "/grades") return "education";
-        if (pathname === "/absences") return "profile";
         if (pathname === "/agenda") return "agenda";
+        if (pathname === "/learning") return "learning";
         return "home";
     };
 
