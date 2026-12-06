@@ -4,8 +4,12 @@ import {
     CalendarPlus,
     CalendarSync,
     Check,
+    CircleEllipsis,
     Copy,
     Download,
+    ExternalLink,
+    KeyRound,
+    Plus,
     Radio,
     RefreshCw,
 } from "lucide-react";
@@ -35,7 +39,9 @@ import {
 import { Lesson } from "@/types/aurion";
 import { exportCalendar } from "@/lib/utils/exportCalendar";
 import { fetchCalendarStatus, fetchCalendarUrl } from "@/lib/api/aurion";
+import { useFetchProgress } from "@/lib/hooks/use-fetch-progress";
 import { getFromStorage, saveToStorage } from "@/lib/utils/storage";
+import { ProgressRing } from "./progress-ring";
 
 // The calendar apps the subscription link can be added to; each opens its
 // step-by-step tutorial modal.
@@ -47,6 +53,13 @@ const TUTORIALS = [
 
 type Tutorial = (typeof TUTORIALS)[number]["id"];
 
+/** The external site each tutorial's «@web …» chip links to, if any. */
+const TUTORIAL_LINKS: Record<Tutorial, string | null> = {
+    apple: null,
+    google: "https://calendar.google.com",
+    outlook: "https://outlook.cloud.microsoft.com/calendar",
+};
+
 /**
  * Icons that a step can inline in a chip, via the «@token label» syntax,
  * mirroring the glyphs of the real app UI.
@@ -57,11 +70,14 @@ const CHIP_ICONS: Record<
 > = {
     calendar: CalendarDays,
     calendarPlus: CalendarPlus,
+    check: Check,
+    circleEllipsis: CircleEllipsis,
+    plus: Plus,
     radio: Radio,
 };
 
 const chipClass =
-    "mx-0.5 inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted px-1.5 py-0.5 text-[0.85em] font-medium";
+    "inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted px-1.5 py-0.5 text-[0.85em] font-medium";
 
 /**
  * One tutorial step, with the UI elements it references (« … ») rendered as
@@ -69,19 +85,37 @@ const chipClass =
  * written — or «@icon label», which shows the element's glyph next to its
  * name.
  */
-function StepText({ text }: { text: string }) {
+function StepText({ text, tutorial }: { text: string; tutorial: Tutorial }) {
     const parts = text.split(/«([^»]*)»/g);
     return (
-        <>
+        <span className="flex flex-wrap items-center gap-1">
             {parts.map((part, index) => {
                 if (index % 2 === 0) {
-                    return <span key={index}>{part}</span>;
+                    return part ? (
+                        <span key={index}>{part}</span>
+                    ) : null;
                 }
                 const content = part.trim();
                 const iconMatch = content.match(/^@(\w+)\s*(.*)$/);
                 if (iconMatch) {
-                    const Icon = CHIP_ICONS[iconMatch[1] ?? ""];
+                    const token = iconMatch[1] ?? "";
                     const label = iconMatch[2];
+                    const link = TUTORIAL_LINKS[tutorial];
+                    if (token === "web" && link) {
+                        return (
+                            <a
+                                key={index}
+                                href={link}
+                                target="_blank"
+                                rel="noreferrer"
+                                className={chipClass}
+                            >
+                                <ExternalLink className="size-3.5" />
+                                {label && <span>{label}</span>}
+                            </a>
+                        );
+                    }
+                    const Icon = CHIP_ICONS[token];
                     if (Icon) {
                         return (
                             <span key={index} className={chipClass}>
@@ -97,8 +131,26 @@ function StepText({ text }: { text: string }) {
                     </span>
                 );
             })}
-        </>
+        </span>
     );
+}
+
+// Legacy copy path for WebViews (the Capacitor shell on iOS/Android) where
+// navigator.clipboard is unavailable or refuses to run; execCommand must
+// execute inside the user gesture, so keep it synchronous.
+function copyWithExecCommand(text: string): boolean {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    try {
+        return document.execCommand("copy");
+    } finally {
+        document.body.removeChild(textarea);
+    }
 }
 
 /**
@@ -121,6 +173,11 @@ export function DrawerExportPlanning({
     busy: boolean;
 }) {
     const { t } = useTranslation();
+    const { fetches } = useFetchProgress();
+    // The planning fetch's own progress (from the global fetch tracker)
+    // drives the ring shown in the download button while it is disabled.
+    // Missing entry (e.g. warm-up only): the ring spins indeterminate.
+    const planningFetch = fetches.find((entry) => entry.name === "planning");
 
     // The URL is permanent and stored locally: the drawer shows the existing
     // link without a new request.
@@ -131,6 +188,7 @@ export function DrawerExportPlanning({
     const [calendarUrlCopied, setCalendarUrlCopied] = useState(false);
     const [calendarSyncBroken, setCalendarSyncBroken] = useState(false);
     const [tutorial, setTutorial] = useState<Tutorial | null>(null);
+    const [passwordInfo, setPasswordInfo] = useState(false);
 
     // Ask the API whether this account's subscription stopped authenticating
     // (Aurion password changed) each time the drawer opens: the banner tells
@@ -169,11 +227,21 @@ export function DrawerExportPlanning({
 
     const handleCopyCalendarUrl = async () => {
         if (!calendarUrl) return;
+        let copied = false;
         try {
-            await navigator.clipboard.writeText(calendarUrl);
+            if (navigator.clipboard) {
+                await navigator.clipboard.writeText(calendarUrl);
+                copied = true;
+            } else {
+                copied = copyWithExecCommand(calendarUrl);
+            }
+        } catch {
+            copied = copyWithExecCommand(calendarUrl);
+        }
+        if (copied) {
             setCalendarUrlCopied(true);
             window.setTimeout(() => setCalendarUrlCopied(false), 2000);
-        } catch {
+        } else {
             toast.error(t("schedulePage.exportDrawer.copyError"));
         }
     };
@@ -193,7 +261,7 @@ export function DrawerExportPlanning({
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
             <DrawerContent>
-                <DrawerHeader>
+                <DrawerHeader className="text-left">
                     <DrawerTitle>
                         {t("schedulePage.exportDrawer.title")}
                     </DrawerTitle>
@@ -201,31 +269,40 @@ export function DrawerExportPlanning({
                         {t("schedulePage.exportDrawer.description")}
                     </DrawerDescription>
                 </DrawerHeader>
-                <div className="space-y-4 px-4 pb-6">
-                    <div className="flex items-center justify-between gap-4">
-                        <div className="flex min-w-0 flex-1 items-center gap-3 [&_svg]:size-7!">
-                            <Download className="h-5 w-5 shrink-0" />
-                            <div className="flex min-w-0 flex-col items-start">
-                                <span className="text-sm font-medium text-left">
-                                    {t(
-                                        "schedulePage.exportDrawer.downloadTitle"
-                                    )}
-                                </span>
-                                <span className="text-xs text-muted-foreground text-left">
-                                    {t(
-                                        "schedulePage.exportDrawer.downloadDescription"
-                                    )}
-                                </span>
-                            </div>
-                        </div>
+                <div className="space-y-4 px-4 pb-4">
+                    <div className="space-y-2">
+                        <span className="flex items-center gap-2 text-sm font-medium text-left">
+                            <Download className="size-4 shrink-0" />
+                            {t("schedulePage.exportDrawer.downloadTitle")}
+                        </span>
+                        <span className="block text-xs text-muted-foreground text-left">
+                            {t(
+                                "schedulePage.exportDrawer.downloadDescription"
+                            )}
+                        </span>
                         <Button
                             size="sm"
                             variant="outline"
-                            className="shrink-0"
+                            className="w-full"
                             onClick={handleExport}
                             disabled={lessons.length === 0 || busy}
                         >
+                            {/* Permanent slots on both sides so the label
+                                stays perfectly centered and never shifts
+                                when the ring appears. */}
+                            <span className="w-4">
+                                {busy && (
+                                    <ProgressRing
+                                        value={planningFetch?.progress ?? 0}
+                                        indeterminate={!planningFetch}
+                                        size={16}
+                                        strokeWidth={2.5}
+                                        trackClassName="stroke-border"
+                                    />
+                                )}
+                            </span>
                             {t("schedulePage.exportDrawer.downloadButton")}
+                            <span className="w-4" aria-hidden="true" />
                         </Button>
                     </div>
 
@@ -241,25 +318,21 @@ export function DrawerExportPlanning({
                         </div>
                     )}
 
-                    <div className="flex items-center justify-between gap-4">
-                        <div className="flex min-w-0 flex-1 items-center gap-3 [&_svg]:size-7!">
-                            <CalendarSync className="h-5 w-5 shrink-0" />
-                            <div className="flex min-w-0 flex-col items-start">
-                                <span className="text-sm font-medium text-left">
-                                    {t("schedulePage.exportDrawer.syncTitle")}
-                                </span>
-                                <span className="text-xs text-muted-foreground text-left">
-                                    {t(
-                                        "schedulePage.exportDrawer.syncDescription"
-                                    )}
-                                </span>
-                            </div>
-                        </div>
+                    <div className="space-y-2">
+                        <span className="flex items-center gap-2 text-sm font-medium text-left">
+                            <CalendarSync className="size-4 shrink-0" />
+                            {t("schedulePage.exportDrawer.syncTitle")}
+                        </span>
+                        <span className="block text-xs text-muted-foreground text-left">
+                            {t(
+                                "schedulePage.exportDrawer.syncDescription"
+                            )}
+                        </span>
                         {!calendarUrl && (
                             <Button
                                 size="sm"
                                 variant="outline"
-                                className="shrink-0"
+                                className="w-full"
                                 onClick={handleGenerateCalendarUrl}
                                 disabled={generatingCalendarUrl}
                             >
@@ -279,14 +352,14 @@ export function DrawerExportPlanning({
 
                     {calendarUrl && (
                         <div className="space-y-2">
-                            <div className="flex items-center gap-2 rounded-md border border-border/50 px-3 py-2">
+                            <div className="flex items-center gap-2 rounded-md border border-border/50 px-3 py-1">
                                 <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
                                     {calendarUrl}
                                 </p>
                                 <Button
                                     size="icon"
                                     variant="ghost"
-                                    className="size-8 shrink-0"
+                                    className="size-7 shrink-0"
                                     onClick={handleCopyCalendarUrl}
                                     aria-label={t(
                                         "schedulePage.exportDrawer.copy"
@@ -299,17 +372,20 @@ export function DrawerExportPlanning({
                                     )}
                                 </Button>
                             </div>
-                            <p className="text-left text-xs text-muted-foreground">
+                            <button
+                                className="text-left text-xs font-medium underline underline-offset-2"
+                                onClick={() => setPasswordInfo(true)}
+                            >
                                 {t(
-                                    "schedulePage.exportDrawer.passwordNote"
+                                    "schedulePage.exportDrawer.passwordInfo.link"
                                 )}
-                            </p>
+                            </button>
                             <p className="text-left text-xs font-medium">
                                 {t(
                                     "schedulePage.exportDrawer.tutorial.title"
                                 )}
                             </p>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
                                 {TUTORIALS.map(({ id, Icon }) => (
                                     <Button
                                         key={id}
@@ -337,7 +413,7 @@ export function DrawerExportPlanning({
             >
                 {tutorial !== null && (
                     <DialogContent className="max-w-sm">
-                        <DialogHeader>
+                        <DialogHeader className="text-left">
                             <DialogTitle className="flex items-center gap-2">
                                 {TutorialIcon && (
                                     <TutorialIcon className="size-5" />
@@ -351,8 +427,46 @@ export function DrawerExportPlanning({
                                 : []
                             ).map((step, index) => (
                                 <li key={index}>
-                                    <StepText text={step} />
+                                    <StepText text={step} tutorial={tutorial} />
                                 </li>
+                            ))}
+                        </ol>
+                    </DialogContent>
+                )}
+            </Dialog>
+            <Dialog
+                open={passwordInfo}
+                onOpenChange={setPasswordInfo}
+            >
+                {passwordInfo && (
+                    <DialogContent className="max-w-sm">
+                        <DialogHeader className="text-left">
+                            <DialogTitle className="flex items-center gap-2">
+                                <KeyRound className="size-5" />
+                                {t(
+                                    "schedulePage.exportDrawer.passwordInfo.title"
+                                )}
+                            </DialogTitle>
+                        </DialogHeader>
+                        <p className="text-left text-sm text-muted-foreground">
+                            {t(
+                                "schedulePage.exportDrawer.passwordInfo.intro"
+                            )}
+                        </p>
+                        <ol className="list-decimal space-y-2 pl-5 text-left text-sm text-muted-foreground">
+                            {(Array.isArray(
+                                t(
+                                    "schedulePage.exportDrawer.passwordInfo.steps",
+                                    { returnObjects: true }
+                                )
+                            )
+                                ? (t(
+                                      "schedulePage.exportDrawer.passwordInfo.steps",
+                                      { returnObjects: true }
+                                  ) as string[])
+                                : []
+                            ).map((step, index) => (
+                                <li key={index}>{step}</li>
                             ))}
                         </ol>
                     </DialogContent>
