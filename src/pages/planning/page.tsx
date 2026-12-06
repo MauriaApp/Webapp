@@ -26,12 +26,12 @@ import {
 import { UserEvent } from "@/types/data";
 import { PreparedLesson } from "@/types/home";
 import { DrawerPlanningContent } from "@/components/drawer-planning-content";
+import { DrawerExportPlanning } from "@/components/drawer-export-planning";
 import { FreeRoomsView } from "./free-rooms-view";
 import { format } from "date-fns";
 import { getDateLocale } from "@/lib/utils/translations";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
-import { exportCalendar } from "@/lib/utils/exportCalendar";
 import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
 import { useColles, useResolvedPlanning } from "@/lib/hooks/use-colles";
 import { FREE_ROOMS_CAMPUSES, useCampus } from "@/lib/utils/campus";
@@ -48,6 +48,7 @@ export function PlanningPage() {
     const [formOpen, setFormOpen] = useState(false);
     const [editedEvent, setEditedEvent] = useState<UserEvent | null>(null);
     const [formSlot, setFormSlot] = useState<UserEventSlot | null>(null);
+    const [exportDrawerOpen, setExportDrawerOpen] = useState(false);
     const editTimeoutRef = useRef<number | null>(null);
 
     useEffect(
@@ -169,7 +170,7 @@ export function PlanningPage() {
     };
 
     const handleExport = () => {
-        void exportCalendar(lessons);
+        setExportDrawerOpen(true);
     };
 
     return (
@@ -298,16 +299,9 @@ export function PlanningPage() {
                                 }
                             )}
                         </div>
-                        <Button
-                            className="mt-2"
-                            onClick={handleExport}
-                            disabled={lessons.length === 0 || isBusy}
-                        >
-                            {t("schedulePage.exportSchedule")}
+                        <Button className="mt-2" onClick={handleExport}>
+                            {t("schedulePage.exportDrawer.openButton")}
                         </Button>
-                        <p className="mt-2 italic">
-                            {t("schedulePage.warnExport")}
-                        </p>
                     </motion.section>
                 ) : (
                     <FreeRoomsView />
@@ -326,6 +320,12 @@ export function PlanningPage() {
                 userEvent={editedEvent}
                 slot={formSlot}
                 onSaved={refreshUserEvents}
+            />
+            <DrawerExportPlanning
+                open={exportDrawerOpen}
+                onOpenChange={setExportDrawerOpen}
+                lessons={lessons}
+                busy={isBusy}
             />
         </PullToRefresh>
     );

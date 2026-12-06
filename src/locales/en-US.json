@@ -228,8 +228,80 @@
     "title": "Schedule",
     "lastUpdate": "Last updated:",
     "noExport": "Exporting the schedule is currently not available.",
-    "warnExport": "This will export your schedule as an .ics file that you can import in your calendar app.",
-    "exportSchedule": "Export schedule",
+    "exportDrawer": {
+      "openButton": "Export or sync the planning",
+      "title": "Export or sync the planning",
+      "description": "Download a one-shot file or subscribe your calendar app to the Mauria planning.",
+      "downloadTitle": "Download the .ics file",
+      "downloadDescription": "Import the file into your calendar app",
+      "downloadButton": "Download",
+      "syncTitle": "Sync my calendar (Recommended)",
+      "syncDescription": "Subscribe your calendar app to your Mauria planning",
+      "generate": "Generate my link",
+      "generating": "Generating…",
+      "generated": "Sync link generated",
+      "generateError": "Couldn't generate the link. Check your connection and credentials.",
+      "copy": "Copy link",
+      "copyError": "Couldn't copy",
+      "passwordInfo": {
+        "link": "What happens if I change my password?",
+        "title": "Password changed",
+        "intro": "If you change your Aurion password, the sync link can no longer sign in to Aurion.",
+        "steps": [
+          "Log in to Mauria again with your new password",
+          "Generate a new sync link",
+          "Delete the old calendar in your calendar app",
+          "Subscribe to the new link"
+        ]
+      },
+      "brokenBanner": "Your calendar sync is broken (Aurion password changed?) — log in to Mauria again with your new password, generate a new link, then delete the old calendar in your calendar app and subscribe to the new one.",
+      "tutorial": {
+        "title": "How to add it to your apps",
+        "apple": {
+          "label": "Apple Calendar",
+          "title": "Apple Calendar",
+          "steps": [
+            "Copy the sync link",
+            "Open the Calendar app",
+            "«@calendar» at the bottom of the screen",
+            "«@calendarPlus Add Calendar» at the bottom of the menu",
+            "«@radio Add Subscribed Calendar»",
+            "Paste the sync link",
+            "«Search»",
+            "«@check» at the top right of the menu",
+            "Wait about ten seconds while it fetches"
+          ]
+        },
+        "google": {
+          "label": "Google Calendar",
+          "title": "Google Calendar",
+          "steps": [
+            "Copy the sync link",
+            "Open «@web calendar.google.com»",
+            "Open the sidebar",
+            "«@plus» next to «Other calendars»",
+            "«From URL»",
+            "Paste the sync link",
+            "«Add calendar»",
+            "Wait about ten seconds while it fetches"
+          ]
+        },
+        "outlook": {
+          "label": "Outlook",
+          "title": "Outlook",
+          "steps": [
+            "Copy the sync link",
+            "Open «@web outlook.cloud.microsoft.com/calendar»",
+            "Open the sidebar",
+            "«@calendarPlus Add calendar»",
+            "«@circleEllipsis Subscribe from web»",
+            "Paste the sync link and customize the look",
+            "«Import»",
+            "Wait about ten seconds while it fetches"
+          ]
+        }
+      }
+    },
     "loadingSchedule": "Loading schedule data…",
     "calendar": {
       "untitledEvent": "Untitled event",

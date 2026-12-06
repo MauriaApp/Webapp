@@ -228,8 +228,80 @@
     "title": "Planning",
     "lastUpdate": "Dernière mise à jour :",
     "noExport": "L'exportation du planning n'est pas disponible pour le moment.",
-    "warnExport": "Cela exportera votre planning sous forme de fichier .ics que vous pourrez importer dans votre application de calendrier.",
-    "exportSchedule": "Exporter le planning",
+    "exportDrawer": {
+      "openButton": "Exporter ou synchroniser le planning",
+      "title": "Exporter ou synchroniser le planning",
+      "description": "Télécharge un fichier unique ou abonne ton app calendrier au planning Mauria.",
+      "downloadTitle": "Télécharger le fichier .ics",
+      "downloadDescription": "Importe le fichier dans ton app calendrier",
+      "downloadButton": "Télécharger",
+      "syncTitle": "Synchroniser mon calendrier (Recommandé)",
+      "syncDescription": "Abonne ton app calendrier à ton planning Mauria",
+      "generate": "Générer mon lien",
+      "generating": "Génération…",
+      "generated": "Lien de synchro généré",
+      "generateError": "Impossible de générer le lien. Vérifie ta connexion et tes identifiants.",
+      "copy": "Copier le lien",
+      "copyError": "Copie impossible",
+      "passwordInfo": {
+        "link": "Que se passe-t-il si je change mon mot de passe ?",
+        "title": "Mot de passe changé",
+        "intro": "Si tu changes ton mot de passe Aurion, ton lien de synchro ne peut plus se connecter à Aurion.",
+        "steps": [
+          "Reconnecte-toi à Mauria avec ton nouveau mot de passe",
+          "Génère un nouveau lien de synchro",
+          "Supprime l'ancien agenda dans ton app calendrier",
+          "Abonne-toi au nouveau lien"
+        ]
+      },
+      "brokenBanner": "Ta synchro calendrier est cassée (mot de passe Aurion changé ?) — reconnecte-toi à Mauria avec ton nouveau mot de passe, génère un nouveau lien, puis supprime l'ancien agenda dans ton app calendrier et abonne-toi au nouveau.",
+      "tutorial": {
+        "title": "Tuto pour ajouter aux applications",
+        "apple": {
+          "label": "Apple Calendar",
+          "title": "Apple Calendar",
+          "steps": [
+            "Copie le lien de synchro",
+            "Ouvre l'app Calendrier",
+            "«@calendar» en bas de l'écran",
+            "«@calendarPlus Nouv. calendrier» en bas du menu",
+            "«@radio Ajouter un calendrier avec abonnement»",
+            "Colle le lien de synchro",
+            "«Rechercher»",
+            "«@check» en haut à droite du menu",
+            "Attendre une dizaine de secondes, le temps de la récupération"
+          ]
+        },
+        "google": {
+          "label": "Google Calendar",
+          "title": "Google Calendar",
+          "steps": [
+            "Copie le lien de synchro",
+            "Ouvre «@web calendar.google.com»",
+            "Ouvrir la sidebar",
+            "«@plus» à côté de «Autres agendas»",
+            "«À partir de l'URL»",
+            "Colle le lien de synchro",
+            "«Ajouter un agenda»",
+            "Attendre une dizaine de secondes, le temps de la récupération"
+          ]
+        },
+        "outlook": {
+          "label": "Outlook",
+          "title": "Outlook",
+          "steps": [
+            "Copie le lien de synchro",
+            "Ouvre «@web outlook.cloud.microsoft.com/calendar»",
+            "Ouvrir la sidebar",
+            "«@calendarPlus Ajouter un calendrier»",
+            "«@circleEllipsis S'abonner à partir du web»",
+            "Colle le lien de synchro, et personnalise l'apparence",
+            "«Importer»",
+            "Attendre une dizaine de secondes, le temps de la récupération"
+          ]
+        }
+      }
+    },
     "loadingSchedule": "Données du planning en cours de chargement…",
     "calendar": {
       "untitledEvent": "Événement sans titre",

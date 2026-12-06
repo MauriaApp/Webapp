@@ -243,6 +243,40 @@ export async function fetchDocuments(): Promise<DocumentEntry | null> {
 }
 
 /**
+ * The permanent calendar subscription URL (ICS) of this account. The API
+ * verifies the credentials first, then encrypts them into the URL itself —
+ * calendar apps can only GET a URL, they cannot send a body. Unlike the
+ * other routes the response carries the payload at the top level
+ * (`{ success, url }`), not under `data`.
+ */
+export async function fetchCalendarUrl(): Promise<string | null> {
+    const session = getSession();
+    if (!session) return null;
+    const data = await apiRequest<{
+        success: boolean;
+        url?: string;
+        error?: string;
+    }>("/aurion/calendar/url", "POST", session);
+    return data?.success ? data.url ?? null : null;
+}
+
+/**
+ * Whether this account's calendar subscription stopped authenticating —
+ * the Aurion password changed after the URL froze the old one. Drives the
+ * "regenerate your link" banner in the settings.
+ */
+export async function fetchCalendarStatus(): Promise<boolean> {
+    const session = getSession();
+    if (!session) return false;
+    const data = await apiRequest<APIResponse<{ broken: boolean }>>(
+        "/aurion/calendar/status",
+        "POST",
+        session
+    );
+    return data?.success ? data.data?.broken === true : false;
+}
+
+/**
  * Outcome of a document download.  `handedOff` means the file left the app for
  * the system browser, so we know it started but never see it finish.
  */
