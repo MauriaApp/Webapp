@@ -36,10 +36,11 @@ function useColleGroup() {
     // classes may loosen the server-side khôlle matching.
     const confirmedCpg = isCpgClass(detectStudentClass(grades));
 
-    const email = getSession()?.email;
+    const session = getSession();
     const { data } = useQuery({
-        queryKey: ["colles-group", email, confirmedCpg],
-        queryFn: () => (email ? fetchColleGroup(email, confirmedCpg) : null),
+        queryKey: ["colles-group", session?.email, confirmedCpg],
+        queryFn: () =>
+            session ? fetchColleGroup(session, confirmedCpg) : null,
         staleTime: 1000 * 60 * 60 * 24, // a student's class doesn't change daily
         gcTime: 1000 * 60 * 60 * 24,
     });

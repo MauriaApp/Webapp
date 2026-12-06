@@ -66,13 +66,18 @@ export interface LearningProgress {
  * for the root categories, sections for a course). Null when nothing is
  * running — polled while the matching query is in flight, never blocking.
  */
-export async function fetchLearningProgress(
-    email: string
-): Promise<LearningProgress | null> {
+export async function fetchLearningProgress(session: {
+    email: string;
+    password: string;
+}): Promise<LearningProgress | null> {
     try {
-        const response = await fetch(
-            `${API_URL}/learning/progress?email=${encodeURIComponent(email)}`
-        );
+        // POST, not a query string: the API keys the progress on the
+        // credentials, and a password has no business in a URL.
+        const response = await fetch(`${API_URL}/learning/progress`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(session),
+        });
         if (!response.ok) return null;
         const payload = (await response.json()) as APIResponse<
             LearningProgress | null

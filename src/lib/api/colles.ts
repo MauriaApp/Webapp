@@ -11,11 +11,11 @@ type ColleGroup = { class: string | null; group: string | null };
 // risks matching an unrelated student from another filière to someone else's
 // khôlles.
 export async function fetchColleGroup(
-    email: string,
+    session: { email: string; password: string },
     confirmedCpg: boolean
 ): Promise<ColleGroup | null> {
     return apiRequest<ColleGroup>("/colles/group", "POST", {
-        email,
+        ...session,
         confirmedCpg,
     });
 }
