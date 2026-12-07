@@ -165,6 +165,8 @@ const gradeBadgeKeywordMap: Array<{ keyword: string; labelKey: string }> = [
     // CIR1/CIR2/HEI3/CPG, ne servent que de filet de sécurité.
     { keyword: "robot", labelKey: "gradesPage.subjects.sii" },
     { keyword: "modelis", labelKey: "gradesPage.subjects.sii" },
+    { keyword: "msda", labelKey: "gradesPage.subjects.sii" },
+    { keyword: "langi", labelKey: "gradesPage.subjects.computerScience" },
     { keyword: "quantique", labelKey: "gradesPage.subjects.physics" },
     { keyword: "semicond", labelKey: "gradesPage.subjects.physics" },
     { keyword: "analog", labelKey: "gradesPage.subjects.physics" },

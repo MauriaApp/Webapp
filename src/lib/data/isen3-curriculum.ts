@@ -202,6 +202,7 @@ const S5_UES: Isen3Ue[] = [
                     "MOD SYS",
                     "MODSYS",
                     "MODELI",
+                    "MSDA",
                 ],
             },
             {
@@ -262,6 +263,7 @@ const S5_UES: Isen3Ue[] = [
                     "ELEC NUM",
                     "ELECNUM",
                     "ELN",
+                    "ELEC",
                 ],
             },
         ]
@@ -286,6 +288,7 @@ const S5_UES: Isen3Ue[] = [
                     "INTELLIGENCE ARTIFICIELLE",
                     "MACHINE LEARNING",
                     "INTRO IA",
+                    "IIA",
                     "IA",
                 ],
             },
@@ -311,8 +314,10 @@ const S5_UES: Isen3Ue[] = [
                 evals: { EI: 30, EF: 50, TP1: 20 },
                 keywords: [
                     "LANGAGE INTERPRETE",
+                    "LANGUAGE INTERPRETE",
                     "LANGAGES INTERPRETES",
                     "LANG INTERP",
+                    "LANGI",
                     "INTERPRETE",
                     "PYTHON",
                 ],
@@ -330,6 +335,7 @@ const S5_UES: Isen3Ue[] = [
                     "PROCEDURAL",
                     "LANGAGE C",
                     "PROG C",
+                    "PROGP",
                 ],
             },
         ]
@@ -447,6 +453,7 @@ const S6_UES: Isen3Ue[] = [
                     "TRAITEMENT SIGNAL",
                     "SIGNAUX",
                     "SIGNAL",
+                    "ASIG",
                 ],
             },
             {
@@ -462,6 +469,7 @@ const S6_UES: Isen3Ue[] = [
                     "FREQUENTIEL",
                     "FOURIER",
                     "FREQ",
+                    "OAF",
                 ],
             },
         ]
@@ -523,6 +531,7 @@ const S6_UES: Isen3Ue[] = [
                     "ELEC ANALOG",
                     "ELEC ANA",
                     "ELECANA",
+                    "ELECA",
                     "ANALOGIQUE",
                     "ANALOG",
                 ],

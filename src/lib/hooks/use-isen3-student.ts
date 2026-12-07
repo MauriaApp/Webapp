@@ -1,11 +1,27 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchGrades } from "@/lib/api/aurion";
-import { isIsen3Code } from "@/lib/data/isen3-curriculum";
+import { isIsen3Code, normalizeIsen3Text } from "@/lib/data/isen3-curriculum";
 import { detectStudentClass, isIsen3Class } from "@/lib/utils/grades";
 import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
 import { usePlanning } from "@/lib/hooks/use-planning";
 import { Grade } from "@/types/aurion";
+
+const ISEN3_PLANNING_HINTS = [
+    "MECANIQUE QUANTIQUE",
+    "DECRYPTAGE DE L INFORMATION",
+    "ENJEU DES TRANSITIONS",
+    "ENJEUX DES TRANSITIONS",
+    "PHYSIQUE DES SEMI CONDUCTEURS",
+    "PHYSIQUE DES SEMICONDUCTEURS",
+    "OUTILS POUR L ANALYSE FREQUENTIELLE",
+];
+
+function isIsen3PlanningTitle(title: string): boolean {
+    if (isIsen3Code(title)) return true;
+    const norm = normalizeIsen3Text(title);
+    return ISEN3_PLANNING_HINTS.some((hint) => norm.includes(` ${hint} `));
+}
 
 /**
  * Vrai uniquement pour les étudiants ISEN3 / CIR3 / CSI3 : la classe est
@@ -34,7 +50,7 @@ export function useIsIsen3Student(): boolean {
     return useMemo(
         () =>
             isIsen3Class(detectStudentClass(grades)) ||
-            lessons.some((lesson) => isIsen3Code(lesson.title ?? "")),
+            lessons.some((lesson) => isIsen3PlanningTitle(lesson.title ?? "")),
         [grades, lessons]
     );
 }
