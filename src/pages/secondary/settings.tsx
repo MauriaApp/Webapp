@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router";
 import {
     Rainbow,
     Cherry,
@@ -18,10 +19,12 @@ import {
     Radar,
     Hourglass,
     Info,
+    ShieldCheck,
     type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import {
     Select,
     SelectContent,
@@ -98,6 +101,7 @@ const SectionTitle = ({ title }: { title: string }) => (
 
 export function SettingsPage() {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const { theme, setTheme } = useTheme();
     const gradeRevealMode = useGradeRevealMode();
     const palantirTheme = usePalantirTheme();
@@ -343,6 +347,33 @@ export function SettingsPage() {
         >
             <SectionTitle title={t("settingsPage.sections.general")} />
             {generalSelectors.map(renderSelector)}
+
+            <motion.div
+                variants={fadeIn}
+                className="flex items-center justify-between gap-4"
+            >
+                <div className="flex min-w-0 flex-1 items-center gap-3 [&_svg]:size-7!">
+                    <ShieldCheck className="h-5 w-5 shrink-0" />
+                    <div className="flex min-w-0 flex-col items-start">
+                        <Label className="cursor-default text-left">
+                            {t("settingsPage.privacyRow.title")}
+                        </Label>
+                        <span className="text-xs text-muted-foreground text-left">
+                            {t("settingsPage.privacyRow.description")}
+                        </span>
+                    </div>
+                </div>
+                <div className="flex shrink-0 justify-end">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate("/privacy")}
+                        aria-label={t("settingsPage.privacyRow.open")}
+                    >
+                        {t("settingsPage.privacyRow.open")}
+                    </Button>
+                </div>
+            </motion.div>
 
             <motion.div variants={fadeIn}>
                 <Separator />

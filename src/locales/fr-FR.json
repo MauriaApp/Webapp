@@ -78,7 +78,8 @@
     "login": "Connexion",
     "enterAurionCredentials": "Entrez vos identifiants Aurion pour accéder à l'app",
     "email": "Email",
-    "password": "Mot de passe"
+    "password": "Mot de passe",
+    "privacyLink": "Confidentialité & mentions légales"
   },
   "welcome": {
     "mauria": "Mauria",
@@ -117,12 +118,84 @@
         "description": "Les onglets en bas de l'écran (planning, notes, absences…), et un menu en haut à droite pour les réglages."
       },
       "privacy": {
-        "title": "Tes données restent privées",
-        "description": "Rien n'est envoyé sur nos serveurs : tout est stocké sur ton téléphone, et l'app fonctionne hors ligne."
+        "title": "Tes données restent sur ton téléphone",
+        "description": "Tes identifiants sont stockés localement et envoyés à notre API uniquement pour interroger Aurion à ta place. Détails dans « Confidentialité »."
       },
       "support": {
         "title": "Besoin d'aide ? Envie d'une fonctionnalité ?",
         "description": "Ouvre le menu en haut à droite et appuie sur « Une question, une idée ? » pour nous écrire."
+      }
+    }
+  },
+  "privacyPage": {
+    "title": "Politique de confidentialité et mentions légales",
+    "lastUpdate": "Dernière mise à jour : 7 décembre 2026.",
+    "privacyTitle": "Politique de confidentialité",
+    "sections": {
+      "controller": {
+        "title": "Responsable du traitement",
+        "body": "Mauria est une application éditée à titre personnel par Louis Soltysiak, développeur de l'application. Contact : {{email}}. L'hébergement est assuré par les prestataires indiqués à la section « Hébergement et sous-traitants »."
+      },
+      "data": {
+        "title": "Données traitées",
+        "body": "Identifiants Aurion (adresse e-mail et mot de passe) saisis dans l'application, et données lues sur Aurion pour le compte de l'utilisateur : emploi du temps, notes, absences, documents, solde d'impression. Aucune donnée de localisation précise ni donnée publicitaire n'est collectée."
+      },
+      "purposes": {
+        "title": "Finalités",
+        "body": "Afficher l'emploi du temps, les notes, les absences et les documents de l'utilisateur ; synchroniser l'emploi du temps vers un calendrier externe (URL ICS) ; rechercher des salles et des groupes (Palantir) ; authentifier l'utilisateur auprès de Junia Learning et du portail d'impression. Aucun traitement publicitaire n'est effectué."
+      },
+      "legalBasis": {
+        "title": "Base légale",
+        "body": "Les traitements reposent sur le consentement de l'utilisateur (article 6, paragraphe 1, point a) du RGPD), recueilli lors de la connexion avec ses identifiants. Ce consentement peut être retiré à tout moment en se déconnectant et en supprimant les données locales."
+      },
+      "hosting": {
+        "title": "Hébergement et sous-traitants",
+        "body": "L'application est servie par Cloudflare et Fly.io (région Paris, cdg). Les contenus éditoriaux et l'index Palantir sont stockés chez Supabase. Aurion, Junia Learning (Microsoft) et le portail d'impression (SafeQ) sont contactés directement avec les identifiants de l'utilisateur, à sa demande."
+      },
+      "retention": {
+        "title": "Durées de conservation",
+        "body": "Les identifiants et les données restent stockés localement sur l'appareil de l'utilisateur (cache jusqu'à 30 jours). Côté serveur, seules des sessions temporaires en mémoire sont conservées (environ 10 minutes) : aucun mot de passe n'est stocké côté serveur. L'URL de synchronisation du calendrier contient les identifiants chiffrés ; elle reste valide jusqu'au changement de mot de passe."
+      },
+      "transfers": {
+        "title": "Transferts hors de l'Union européenne",
+        "body": "Mauria ne transfère pas les données de l'utilisateur hors de l'Union européenne. Les services tiers concernés (Aurion, Microsoft, application de calendrier au choix de l'utilisateur) peuvent traiter des données hors UE selon leurs propres conditions."
+      },
+      "rights": {
+        "title": "Droits de la personne concernée (articles 15 à 22 du RGPD)",
+        "body": "Accès, rectification, effacement, portabilité, opposition et limitation du traitement : contacter {{email}}. Réponse sous un mois. Les données locales peuvent être supprimées depuis les réglages (déconnexion). Une réclamation peut être adressée à la CNIL (cnil.fr)."
+      },
+      "security": {
+        "title": "Sécurité",
+        "body": "Les échanges avec l'API de Mauria sont chiffrés en TLS. Les identifiants sont stockés localement sur l'appareil. En cas de violation de données susceptible d'entraîner un risque pour l'utilisateur, l'incident est notifié à la CNIL dans les 72 heures (article 33 du RGPD) et communiqué à la personne concernée (article 34)."
+      },
+      "cookies": {
+        "title": "Cookies et traceurs",
+        "body": "Aucun cookie publicitaire ni traceur de tiers n'est déposé. Seul un stockage local strictement nécessaire au fonctionnement de l'application est utilisé (thème, session, cache). La télémétrie d'erreurs est désactivée."
+      },
+      "changes": {
+        "title": "Modifications de la présente politique",
+        "body": "La présente politique peut être modifiée ; la date de dernière mise à jour figure en haut de page. Toute modification substantielle fera l'objet d'une information dans l'application."
+      }
+    }
+  },
+  "legalPage": {
+    "title": "Mentions légales",
+    "sections": {
+      "editor": {
+        "title": "Éditeur",
+        "body": "Mauria, application éditée à titre personnel par Louis Soltysiak, 59000 Lille, France. Contact : {{email}}."
+      },
+      "hosting": {
+        "title": "Hébergeur",
+        "body": "Fly.io Inc., machines situées en région parisienne (cdg), servies via Cloudflare. L'application native (iOS/Android) charge https://app.mauria.fr."
+      },
+      "ip": {
+        "title": "Propriété intellectuelle",
+        "body": "L'application et son code sont la propriété de l'éditeur. Les contenus d'Aurion, de Junia Learning et du portail d'impression appartiennent à Junia et à leurs éditeurs respectifs ; Mauria les affiche uniquement pour un usage personnel."
+      },
+      "liability": {
+        "title": "Responsabilité",
+        "body": "Mauria est un outil compagnon : les données affichées proviennent d'Aurion et peuvent différer des données officielles ou être indisponibles ; en cas de doute, il convient de se référer à Aurion. Droit applicable : droit français. Contact : {{email}}."
       }
     }
   },
@@ -146,6 +219,7 @@
     "loading": "Chargement…",
     "error": "Oups, une erreur est survenue",
     "goBackHome": "Retour à l'accueil",
+    "back": "Retour",
     "retry": "Réessayer",
     "pullToRefresh": "Tirez pour rafraîchir",
     "refreshing": "Relâcher pour actualiser",
@@ -1131,6 +1205,7 @@
     "discardButton": "D'accord !"
   },
   "settingsPage": {
+    "privacyRow": {"title": "Confidentialité", "description": "Politique de confidentialité et mentions légales", "open": "Ouvrir"},
     "sections": {
       "appearance": "Apparence",
       "general": "Général",

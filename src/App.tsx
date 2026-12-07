@@ -37,24 +37,14 @@ import { SettingsPage } from "./pages/secondary/settings";
 import { PalantirPage } from "./pages/palantir/page";
 import { InternshipsPage } from "./pages/internships/page";
 import { PlanningPreviewPage } from "./pages/dev/planning-preview";
-import * as Sentry from "@sentry/react";
+import { PrivacyPage } from "./pages/secondary/privacy";
 
-if (import.meta.env.PROD) {
-    console.log("Initializing Sentry in production mode...");
-    Sentry.init({
-        dsn: "https://43f1e4d5385f6aac1b8e60ececf90921@o4510087561412608.ingest.us.sentry.io/4510087561740288",
-        // Setting this option to true will send default PII data to Sentry.
-        // For example, automatic IP address collection on events
-        sendDefaultPii: true,
-        integrations: [
-            Sentry.replayIntegration(),
-            Sentry.browserTracingIntegration(),
-        ],
-        replaysSessionSampleRate: 0, // This sets the sample rate at 0%. You may want to change it to 100% while in development and then sample at a lower rate in production.
-        replaysOnErrorSampleRate: 1.0, // If you're not already sampling the entire session, change the sample rate to 100% when sampling sessions where errors occur.
-        tracesSampleRate: 1.0, // Adjust this value in production as needed
-    });
-}
+// Sentry is intentionally NOT initialized (decision 2026-12-07, audit F-05):
+// the DSN pointed at ingest.us.sentry.io with sendDefaultPii: true and
+// session replay, which shipped request bodies — including the Aurion
+// credentials — and client IPs to a US processor without SCCs (RGPD
+// art. 44-49, Schrems II). Do not re-enable without an EU DSN,
+// sendDefaultPii: false and a beforeSend scrubber.
 
 const RequireAuth = ({ children }: { children?: React.ReactNode }) => {
     const location = useLocation();
@@ -82,6 +72,7 @@ function AppRoutes() {
                     />
                 )}
                 <Route path="/login/*" element={<LoginPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
                 <Route
                     path="/welcome"
                     element={
