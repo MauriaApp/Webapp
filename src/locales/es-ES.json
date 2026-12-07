@@ -1,4 +1,78 @@
 {
+  "connectPage": {
+    "title": "Conectar una IA",
+    "description": "Dale a ChatGPT, Claude o Le Chat acceso de solo lectura a tu horario, tus notas y tus ausencias",
+    "linkTitle": "Mi enlace de conexión",
+    "linkDescription": "Da a tu IA acceso a tu información de Aurion",
+    "generate": "Generar mi enlace",
+    "generating": "Generando…",
+    "generated": "Enlace de conexión generado",
+    "generateError": "No se puede generar el enlace. Comprueba tu conexión y tus credenciales",
+    "copy": "Copiar el enlace",
+    "copyError": "No se pudo copiar",
+    "readOnly": {
+      "title": "Solo lectura",
+      "intro": "La IA tiene acceso de solo lectura a:",
+      "planning": "tu horario",
+      "grades": "tus notas",
+      "absences": "tus ausencias",
+      "learning": "tus archivos de Junia Learning",
+      "outlook": "tu correo de Outlook",
+      "soon": "próximamente",
+      "toggleHint": "Para desactivar una de estas funciones, cambia los ajustes del conector en tu proveedor de IA"
+    },
+    "passwordInfo": {
+      "link": "¿Qué pasa si cambio mi contraseña?",
+      "title": "Contraseña cambiada",
+      "intro": "Tu enlace contiene tus credenciales de Aurion cifradas. Si cambia la contraseña ya no puede entrar en Aurion, y ningún botón lo revoca: hay que reemplazarlo",
+      "steps": [
+        "Vuelve a entrar en Mauria con tu nueva contraseña",
+        "Genera un nuevo enlace de conexión",
+        "Reemplaza el enlace antiguo en tu cliente de IA"
+      ]
+    },
+    "tutorial": {
+      "title": "Tutorial para añadirlo a tu IA",
+      "webOnly": "Solo en la web, no en la aplicación instalada",
+      "chatgpt": {
+        "label": "ChatGPT",
+        "title": "Conectar Mauria a ChatGPT",
+        "steps": [
+          "Copia tu enlace de conexión",
+          "Abre «@web chatgpt.com» **en la web**, y luego «@puzzle Plugins»",
+          "Haz clic en «@plus» y luego en «Add custom MCP server»",
+          "Pega el enlace en «Server URL»",
+          "Elige «No authentication»",
+          "Acepta el aviso de riesgo y confirma"
+        ]
+      },
+      "claude": {
+        "label": "Claude",
+        "title": "Conectar Mauria a Claude",
+        "steps": [
+          "Copia tu enlace de conexión",
+          "Abre «@web claude.ai» **en la web**, y luego «@settings Customize» → «@plug Connectors»",
+          "Haz clic en «@plus Add custom connector»",
+          "Pega el enlace en el campo URL",
+          "Deja la autenticación vacía: este servidor no la pide",
+          "Confirma y usa el conector en una conversación",
+          "Si se queda sin herramientas, es un fallo conocido de Claude: quítalo y vuelve a intentarlo más tarde"
+        ]
+      },
+      "mistral": {
+        "label": "Le Chat",
+        "title": "Conectar Mauria a Le Chat",
+        "steps": [
+          "Copia tu enlace de conexión",
+          "Abre «@web chat.mistral.ai» **en la web**, y luego «Intelligence» → «@plug Connectors»",
+          "Haz clic en «@plus Add Connector», pestaña «Custom MCP Connector»",
+          "Dale un nombre, por ejemplo Mauria",
+          "Pega el enlace en «Server URL»",
+          "Deja la autenticación vacía: se detecta automáticamente"
+        ]
+      }
+    }
+  },
   "login": {
     "mauria": "Mauria",
     "login": "Iniciar sesión",
@@ -154,7 +228,8 @@
       "settings": "Ajustes",
       "palantir": "Palantir",
       "internships": "Prácticas",
-      "roadmap": "Hoja de ruta"
+      "roadmap": "Hoja de ruta",
+      "mcp": "MCP"
     },
     "help": "¿Una pregunta, una idea?",
     "logOut": "Cerrar sesión",

@@ -261,6 +261,23 @@ export async function fetchCalendarUrl(): Promise<string | null> {
 }
 
 /**
+ * The permanent MCP connection URL, to paste into an AI client. Same scheme
+ * as the calendar subscription: the identity is sealed inside the URL, so the
+ * same credentials always give back the same link. The MCP endpoint it points
+ * at does not exist yet on the API.
+ */
+export async function fetchMcpUrl(): Promise<string | null> {
+    const session = getSession();
+    if (!session) return null;
+    const data = await apiRequest<{
+        success: boolean;
+        url?: string;
+        error?: string;
+    }>("/aurion/mcp/url", "POST", session);
+    return data?.success ? data.url ?? null : null;
+}
+
+/**
  * Whether this account's calendar subscription stopped authenticating —
  * the Aurion password changed after the URL froze the old one. Drives the
  * "regenerate your link" banner in the settings.

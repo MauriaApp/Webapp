@@ -1,4 +1,78 @@
 {
+  "connectPage": {
+    "title": "Connecter une IA",
+    "description": "Donne à ChatGPT, Claude ou Le Chat un accès en lecture à ton planning, tes notes et tes absences",
+    "linkTitle": "Mon lien de connexion",
+    "linkDescription": "Donne à ton IA l'accès à tes informations Aurion",
+    "generate": "Générer mon lien",
+    "generating": "Génération…",
+    "generated": "Lien de connexion généré",
+    "generateError": "Impossible de générer le lien. Vérifie ta connexion et tes identifiants",
+    "copy": "Copier le lien",
+    "copyError": "Copie impossible",
+    "readOnly": {
+      "title": "Lecture seule",
+      "intro": "L'IA peut consulter en lecture seule :",
+      "planning": "ton planning",
+      "grades": "tes notes",
+      "absences": "tes absences",
+      "learning": "tes fichiers Junia Learning",
+      "outlook": "tes mails Outlook",
+      "soon": "à venir",
+      "toggleHint": "Pour désactiver une de ces fonctionnalités, modifie les paramètres du connecteur chez ton fournisseur d'IA"
+    },
+    "passwordInfo": {
+      "link": "Que se passe-t-il si je change mon mot de passe ?",
+      "title": "Mot de passe changé",
+      "intro": "Ton lien contient tes identifiants Aurion chiffrés. Si le mot de passe change, il ne peut plus se connecter à Aurion, et aucun bouton ne le révoque : il faut le remplacer",
+      "steps": [
+        "Reconnecte-toi à Mauria avec ton nouveau mot de passe",
+        "Génère un nouveau lien de connexion",
+        "Remplace l'ancien lien dans ton client IA"
+      ]
+    },
+    "tutorial": {
+      "title": "Tuto pour ajouter à ton IA",
+      "webOnly": "Uniquement sur le web, pas dans l'application installée",
+      "chatgpt": {
+        "label": "ChatGPT",
+        "title": "Connecter Mauria à ChatGPT",
+        "steps": [
+          "Copie ton lien de connexion",
+          "Ouvre «@web chatgpt.com» **sur le web**, puis «@puzzle Plugins»",
+          "Clique sur «@plus» puis sur «Add custom MCP server»",
+          "Colle le lien dans «Server URL»",
+          "Choisis «No authentication» comme authentification",
+          "Accepte l'avertissement de risque, puis valide"
+        ]
+      },
+      "claude": {
+        "label": "Claude",
+        "title": "Connecter Mauria à Claude",
+        "steps": [
+          "Copie ton lien de connexion",
+          "Ouvre «@web claude.ai» **sur le web**, puis «@settings Customize» → «@plug Connectors»",
+          "Clique sur «@plus Add custom connector»",
+          "Colle le lien dans le champ URL",
+          "Laisse l'authentification vide : ce serveur n'en demande pas",
+          "Valide, puis utilise le connecteur dans une conversation",
+          "S'il reste sans outils, c'est un défaut connu côté Claude : retire-le et réessaie plus tard"
+        ]
+      },
+      "mistral": {
+        "label": "Le Chat",
+        "title": "Connecter Mauria au Chat",
+        "steps": [
+          "Copie ton lien de connexion",
+          "Ouvre «@web chat.mistral.ai» **sur le web**, puis «Intelligence» → «@plug Connectors»",
+          "Clique sur «@plus Add Connector», onglet «Custom MCP Connector»",
+          "Donne-lui un nom, par exemple Mauria",
+          "Colle le lien dans «Server URL»",
+          "Laisse l'authentification vide : elle est détectée automatiquement"
+        ]
+      }
+    }
+  },
   "login": {
     "mauria": "Mauria",
     "login": "Connexion",
@@ -154,7 +228,8 @@
       "settings": "Paramètres",
       "palantir": "Palantir",
       "internships": "Stages",
-      "roadmap": "Roadmap"
+      "roadmap": "Roadmap",
+      "mcp": "MCP"
     },
     "help": "Une question, une idée ?",
     "logOut": "Se déconnecter",
@@ -240,7 +315,7 @@
       "generate": "Générer mon lien",
       "generating": "Génération…",
       "generated": "Lien de synchro généré",
-      "generateError": "Impossible de générer le lien. Vérifie ta connexion et tes identifiants.",
+      "generateError": "Impossible de générer le lien. Vérifie ta connexion et tes identifiants",
       "copy": "Copier le lien",
       "copyError": "Copie impossible",
       "passwordInfo": {
