@@ -247,7 +247,9 @@
       "cherry": "Cherry",
       "ocean": "Océano",
       "forest": "Bosque",
-      "pride": "Arcoíris"
+      "pride": "Arcoíris",
+      "midnight": "Medianoche",
+      "plum": "Ciruela"
     },
     "backgroundParameter": {
       "title": "Fondo",

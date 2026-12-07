@@ -3,7 +3,7 @@
 
 @plugin 'tailwindcss-animate';
 
-@custom-variant dark (&:is(.dark *, .oled *));
+@custom-variant dark (&:is(.dark *, .oled *, .midnight *, .plum *));
 @custom-variant oled (&:is(.oled *));
 @custom-variant ocean (&:is(.ocean *));
 @custom-variant forest (&:is(.forest *));
@@ -878,6 +878,252 @@
         --bubble-color-fourth: 44, 44, 44;
         --bubble-color-fifth: 70, 70, 70;
         --bubble-color-sixth: 16, 16, 16;
+    }
+    .midnight {
+        color-scheme: dark;
+
+        --background: 220 40% 12%;
+        --foreground: 210 28% 93%;
+
+        --card: 220 35% 16%;
+        --card-foreground: 210 28% 93%;
+
+        --popover: 220 35% 16%;
+        --popover-foreground: 210 28% 93%;
+
+        --primary: 165 62% 52%;
+        --primary-foreground: 222 45% 10%;
+
+        --secondary: 220 25% 22%;
+        --secondary-foreground: 210 22% 86%;
+
+        --muted: 220 22% 20%;
+        --muted-foreground: 214 16% 66%;
+
+        --accent: 172 35% 26%;
+        --accent-foreground: 210 35% 96%;
+
+        --destructive: 0 70% 56%;
+        --destructive-foreground: 0 0% 98%;
+
+        --border: 220 22% 24%;
+        --input: 220 22% 24%;
+        --ring: 165 55% 50%;
+
+        --mauria-bg: 220 40% 12%;
+        --mauria-card: 220 35% 16%;
+        --mauria-accent: 165 58% 42%;
+        --mauria-alert: 5 38% 28%;
+        --mauria-border: 220 22% 24%;
+        --mauria-purple: 220 40% 20%;
+        --mauria-text: 210 28% 93%;
+
+        --mauria-white: 0 0% 100%;
+        --mauria-black: 0 0% 0%;
+        --mauria-accent-dark: 168 55% 28%;
+        --mauria-purple-soft: 220 30% 30%;
+        --mauria-purple-bright: 218 34% 34%;
+        --mauria-purple-light: 212 32% 46%;
+        --mauria-green: 160 42% 34%;
+        --mauria-green-dark: 160 45% 26%;
+        --mauria-green-soft: 160 32% 50%;
+        --mauria-planning-slot-border: 220 22% 32% / 0.5;
+        --mauria-planning-today: 168 45% 50% / 0.16;
+        --mauria-particles: 168 50% 55%;
+        --mauria-meteor-glow: 0 0% 100% / 0.1;
+        --mauria-chart-line: 220 20% 32%;
+
+        --planning-button-text: hsl(var(--mauria-white));
+        --planning-button-background: hsl(var(--mauria-card));
+        --planning-button-shadow: 0 20px 40px hsl(220 45% 4% / 0.45);
+        --planning-button-active-gradient: linear-gradient(
+            45deg,
+            hsl(168 55% 32%),
+            hsl(172 50% 24%)
+        );
+        --planning-button-active-shadow: 0 18px 32px hsl(168 55% 26% / 0.35);
+        --planning-button-active-text: hsl(var(--mauria-white));
+
+        --planning-grid-background: hsl(var(--mauria-card));
+        --planning-slot-border-color: hsl(var(--mauria-planning-slot-border));
+        --planning-today-background: hsl(var(--mauria-planning-today));
+
+        --planning-event-default-gradient: linear-gradient(
+            45deg,
+            hsl(var(--mauria-purple-soft)),
+            hsl(var(--mauria-purple-light))
+        );
+        --planning-event-default-shadow: 0 18px 36px hsl(220 45% 4% / 0.45);
+        --planning-event-default-text: hsl(var(--mauria-white));
+        --planning-event-default-solid: hsl(var(--mauria-purple-bright));
+
+        --planning-event-epreuve-gradient: linear-gradient(
+            45deg,
+            hsl(168 55% 32%),
+            hsl(172 50% 24%)
+        );
+        --planning-event-epreuve-shadow: 0 18px 36px hsl(168 55% 22% / 0.5);
+        --planning-event-epreuve-text: hsl(var(--mauria-white));
+
+        --planning-event-personal-gradient: linear-gradient(
+            45deg,
+            hsl(var(--mauria-green)),
+            hsl(var(--mauria-green-dark))
+        );
+        --planning-event-personal-shadow: 0 18px 36px
+            hsl(var(--mauria-green) / 0.26);
+        --planning-event-personal-text: hsl(var(--mauria-white));
+
+        --planning-event-colle-gradient: linear-gradient(
+            45deg,
+            hsl(258 45% 44%),
+            hsl(276 40% 34%)
+        );
+        --planning-event-colle-shadow: 0 18px 36px hsl(258 40% 18% / 0.5);
+        --planning-event-colle-text: hsl(var(--mauria-white));
+
+        --planning-event-autogere-gradient: linear-gradient(
+            45deg,
+            hsl(var(--mauria-green)),
+            hsl(var(--mauria-green-dark))
+        );
+        --planning-event-autogere-shadow: 0 18px 36px
+            hsl(var(--mauria-green) / 0.26);
+        --planning-event-autogere-text: hsl(var(--mauria-white));
+
+        --particles-color: hsl(var(--mauria-particles));
+        --meteors-trail-glow: hsl(var(--mauria-meteor-glow));
+        --chart-grid-stroke: hsl(var(--mauria-chart-line));
+        --chart-dot-stroke: transparent;
+        --bubble-color-first: 62, 132, 178;
+        --bubble-color-second: 84, 200, 168;
+        --bubble-color-third: 38, 88, 130;
+        --bubble-color-fourth: 214, 168, 92;
+        --bubble-color-fifth: 148, 220, 196;
+        --bubble-color-sixth: 96, 158, 204;
+    }
+    .plum {
+        color-scheme: dark;
+
+        --background: 320 30% 13%;
+        --foreground: 340 18% 93%;
+
+        --card: 320 26% 17%;
+        --card-foreground: 340 18% 93%;
+
+        --popover: 320 26% 17%;
+        --popover-foreground: 340 18% 93%;
+
+        --primary: 340 68% 62%;
+        --primary-foreground: 320 35% 12%;
+
+        --secondary: 320 20% 23%;
+        --secondary-foreground: 340 14% 88%;
+
+        --muted: 320 18% 21%;
+        --muted-foreground: 340 12% 68%;
+
+        --accent: 340 30% 30%;
+        --accent-foreground: 340 30% 96%;
+
+        --destructive: 0 70% 56%;
+        --destructive-foreground: 0 0% 98%;
+
+        --border: 320 20% 25%;
+        --input: 320 20% 25%;
+        --ring: 340 58% 60%;
+
+        --mauria-bg: 320 30% 13%;
+        --mauria-card: 320 26% 17%;
+        --mauria-accent: 340 55% 58%;
+        --mauria-alert: 4 34% 28%;
+        --mauria-border: 320 20% 25%;
+        --mauria-purple: 322 28% 20%;
+        --mauria-text: 340 18% 93%;
+
+        --mauria-white: 0 0% 100%;
+        --mauria-black: 0 0% 0%;
+        --mauria-accent-dark: 342 55% 34%;
+        --mauria-purple-soft: 322 30% 30%;
+        --mauria-purple-bright: 326 32% 34%;
+        --mauria-purple-light: 332 30% 46%;
+        --mauria-green: 150 34% 38%;
+        --mauria-green-dark: 150 38% 28%;
+        --mauria-green-soft: 150 28% 50%;
+        --mauria-planning-slot-border: 320 20% 32% / 0.55;
+        --mauria-planning-today: 338 45% 50% / 0.16;
+        --mauria-particles: 340 55% 60%;
+        --mauria-meteor-glow: 0 0% 100% / 0.1;
+        --mauria-chart-line: 320 18% 32%;
+
+        --planning-button-text: hsl(var(--mauria-white));
+        --planning-button-background: hsl(var(--mauria-card));
+        --planning-button-shadow: 0 20px 40px hsl(320 45% 4% / 0.45);
+        --planning-button-active-gradient: linear-gradient(
+            45deg,
+            hsl(342 55% 40%),
+            hsl(342 50% 30%)
+        );
+        --planning-button-active-shadow: 0 18px 32px hsl(342 55% 22% / 0.4);
+        --planning-button-active-text: hsl(var(--mauria-white));
+
+        --planning-grid-background: hsl(var(--mauria-card));
+        --planning-slot-border-color: hsl(var(--mauria-planning-slot-border));
+        --planning-today-background: hsl(var(--mauria-planning-today));
+
+        --planning-event-default-gradient: linear-gradient(
+            45deg,
+            hsl(var(--mauria-purple-soft)),
+            hsl(var(--mauria-purple-light))
+        );
+        --planning-event-default-shadow: 0 18px 36px hsl(320 45% 4% / 0.45);
+        --planning-event-default-text: hsl(var(--mauria-white));
+        --planning-event-default-solid: hsl(var(--mauria-purple-bright));
+
+        --planning-event-epreuve-gradient: linear-gradient(
+            45deg,
+            hsl(342 55% 40%),
+            hsl(342 50% 30%)
+        );
+        --planning-event-epreuve-shadow: 0 18px 36px hsl(342 55% 24% / 0.5);
+        --planning-event-epreuve-text: hsl(var(--mauria-white));
+
+        --planning-event-personal-gradient: linear-gradient(
+            45deg,
+            hsl(var(--mauria-green)),
+            hsl(var(--mauria-green-dark))
+        );
+        --planning-event-personal-shadow: 0 18px 36px
+            hsl(var(--mauria-green) / 0.26);
+        --planning-event-personal-text: hsl(var(--mauria-white));
+
+        --planning-event-colle-gradient: linear-gradient(
+            45deg,
+            hsl(285 35% 34%),
+            hsl(268 32% 26%)
+        );
+        --planning-event-colle-shadow: 0 18px 36px hsl(280 30% 14% / 0.5);
+        --planning-event-colle-text: hsl(var(--mauria-white));
+
+        --planning-event-autogere-gradient: linear-gradient(
+            45deg,
+            hsl(var(--mauria-green)),
+            hsl(var(--mauria-green-dark))
+        );
+        --planning-event-autogere-shadow: 0 18px 36px
+            hsl(var(--mauria-green) / 0.26);
+        --planning-event-autogere-text: hsl(var(--mauria-white));
+
+        --particles-color: hsl(var(--mauria-particles));
+        --meteors-trail-glow: hsl(var(--mauria-meteor-glow));
+        --chart-grid-stroke: hsl(var(--mauria-chart-line));
+        --chart-dot-stroke: transparent;
+        --bubble-color-first: 168, 84, 128;
+        --bubble-color-second: 208, 112, 158;
+        --bubble-color-third: 120, 56, 92;
+        --bubble-color-fourth: 224, 156, 116;
+        --bubble-color-fifth: 236, 172, 190;
+        --bubble-color-sixth: 148, 74, 112;
     }
     .theme {
         --animate-meteor-effect: meteor 5s linear infinite;

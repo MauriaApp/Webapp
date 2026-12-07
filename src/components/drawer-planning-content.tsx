@@ -252,7 +252,7 @@ export function DrawerPlanningContent({
 
                         {!onEdit && technicalDetailsEnabled && (
                             <details className="mt-6">
-                                <summary className="font-semibold cursor-pointer text-mauria-purple dark:text-gray-300 oled:text-gray-200 flex items-center gap-2 hover:text-mauria-purple/80 oled:hover:text-gray-200 transition-colors">
+                                <summary className="font-semibold cursor-pointer text-mauria-purple dark:text-gray-300 oled:text-gray-200 flex items-center gap-2 hover:text-mauria-purple/80 dark:hover:text-gray-300 oled:hover:text-gray-200 transition-colors">
                                     <Info className="w-4 h-4" />
                                     {t(
                                         "drawerPlanningContent.technicalDetails"

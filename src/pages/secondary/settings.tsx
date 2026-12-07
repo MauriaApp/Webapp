@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router";
 import {
@@ -9,6 +9,8 @@ import {
     MoonStar,
     TreePine,
     Waves,
+    Stars,
+    Flower2,
     ImageUpscale,
     Languages,
     Wallpaper,
@@ -29,6 +31,7 @@ import {
     Select,
     SelectContent,
     SelectItem,
+    SelectSeparator,
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
@@ -82,7 +85,7 @@ type SelectorSetting = {
     value: string;
     selectValue: string;
     onValueChange: (value: string) => void;
-    options: { value: string; label: string }[];
+    options: { value: string; label: string; separatorBefore?: boolean }[];
 };
 
 // A discrete section heading: the settings page reads as a flat list
@@ -131,12 +134,14 @@ export function SettingsPage() {
 
     const themeDisplay = {
         light: { Icon: Sun, label: t("sidebar.themeParameter.light") },
-        dark: { Icon: Moon, label: t("sidebar.themeParameter.dark") },
-        oled: { Icon: MoonStar, label: t("sidebar.themeParameter.oled") },
         cherry: { Icon: Cherry, label: t("sidebar.themeParameter.cherry") },
         ocean: { Icon: Waves, label: t("sidebar.themeParameter.ocean") },
         forest: { Icon: TreePine, label: t("sidebar.themeParameter.forest") },
         pride: { Icon: Rainbow, label: t("sidebar.themeParameter.pride") },
+        dark: { Icon: Moon, label: t("sidebar.themeParameter.dark") },
+        oled: { Icon: MoonStar, label: t("sidebar.themeParameter.oled") },
+        midnight: { Icon: Stars, label: t("sidebar.themeParameter.midnight") },
+        plum: { Icon: Flower2, label: t("sidebar.themeParameter.plum") },
     } as const;
 
     const { Icon: ThemeIcon, label: themeLabel } =
@@ -190,14 +195,6 @@ export function SettingsPage() {
                     label: t("sidebar.themeParameter.light"),
                 },
                 {
-                    value: "dark",
-                    label: t("sidebar.themeParameter.dark"),
-                },
-                {
-                    value: "oled",
-                    label: t("sidebar.themeParameter.oled"),
-                },
-                {
                     value: "cherry",
                     label: t("sidebar.themeParameter.cherry"),
                 },
@@ -212,6 +209,23 @@ export function SettingsPage() {
                 {
                     value: "pride",
                     label: t("sidebar.themeParameter.pride"),
+                },
+                {
+                    value: "dark",
+                    label: t("sidebar.themeParameter.dark"),
+                    separatorBefore: true,
+                },
+                {
+                    value: "oled",
+                    label: t("sidebar.themeParameter.oled"),
+                },
+                {
+                    value: "midnight",
+                    label: t("sidebar.themeParameter.midnight"),
+                },
+                {
+                    value: "plum",
+                    label: t("sidebar.themeParameter.plum"),
                 },
             ],
         },
@@ -325,12 +339,12 @@ export function SettingsPage() {
                     </SelectTrigger>
                     <SelectContent className="text-xs">
                         {setting.options.map((option) => (
-                            <SelectItem
-                                key={option.value}
-                                value={option.value}
-                            >
-                                {option.label}
-                            </SelectItem>
+                            <Fragment key={option.value}>
+                                {option.separatorBefore && <SelectSeparator />}
+                                <SelectItem value={option.value}>
+                                    {option.label}
+                                </SelectItem>
+                            </Fragment>
                         ))}
                     </SelectContent>
                 </Select>
