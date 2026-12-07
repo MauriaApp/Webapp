@@ -15,7 +15,7 @@ Interface web de Mauria, le tableau de bord étudiant Junia.
 - i18next pour l’internationalisation (français, anglais, espagnol)
 - Sonner pour les notifications in-app
 - Docker + Nginx + Fly.io pour le déploiement
-- Sentry pour l’observabilité en production
+- Page `/privacy` : politique de confidentialité et mentions légales, reachable depuis le login et les réglages
 - Supabase (via l’API Mauria) pour les contenus dynamiques
 
 ## Structure du projet
@@ -48,11 +48,39 @@ Le planning s’appuie sur FullCalendar, combine les cours Aurion, les colles, l
 
 ### Notes & absences
 
-Coefficients par classe et par matière, moyennes par semestre et par groupe (CIR inclus), graphique d’évolution, filtre par semestre et effets de révélation animés pour ouvrir ses notes.
+Coefficients par classe et par matière, moyennes par semestre, graphique d’évolution, filtre par semestre, entrée absences dans la sidebar et effets de révélation animés pour ouvrir ses notes.
 
 ### Vie étudiante
 
 Menus du RU par ville (Lille, Châteauroux), associations, documents Aurion, statut BadJunia et messages importants de l’école.
+
+### Junia Learning
+
+Page Junia Learning pour obtenir le catalogue de cours filtré, progression de chargement, liens d’activités externes, téléchargements de fichiers, connexion SSO Microsoft avec A2F.
+
+### Impression
+
+Page impression pour avoir la solde, liste des jobs, envoi de fichiers PDF, suppression et rechargement de crédit.
+
+### Colles & événements
+
+Planning des khôlles avec les groupes, plannings de DS, détails d’un événement au clic (salles, enseignants, groupes).
+
+### Stages & alternances
+
+Page stages mettant à dispositions des offres par origine, fiches et documents, stages à l’international (International Break).
+
+### MCP (Connect)
+
+Page « Connect » pour génère l’URL MCP et brancher un client IA (Claude, ChatGPT, Le Chat) sur le planning, les notes et les absences.
+
+### Roadmap & PWA
+
+Page roadmap publique des fonctionnalités prévues ; manifest PWA (app installable, icônes dédiées).
+
+### Confidentialité
+
+Page `/privacy` avec la politique de confidentialité et mentions légales dans les réglages et lien sur la page de connexion.
 
 ### Palantir
 

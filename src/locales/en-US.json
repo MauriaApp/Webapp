@@ -78,7 +78,8 @@
     "login": "Login",
     "enterAurionCredentials": "Enter your Aurion credentials to access the app",
     "email": "Email",
-    "password": "Password"
+    "password": "Password",
+    "privacyLink": "Privacy & legal notices"
   },
   "welcome": {
     "mauria": "Mauria",
@@ -117,12 +118,84 @@
         "description": "Tabs at the bottom of the screen (schedule, grades, absences…), and a menu in the top right for settings."
       },
       "privacy": {
-        "title": "Your data stays private",
-        "description": "Nothing is sent to our servers: everything is stored on your phone, and the app works offline."
+        "title": "Your data stays on your phone",
+        "description": "Your credentials are stored locally and sent to our API only to query Aurion on your behalf. Details under \"Privacy\"."
       },
       "support": {
         "title": "Need help? Want a feature?",
         "description": "Open the menu in the top right and tap \"A question, an idea?\" to reach us."
+      }
+    }
+  },
+  "privacyPage": {
+    "title": "Privacy policy and legal notices",
+    "lastUpdate": "Last updated: December 7, 2026.",
+    "privacyTitle": "Privacy policy",
+    "sections": {
+      "controller": {
+        "title": "Data controller",
+        "body": "Mauria is an app published personally by Louis Soltysiak, the app's developer. Contact: {{email}}. Hosting is provided by the processors listed under \"Hosting and processors\"."
+      },
+      "data": {
+        "title": "Data processed",
+        "body": "Aurion credentials (email address and password) entered in the app, and data read from Aurion on the user's behalf: schedule, grades, absences, documents, print balance. No precise location data and no advertising data is collected."
+      },
+      "purposes": {
+        "title": "Purposes",
+        "body": "Displaying the user's schedule, grades, absences and documents; syncing the schedule to an external calendar (ICS URL); searching rooms and groups (Palantir); signing the user in to Junia Learning and the print portal. No advertising processing is carried out."
+      },
+      "legalBasis": {
+        "title": "Legal basis",
+        "body": "Processing is based on the user's consent (Article 6(1)(a) GDPR), given when signing in with their credentials. Consent may be withdrawn at any time by signing out and deleting local data."
+      },
+      "hosting": {
+        "title": "Hosting and processors",
+        "body": "The app is served by Cloudflare and Fly.io (Paris region, cdg). Editorial content and the Palantir index are stored with Supabase. Aurion, Junia Learning (Microsoft) and the print portal (SafeQ) are contacted directly with the user's credentials, at the user's request."
+      },
+      "retention": {
+        "title": "Retention periods",
+        "body": "Credentials and data remain stored locally on the user's device (cache up to 30 days). Server-side, only temporary in-memory sessions are kept (about 10 minutes): no password is stored server-side. The calendar sync URL embeds the encrypted credentials and remains valid until the password is changed."
+      },
+      "transfers": {
+        "title": "Transfers outside the European Union",
+        "body": "Mauria does not transfer the user's data outside the European Union. The third-party services involved (Aurion, Microsoft, the user's chosen calendar app) may process data outside the EU under their own terms."
+      },
+      "rights": {
+        "title": "Data subject rights (Articles 15 to 22 GDPR)",
+        "body": "Access, rectification, erasure, portability, objection and restriction: contact {{email}}. Reply within one month. Local data can be deleted from the settings (sign out). A complaint may be lodged with the CNIL (cnil.fr)."
+      },
+      "security": {
+        "title": "Security",
+        "body": "Exchanges with the Mauria API are TLS-encrypted. Credentials are stored locally on the device. In the event of a personal data breach likely to result in a risk to the user, the incident is notified to the CNIL within 72 hours (Article 33 GDPR) and communicated to the data subject (Article 34)."
+      },
+      "cookies": {
+        "title": "Cookies and trackers",
+        "body": "No advertising cookies or third-party trackers are set. Only local storage strictly necessary for the app to function is used (theme, session, cache). Error telemetry is disabled."
+      },
+      "changes": {
+        "title": "Changes to this policy",
+        "body": "This policy may be amended; the last-update date is shown at the top of the page. Any substantial change will be announced in the app."
+      }
+    }
+  },
+  "legalPage": {
+    "title": "Legal notices",
+    "sections": {
+      "editor": {
+        "title": "Publisher",
+        "body": "Mauria, an app published personally by Louis Soltysiak, 59000 Lille, France. Contact: {{email}}."
+      },
+      "hosting": {
+        "title": "Host",
+        "body": "Fly.io Inc., machines located in the Paris region (cdg), served through Cloudflare. The native app (iOS/Android) loads https://app.mauria.fr."
+      },
+      "ip": {
+        "title": "Intellectual property",
+        "body": "The app and its code are the property of the publisher. Content from Aurion, Junia Learning and the print portal belongs to Junia and its respective publishers; Mauria displays it for personal use only."
+      },
+      "liability": {
+        "title": "Liability",
+        "body": "Mauria is a companion tool: the data displayed comes from Aurion and may differ from the official data or be unavailable; if in doubt, refer to Aurion. Applicable law: French law. Contact: {{email}}."
       }
     }
   },
@@ -146,6 +219,7 @@
     "loading": "Loading…",
     "error": "Oops, an error occurred",
     "goBackHome": "Go back home",
+    "back": "Back",
     "retry": "Retry",
     "pullToRefresh": "Pull to refresh",
     "refreshing": "Release to refresh",
@@ -1131,6 +1205,7 @@
     "discardButton": "Okay"
   },
   "settingsPage": {
+    "privacyRow": {"title": "Privacy", "description": "Privacy policy and legal notices", "open": "Open"},
     "sections": {
       "appearance": "Appearance",
       "general": "General",

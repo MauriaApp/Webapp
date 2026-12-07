@@ -23,7 +23,7 @@ import {
     readInitialLocale,
     type LocaleOption,
 } from "@/lib/utils/translations";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { fadeIn, staggerGroup } from "@/lib/motion";
 import { PageTransition } from "@/components/page-transition";
@@ -211,6 +211,12 @@ export function LoginPage() {
                             {t("sidebar.languageParameter.es-ES")}
                         </ToggleGroupItem>
                     </ToggleGroup>
+                    <Link
+                        to="/privacy"
+                        className="text-xs text-muted-foreground underline"
+                    >
+                        {t("login.privacyLink")}
+                    </Link>
                 </motion.div>
             </motion.div>
         </PageTransition>
