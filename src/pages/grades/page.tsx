@@ -22,7 +22,6 @@ import {
     getGradeBadgeInfoFromCode,
     detectStudentClass,
     isCirClass,
-    isIsen3Class,
     getGradeSemesters,
     getCurrentSemesterKey,
 } from "@/lib/utils/grades";
@@ -61,6 +60,7 @@ import {
 } from "@/components/ui/chart";
 import { useGradeRevealMode } from "@/lib/utils/experimental";
 import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
+import { useIsIsen3Student } from "@/lib/hooks/use-isen3-student";
 import { unlockSounds } from "@/lib/utils/sfx";
 import {
     getGradeKey,
@@ -568,12 +568,8 @@ export function GradesPage() {
         [filteredGrades]
     );
 
-    // CIR3 students get a highlighted entry to the ISEN3 tracker; everyone
-    // else still sees a discreet one (no published grades yet, reviewers…).
-    const isIsen3 = useMemo(
-        () => isIsen3Class(detectStudentClass(grades)),
-        [grades]
-    );
+    // Only ISEN3 / CIR3 / CSI3 students see the ISEN3 tracker entry.
+    const isIsen3 = useIsIsen3Student();
 
     const semesterItems = useMemo<CarouselItem[]>(
         () => [
@@ -628,64 +624,52 @@ export function GradesPage() {
                 </motion.div>
 
                 <motion.div variants={fadeIn} className="space-y-3 pb-4">
-                    <motion.div variants={fadeIn}>
-                        <Card
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => navigate("/isen3")}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                    e.preventDefault();
-                                    navigate("/isen3");
-                                }
-                            }}
-                            className={`group cursor-pointer overflow-hidden transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mauria-purple/60 ${
-                                isIsen3
-                                    ? "border border-mauria-purple/40 bg-gradient-to-r from-mauria-purple/15 to-white shadow-md hover:shadow-lg dark:to-mauria-card dark:bg-mauria-card"
-                                    : "border-none bg-white/80 shadow-sm opacity-90 hover:opacity-100 dark:bg-mauria-card/80"
-                            }`}
-                        >
-                            <CardContent className="flex items-center gap-3 p-3">
-                                <div
-                                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                                        isIsen3
-                                            ? "bg-mauria-purple text-white"
-                                            : "bg-muted-foreground/10 text-muted-foreground"
-                                    }`}
-                                >
-                                    <TableProperties className="h-5 w-5" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-1.5">
-                                        <p className="truncate text-sm font-semibold">
-                                            {t("gradesPage.isen3Card.title")}
-                                        </p>
-                                        <Badge
-                                            variant="secondary"
-                                            className="px-1.5 py-0 text-[10px] font-semibold"
-                                        >
-                                            {t("isen3Page.badge")}
-                                        </Badge>
+                    {isIsen3 && (
+                        <motion.div variants={fadeIn}>
+                            <Card
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => navigate("/isen3")}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        navigate("/isen3");
+                                    }
+                                }}
+                                className={`group cursor-pointer overflow-hidden transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mauria-purple/60 border border-mauria-purple/40 bg-gradient-to-r from-mauria-purple/15 to-white shadow-md hover:shadow-lg dark:to-mauria-card dark:bg-mauria-card`}
+                            >
+                                <CardContent className="flex items-center gap-3 p-3">
+                                    <div
+                                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mauria-purple text-white`}
+                                    >
+                                        <TableProperties className="h-5 w-5" />
                                     </div>
-                                    <p className="text-xs leading-snug text-muted-foreground">
-                                        {isIsen3
-                                            ? t("gradesPage.isen3Card.detectedSubtitle")
-                                            : t("gradesPage.isen3Card.subtitle")}
-                                    </p>
-                                </div>
-                                <span
-                                    className={`flex shrink-0 items-center gap-1 text-xs font-medium ${
-                                        isIsen3
-                                            ? "text-mauria-purple dark:text-white"
-                                            : "text-muted-foreground"
-                                    }`}
-                                >
-                                    {t("gradesPage.isen3Card.cta")}
-                                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                                </span>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-1.5">
+                                            <p className="truncate text-sm font-semibold">
+                                                {t("gradesPage.isen3Card.title")}
+                                            </p>
+                                            <Badge
+                                                variant="secondary"
+                                                className="px-1.5 py-0 text-[10px] font-semibold"
+                                            >
+                                                {t("isen3Page.badge")}
+                                            </Badge>
+                                        </div>
+                                        <p className="text-xs leading-snug text-muted-foreground">
+                                            {t("gradesPage.isen3Card.detectedSubtitle")}
+                                        </p>
+                                    </div>
+                                    <span
+                                        className={`flex shrink-0 items-center gap-1 text-xs font-medium text-mauria-purple dark:text-white`}
+                                    >
+                                        {t("gradesPage.isen3Card.cta")}
+                                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                                    </span>
+                                </CardContent>
+                            </Card>
+                        </motion.div>
+                    )}
 
                     {filteredGrades.length > 0 && (
                         <motion.div variants={fadeIn}>

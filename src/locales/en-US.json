@@ -221,7 +221,7 @@
     "actions": {
       "associations": "Associations",
       "absences": "Absences",
-      "isen3": "ISEN3 / CIR3 Tracker",
+      "isen3": "ISEN3 / CIR3 / CSI3 Tracker",
       "documents": "My documents",
       "aurion": "Aurion",
       "print": "Print",
@@ -462,9 +462,9 @@
   },
   "gradesPage": {
     "isen3Card": {
-      "title": "ISEN3 / CIR3 Tracker",
+      "title": "ISEN3 / CIR3 / CSI3 Tracker",
       "subtitle": "Simulate your ISEN3 engineering-cycle grades and track your ECTS, even before any grade is published.",
-      "detectedSubtitle": "You're in CIR3: simulate your grades, anticipate your UE validation and track your ECTS.",
+      "detectedSubtitle": "You're in ISEN3 / CIR3 / CSI3: simulate your grades, anticipate your UE validation and track your ECTS.",
       "cta": "Open"
     },
     "caseOpening": {
@@ -1297,9 +1297,9 @@
     "otherDate": "Other date"
   },
   "isen3Page": {
-    "title": "ISEN3 / CIR3 Tracker",
+    "title": "ISEN3 / CIR3 / CSI3 Tracker",
     "subtitle": "Simulate your grades, track your ECTS and anticipate the validation of each UE.",
-    "badge": "CIR3 / ISEN3",
+    "badge": "ISEN3 / CIR3 / CSI3",
     "semester5": "Semester 5",
     "semester6": "Semester 6",
     "ectsBadge": "{{count}} ECTS",

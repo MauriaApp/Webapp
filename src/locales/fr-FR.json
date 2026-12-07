@@ -221,7 +221,7 @@
     "actions": {
       "associations": "Associations",
       "absences": "Absences",
-      "isen3": "Suivi ISEN3 / CIR3",
+      "isen3": "Suivi ISEN3 / CIR3 / CSI3",
       "documents": "Mes documents",
       "aurion": "Aurion",
       "print": "Imprimer",
@@ -462,9 +462,9 @@
   },
   "gradesPage": {
     "isen3Card": {
-      "title": "Suivi ISEN3 / CIR3",
+      "title": "Suivi ISEN3 / CIR3 / CSI3",
       "subtitle": "Simule tes notes du cycle ingénieur ISEN3 et suis tes ECTS, même sans note publiée.",
-      "detectedSubtitle": "Tu es en CIR3 : simule tes notes, anticipe la validation de tes UE et suis tes ECTS.",
+      "detectedSubtitle": "Tu es en ISEN3 / CIR3 / CSI3 : simule tes notes, anticipe la validation de tes UE et suis tes ECTS.",
       "cta": "Ouvrir"
     },
     "caseOpening": {
@@ -1297,9 +1297,9 @@
     "otherDate": "Autre date"
   },
   "isen3Page": {
-    "title": "Suivi ISEN3 / CIR3",
+    "title": "Suivi ISEN3 / CIR3 / CSI3",
     "subtitle": "Simule tes notes, suis tes ECTS et anticipe la validation de chaque UE.",
-    "badge": "CIR3 / ISEN3",
+    "badge": "ISEN3 / CIR3 / CSI3",
     "semester5": "Semestre 5",
     "semester6": "Semestre 6",
     "ectsBadge": "{{count}} ECTS",

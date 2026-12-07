@@ -46,7 +46,7 @@ function isArtifactGrade(grade: Grade): boolean {
 
 // Codes d'autres classes : jamais rattachés à l'ISEN3, même au bon semestre.
 const FOREIGN_CLASS_RE =
-    /(CPG[12]_|_ISEN_A[1245]_|CIR[12](?![0-9])|_HEI_|_INGE_A[1245]_)/;
+    /(CPG[12]_|_ISEN_A[1245]_|CIR[12](?![0-9])|CSI[1245](?![0-9])|_HEI_|_INGE_A[1245]_)/;
 
 function gradeIsen3Semester(grade: Grade): Isen3Semester | null {
     const fromCode = getIsen3SemesterFromCode(grade.code);

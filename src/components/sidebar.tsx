@@ -40,6 +40,7 @@ import { fetchUpdates } from "@/lib/api/supa";
 import { useTranslation } from "react-i18next";
 
 import { applyLocale, readInitialLocale } from "@/lib/utils/translations";
+import { useIsIsen3Student } from "@/lib/hooks/use-isen3-student";
 
 const aurionURL = "https://aurion.junia.com";
 const githubURL = "https://github.com/MauriaApp";
@@ -56,6 +57,8 @@ export default function Sidebar() {
         gcTime: 1000 * 60 * 60 * 24,
     });
     const appVersion = updates?.[0]?.version ?? "?";
+    // Le suivi ISEN3 n'est proposé qu'aux ISEN3 / CIR3 / CSI3.
+    const isIsen3 = useIsIsen3Student();
 
     useEffect(() => {
         applyScale(readInitialSize());
@@ -129,23 +132,25 @@ export default function Sidebar() {
                             {t("sidebar.actions.absences")}
                         </Button>
 
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
-                            onClick={() => handleNavigate("/isen3")}
-                        >
-                            <TableProperties className="h-5 w-5" />
-                            <span className="inline-flex items-center gap-1.5">
-                                {t("sidebar.actions.isen3")}
-                                <Badge
-                                    variant="secondary"
-                                    className="px-1.5 py-0 text-[10px] font-semibold"
-                                >
-                                    {t("isen3Page.badge")}
-                                </Badge>
-                            </span>
-                        </Button>
+                        {isIsen3 && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
+                                onClick={() => handleNavigate("/isen3")}
+                            >
+                                <TableProperties className="h-5 w-5" />
+                                <span className="inline-flex items-center gap-1.5">
+                                    {t("sidebar.actions.isen3")}
+                                    <Badge
+                                        variant="secondary"
+                                        className="px-1.5 py-0 text-[10px] font-semibold"
+                                    >
+                                        {t("isen3Page.badge")}
+                                    </Badge>
+                                </span>
+                            </Button>
+                        )}
 
                         <Button
                             variant="ghost"

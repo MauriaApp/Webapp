@@ -48,12 +48,15 @@ export type Isen3Ue = {
     modules: Isen3Module[];
 };
 
-/** Marqueurs de classe présents dans les codes Aurion ISEN3. */
+/** Marqueurs de classe présents dans les codes Aurion ISEN3 / CIR3 / CSI3. */
 export const ISEN3_CLASS_MARKERS = [
     "_ISEN_INGE_A3_",
     "_ISEN_A3_",
+    "_ISEN_CIR3_",
+    "_ISEN_CSI3_",
     "ISEN3",
     "CIR3",
+    "CSI3",
 ] as const;
 
 // ---------------------------------------------------------------------------

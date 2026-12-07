@@ -214,8 +214,11 @@ const CLASS_PATTERNS: Array<{ pattern: string; cls: StudentClass }> = [
     // codes read 2627_ISEN_A3_S5_… or 2627_ISEN_INGE_A3_S6_….
     { pattern: "_ISEN_INGE_A3_", cls: "CIR3" },
     { pattern: "_ISEN_A3_", cls: "CIR3" },
+    { pattern: "_ISEN_CIR3_", cls: "CIR3" },
+    { pattern: "_ISEN_CSI3_", cls: "CIR3" },
     { pattern: "ISEN3", cls: "CIR3" },
     { pattern: "CIR3", cls: "CIR3" },
+    { pattern: "CSI3", cls: "CIR3" },
     { pattern: "_ISEN_A1_", cls: "CIR1" },
     { pattern: "_ISEN_A2_", cls: "CIR2" },
     { pattern: "CIR1", cls: "CIR1" },
