@@ -36,7 +36,12 @@ const Toaster = ({
 }: ToasterProps) => {
     const { theme = "system" } = useTheme();
     const sonnerTheme: ToasterProps["theme"] =
-        theme === "dark" || theme === "oled" ? "dark" : "light";
+        theme === "dark" ||
+        theme === "oled" ||
+        theme === "midnight" ||
+        theme === "plum"
+            ? "dark"
+            : "light";
 
     const mergedToastOptions: ToasterProps["toastOptions"] = {
         ...toastOptions,

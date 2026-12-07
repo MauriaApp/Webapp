@@ -11,19 +11,12 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import { useNavigate, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/components/theme-provider";
 
 export default function BottomNavigation() {
     const navigate = useNavigate();
     const { t } = useTranslation();
     const location = useLocation();
     const pathname = location.pathname;
-    const { theme } = useTheme();
-    const hoverWhite = theme === "dark" || theme === "oled";
-    const hoverTextClass = hoverWhite
-        ? "group-hover:text-white"
-        : "group-hover:text-mauria-purple";
-
     const items = [
         {
             id: "home",
@@ -98,14 +91,14 @@ export default function BottomNavigation() {
                             <item.icon
                                 className={cn(
                                     "relative z-10 transition-colors",
-                                    hoverTextClass
+                                    "group-hover:text-mauria-purple dark:group-hover:text-white"
                                 )}
                             />
                         </span>
                         <span
                             className={cn(
                                 "leading-none text-inherit transition-colors",
-                                hoverTextClass
+                                "group-hover:text-mauria-purple dark:group-hover:text-white"
                             )}
                         >
                             {item.label}

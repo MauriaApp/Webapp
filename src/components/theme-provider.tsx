@@ -6,7 +6,16 @@ import type React from "react";
 
 import { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "dark" | "light" | "oled" | "cherry" | "pride" | "ocean" | "forest";
+type Theme =
+    | "dark"
+    | "light"
+    | "oled"
+    | "cherry"
+    | "pride"
+    | "ocean"
+    | "forest"
+    | "midnight"
+    | "plum";
 
 type ThemeProviderProps = {
     children: React.ReactNode;
@@ -34,7 +43,9 @@ export function ThemeProvider({ children }: Readonly<ThemeProviderProps>) {
             "cherry",
             "pride",
             "ocean",
-            "forest"
+            "forest",
+            "midnight",
+            "plum"
         );
         root.classList.add(theme);
         saveToStorage("theme", theme);
