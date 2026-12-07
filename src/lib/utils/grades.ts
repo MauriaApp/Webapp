@@ -1,5 +1,13 @@
 import { Grade } from "@/types/aurion";
 import {
+    ISEN3_UES,
+    findIsen3Module,
+    getIsen3SemesterFromCode,
+    isIsen3Code,
+    normalizeIsen3Text,
+    type Isen3Semester,
+} from "@/lib/data/isen3-curriculum";
+import {
     SemesterId,
     academicStartYear,
     semesterFromDate,
@@ -69,7 +77,6 @@ export function getGradeSemesters(grades: Grade[]): SemesterId[] {
     }
     return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
 }
-
 
 export type GradeBadgeInfo = {
     labelKey: string;
@@ -152,6 +159,30 @@ const gradeBadgeKeywordMap: Array<{ keyword: string; labelKey: string }> = [
     { keyword: "stage", labelKey: "gradesPage.subjects.stage" },
     { keyword: "projet", labelKey: "gradesPage.subjects.projet" },
     { keyword: "pix", labelKey: "gradesPage.subjects.pix" },
+    // ISEN3 (CIR3) : les codes A3 sont d'abord rattachés via le barème
+    // officiel (findIsen3Module, voir getGradeBadgeInfoFromCode). Ces
+    // mots-clés, placés en fin de liste pour ne jamais devancer ceux de
+    // CIR1/CIR2/HEI3/CPG, ne servent que de filet de sécurité.
+    { keyword: "robot", labelKey: "gradesPage.subjects.sii" },
+    { keyword: "modelis", labelKey: "gradesPage.subjects.sii" },
+    { keyword: "quantique", labelKey: "gradesPage.subjects.physics" },
+    { keyword: "semicond", labelKey: "gradesPage.subjects.physics" },
+    { keyword: "analog", labelKey: "gradesPage.subjects.physics" },
+    { keyword: "bdd", labelKey: "gradesPage.subjects.computerScience" },
+    { keyword: "python", labelKey: "gradesPage.subjects.computerScience" },
+    { keyword: "devops", labelKey: "gradesPage.subjects.computerScience" },
+    { keyword: "reseau", labelKey: "gradesPage.subjects.computerScience" },
+    { keyword: "systeme", labelKey: "gradesPage.subjects.computerScience" },
+    { keyword: "signal", labelKey: "gradesPage.subjects.eea" },
+    { keyword: "freq", labelKey: "gradesPage.subjects.eea" },
+    { keyword: "decrypt", labelKey: "gradesPage.subjects.fhs" },
+    { keyword: "transition", labelKey: "gradesPage.subjects.fhs" },
+    { keyword: "ethique", labelKey: "gradesPage.subjects.fhs" },
+    { keyword: "equipe", labelKey: "gradesPage.subjects.fhs" },
+    { keyword: "compta", labelKey: "gradesPage.subjects.ome" },
+    { keyword: "marketing", labelKey: "gradesPage.subjects.ome" },
+    { keyword: "economie", labelKey: "gradesPage.subjects.ome" },
+    { keyword: "sante", labelKey: "gradesPage.subjects.ome" },
 ];
 
 export type StudentClass =
@@ -161,13 +192,14 @@ export type StudentClass =
     | "CPG2_PSI"
     | "CIR1"
     | "CIR2"
+    | "CIR3"
     | "H3"
     | "H4"
     | "H5";
 
 /** Classes whose averages follow the official UE/module barèmes rather than
  * the flat per-subject coefficient tables. */
-type UeClass = "CIR1" | "CIR2" | "H3" | "H4" | "H5";
+type UeClass = "CIR1" | "CIR2" | "CIR3" | "H3" | "H4" | "H5";
 
 const CLASS_PATTERNS: Array<{ pattern: string; cls: StudentClass }> = [
     { pattern: "CPG1_MP2I", cls: "CPG1_MP2I" },
@@ -178,6 +210,12 @@ const CLASS_PATTERNS: Array<{ pattern: string; cls: StudentClass }> = [
     // in the grade codes went from CIR1/CIR2 to A1/A2 (2627_ISEN_A2_S3_
     // MATH5_EI1 is the same UE 1.3 as 2526_ISEN_CIR2_S3_MATH5_P1). The
     // legacy CIR patterns stay so earlier cohorts keep their history.
+    // ISEN3 (1re année du cycle ingénieur, ex-CIR3) comes first: its
+    // codes read 2627_ISEN_A3_S5_… or 2627_ISEN_INGE_A3_S6_….
+    { pattern: "_ISEN_INGE_A3_", cls: "CIR3" },
+    { pattern: "_ISEN_A3_", cls: "CIR3" },
+    { pattern: "ISEN3", cls: "CIR3" },
+    { pattern: "CIR3", cls: "CIR3" },
     { pattern: "_ISEN_A1_", cls: "CIR1" },
     { pattern: "_ISEN_A2_", cls: "CIR2" },
     { pattern: "CIR1", cls: "CIR1" },
@@ -213,8 +251,15 @@ export function isCpgClass(cls: StudentClass | null): boolean {
     return cls !== null && cls.startsWith("CPG");
 }
 
-export function isCirClass(cls: StudentClass | null): cls is "CIR1" | "CIR2" {
-    return cls === "CIR1" || cls === "CIR2";
+export function isCirClass(
+    cls: StudentClass | null
+): cls is "CIR1" | "CIR2" | "CIR3" {
+    return cls === "CIR1" || cls === "CIR2" || cls === "CIR3";
+}
+
+/** ISEN3 (1re année du cycle ingénieur ISEN, classe CIR3). */
+export function isIsen3Class(cls: StudentClass | null): cls is "CIR3" {
+    return cls === "CIR3";
 }
 
 // Classes whose averages follow the official UE/module barèmes (CIR,
@@ -383,6 +428,32 @@ const ueSubjectCoefficients: Record<
             "gradesPage.subjects.international": 2,
         },
     ],
+    CIR3: [
+        {
+            // ISEN3 S5 (00914md.pdf) — UE1.5.1 Systèmes auto. 7 (SII),
+            // UE1.5.2 Électronique & Nano 9, UE1.5.3 Informatique 5,
+            // UE1.5.4 Humanités 3 (Anglais 100 %), UE1.5.5 RSE 4 (FHS),
+            // UE1.5.6 Interculturel 2. Remédiation (0 ECTS) non comptée.
+            "gradesPage.subjects.sii": 7,
+            "gradesPage.subjects.physics": 9,
+            "gradesPage.subjects.computerScience": 5,
+            "gradesPage.subjects.english": 3,
+            "gradesPage.subjects.fhs": 4,
+            "gradesPage.subjects.international": 2,
+        },
+        {
+            // ISEN3 S6 — UE1.6.1 Signal 4 (EEA), UE1.6.2 Électronique 7,
+            // UE1.6.3 Informatique 6, UE1.6.4 Humanités 4 (Anglais 50 %
+            // → 2, autres modules → FHS 2), UE1.6.5 OME 4, UE1.6.6 Projet 5.
+            "gradesPage.subjects.eea": 4,
+            "gradesPage.subjects.physics": 7,
+            "gradesPage.subjects.computerScience": 6,
+            "gradesPage.subjects.english": 2,
+            "gradesPage.subjects.fhs": 2,
+            "gradesPage.subjects.ome": 4,
+            "gradesPage.subjects.projet": 5,
+        },
+    ],
     // HEI4 S7/S8 share the same three socle UEs (§4.1.3, §4.1.4).
     H4: [HEI4_SOCLE, HEI4_SOCLE],
     H5: [HEI5_S9, HEI5_S10],
@@ -464,6 +535,64 @@ const HEI4_S8_MODULES: UeModuleWeight[] = [
 // code, so the subjects keep the coefficient-mass averaging. The ECTS
 // weights above still apply to the overall average.
 const HEI5_MODULES: UeModuleWeight[] = [];
+
+// ISEN3 (CIR3), 00914md.pdf: one entry per code keyword of each graded
+// module, longest first so the substring match stays most-specific
+// ("PROJ_ELEC_NUM" before "ELEC_NUM"). computeAverages resolves CIR3
+// grades through resolveIsen3GradeModule (code + label, word
+// boundaries) and only falls back to these entries.
+function isen3ModuleWeights(semester: Isen3Semester): UeModuleWeight[] {
+    return ISEN3_UES.filter((u) => u.semester === semester && !u.remediation)
+        .flatMap((u) =>
+            u.modules
+                .filter((m) => !m.ungraded && m.weightInUe > 0)
+                .flatMap((m) =>
+                    m.codeKeywords.map((kw) => ({
+                        match: normalizeIsen3Text(kw).trim().replace(/ /g, "_"),
+                        module: m.id,
+                        weight: m.weightInUe,
+                    }))
+                )
+        )
+        .sort((a, b) => b.match.length - a.match.length);
+}
+
+export type Isen3GradeModuleInfo = {
+    subjectKey: string;
+    module: string;
+    weight: number;
+    /** Remédiation, module non noté ou sans épreuve : hors moyenne. */
+    ignored: boolean;
+};
+
+/**
+ * Rattache une note ISEN3 à son module du barème officiel (code +
+ * libellé Aurion). null si aucun module ne correspond.
+ */
+export function resolveIsen3GradeModule(
+    grade: Grade
+): Isen3GradeModuleInfo | null {
+    const semester =
+        getIsen3SemesterFromCode(grade.code) ??
+        (semesterFromCode(grade.code) === 2 ? 6 : null) ??
+        (semesterFromCode(grade.code) === 1 ? 5 : null);
+    const match = findIsen3Module(
+        `${grade.code} ${grade.name}`,
+        semester ?? null
+    );
+    if (!match) return null;
+    const { ue, module } = match;
+    return {
+        subjectKey: module.subjectKey ?? ue.subjectKey,
+        module: module.id,
+        weight: module.weightInUe,
+        ignored:
+            !!ue.remediation ||
+            !!module.ungraded ||
+            module.weightInUe <= 0 ||
+            module.evals.length === 0,
+    };
+}
 
 const ueModuleWeights: Record<
     UeClass,
@@ -625,6 +754,7 @@ const ueModuleWeights: Record<
             { match: "INTERCULTUR", module: "INTERCULTUR", weight: 50 },
         ],
     ],
+    CIR3: [isen3ModuleWeights(5), isen3ModuleWeights(6)],
     H4: [HEI4_S7_MODULES, HEI4_S8_MODULES],
     H5: [HEI5_MODULES, HEI5_MODULES],
 };
@@ -649,6 +779,22 @@ export function getGradeBadgeInfoFromCode(
 
     const normalizedCode = normalizedBase.toUpperCase();
     const searchableCode = normalizedBase.toLowerCase();
+
+    // ISEN3: the official barème decides the subject (its UE, or the
+    // module's own subject such as Anglais within Humanités).
+    if (isIsen3Code(rawCode)) {
+        const isen3 = findIsen3Module(
+            rawCode,
+            getIsen3SemesterFromCode(rawCode)
+        );
+        if (isen3) {
+            return {
+                labelKey: isen3.module.subjectKey ?? isen3.ue.subjectKey,
+                rawCode,
+                normalizedCode,
+            };
+        }
+    }
 
     const keywordMatch = gradeBadgeKeywordMap.find(({ keyword }) =>
         searchableCode.includes(keyword)

@@ -16,6 +16,7 @@ import {
     ArrowDownRightFromSquare,
     Settings,
     Bot,
+    TableProperties,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -126,6 +127,24 @@ export default function Sidebar() {
                         >
                             <CalendarOff className="h-5 w-5" />
                             {t("sidebar.actions.absences")}
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
+                            onClick={() => handleNavigate("/isen3")}
+                        >
+                            <TableProperties className="h-5 w-5" />
+                            <span className="inline-flex items-center gap-1.5">
+                                {t("sidebar.actions.isen3")}
+                                <Badge
+                                    variant="secondary"
+                                    className="px-1.5 py-0 text-[10px] font-semibold"
+                                >
+                                    {t("isen3Page.badge")}
+                                </Badge>
+                            </span>
                         </Button>
 
                         <Button

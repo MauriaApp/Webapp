@@ -14,6 +14,7 @@ import { AbsencesPage } from "./pages/absences/page";
 import { HomePage } from "./pages/home/page";
 import RootLayout from "./pages/layout";
 import { GradesPage } from "./pages/grades/page";
+import { Isen3Page } from "./pages/isen3/page";
 import { ReactQueryProvider } from "./contexts/reactQueryContext";
 import { getSession } from "./lib/api/aurion";
 import { useAurionWarm } from "./lib/hooks/use-aurion-warm";
@@ -116,6 +117,7 @@ function AppRoutes() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/planning" element={<PlanningPage />} />
                     <Route path="/grades" element={<GradesPage />} />
+                    <Route path="/isen3" element={<Isen3Page />} />
                     <Route path="/absences" element={<AbsencesPage />} />
                     <Route
                         path="/associations"
