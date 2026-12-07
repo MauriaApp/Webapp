@@ -15,7 +15,7 @@ import {
     MailQuestionMark,
     ArrowDownRightFromSquare,
     Settings,
-    Rocket,
+    Bot,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -132,16 +132,6 @@ export default function Sidebar() {
                             variant="ghost"
                             size="sm"
                             className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
-                            onClick={() => handleNavigate("/associations")}
-                        >
-                            <HeartHandshake className="h-5 w-5" />
-                            {t("sidebar.actions.associations")}
-                        </Button>
-
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
                             onClick={() => handleNavigate("/documents")}
                         >
                             <FileText className="h-5 w-5" />
@@ -156,6 +146,31 @@ export default function Sidebar() {
                         >
                             <Printer className="h-5 w-5" />
                             {t("sidebar.actions.print")}
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
+                            onClick={() => window.open(aurionURL, "_blank")}
+                        >
+                            <ThumbsDown className="h-5 w-5" />
+                            {t("sidebar.actions.aurion")}
+                            <div className="justify-end flex-1 flex pr-2 text-muted-foreground transition-colors group-hover:text-accent-foreground">
+                                <ArrowDownRightFromSquare className="size-4!" />
+                            </div>
+                        </Button>
+
+                        <Separator />
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
+                            onClick={() => handleNavigate("/associations")}
+                        >
+                            <HeartHandshake className="h-5 w-5" />
+                            {t("sidebar.actions.associations")}
                         </Button>
 
                         <Button
@@ -190,29 +205,16 @@ export default function Sidebar() {
                             variant="ghost"
                             size="sm"
                             className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
-                            onClick={() => window.open(aurionURL, "_blank")}
+                            onClick={() => handleNavigate("/connect")}
                         >
-                            <ThumbsDown className="h-5 w-5" />
-                            {t("sidebar.actions.aurion")}
-                            <div className="justify-end flex-1 flex pr-2 text-muted-foreground transition-colors group-hover:text-accent-foreground">
-                                <ArrowDownRightFromSquare className="size-4!" />
-                            </div>
+                            <Bot className="h-5 w-5" />
+                            {t("sidebar.actions.mcp")}
                         </Button>
                     </div>
                 </SheetHeader>
 
                 <SheetFooter className="relative z-10 shrink-0 flex-col! gap-2 bg-background px-0 oled:bg-black">
                     <div className="w-full mt-4 space-y-4">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
-                            onClick={() => handleNavigate("/roadmap")}
-                        >
-                            <Rocket className="h-5 w-5" />
-                            {t("sidebar.actions.roadmap")}
-                        </Button>
-
                         <Button
                             variant="ghost"
                             size="sm"
@@ -253,6 +255,13 @@ export default function Sidebar() {
                             className="underline underline-offset-4"
                         >
                             Version {appVersion}
+                        </button>
+                        <span className="mx-1">—</span>
+                        <button
+                            onClick={() => handleNavigate("/roadmap")}
+                            className="underline underline-offset-4"
+                        >
+                            {t("sidebar.actions.roadmap")}
                         </button>
                         <span className="mx-1">—</span>
                         <a

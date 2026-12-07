@@ -1,16 +1,10 @@
-import { ComponentType, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-    CalendarDays,
-    CalendarPlus,
     CalendarSync,
     Check,
-    CircleEllipsis,
     Copy,
     Download,
-    ExternalLink,
     KeyRound,
-    Plus,
-    Radio,
     RefreshCw,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -41,6 +35,8 @@ import { exportCalendar } from "@/lib/utils/exportCalendar";
 import { fetchCalendarStatus, fetchCalendarUrl } from "@/lib/api/aurion";
 import { useFetchProgress } from "@/lib/hooks/use-fetch-progress";
 import { getFromStorage, saveToStorage } from "@/lib/utils/storage";
+import { copyText } from "@/lib/utils/clipboard";
+import { TutorialDialog } from "./tutorial-steps";
 import { ProgressRing } from "./progress-ring";
 
 // The calendar apps the subscription link can be added to; each opens its
@@ -64,142 +60,6 @@ const TUTORIAL_URLS: Record<Tutorial, string | null> = {
     google: "https://calendar.google.com",
     outlook: "https://outlook.cloud.microsoft.com/calendar",
 };
-
-/**
- * Icons that a step can inline in a chip, via the «@token label» syntax,
- * mirroring the glyphs of the real app UI.
- */
-const CHIP_ICONS: Record<
-    string,
-    ComponentType<{ className?: string }>
-> = {
-    calendar: CalendarDays,
-    calendarPlus: CalendarPlus,
-    check: Check,
-    circleEllipsis: CircleEllipsis,
-    plus: Plus,
-    radio: Radio,
-};
-
-const chipClass =
-    "inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted px-1.5 py-0.5 text-[0.85em] font-medium";
-
-/**
- * One tutorial step, with the UI elements it references (« … ») rendered as
- * button-like chips. The quoted content is either a text label — shown as
- * written — or «@icon label», which shows the element's glyph next to its
- * name. Text between the chips is emphasized with ** … **.
- */
-function StepText({ text, tutorial }: { text: string; tutorial: Tutorial }) {
-    const parts = text.split(/«([^»]*)»/g);
-    return (
-        <span className="flex flex-wrap items-center gap-1">
-            {parts.map((part, index) => {
-                if (index % 2 === 0) {
-                    return part ? (
-                        <span key={index}>
-                            {part.split(/\*\*(.*?)\*\*/g).map((piece, i) =>
-                                i % 2 === 1 ? (
-                                    <strong key={i} className="font-semibold">
-                                        {piece}
-                                    </strong>
-                                ) : (
-                                    piece
-                                )
-                            )}
-                        </span>
-                    ) : null;
-                }
-                const content = part.trim();
-                const iconMatch = content.match(/^@(\w+)\s*(.*)$/);
-                if (iconMatch) {
-                    const token = iconMatch[1] ?? "";
-                    const label = iconMatch[2];
-                    const url = TUTORIAL_URLS[tutorial];
-                    if (token === "web" && url) {
-                        return <WebChip key={index} url={url} label={label} />;
-                    }
-                    const Icon = CHIP_ICONS[token];
-                    if (Icon) {
-                        return (
-                            <span key={index} className={chipClass}>
-                                <Icon className="size-3.5" />
-                                {label && <span>{label}</span>}
-                            </span>
-                        );
-                    }
-                }
-                return (
-                    <span key={index} className={chipClass}>
-                        {content}
-                    </span>
-                );
-            })}
-        </span>
-    );
-}
-
-// Legacy copy path for WebViews (the Capacitor shell on iOS/Android) where
-// navigator.clipboard is unavailable or refuses to run; execCommand must
-// execute inside the user gesture, so keep it synchronous.
-function copyWithExecCommand(text: string): boolean {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.focus();
-    textarea.select();
-    try {
-        return document.execCommand("copy");
-    } finally {
-        document.body.removeChild(textarea);
-    }
-}
-
-async function copyText(text: string): Promise<boolean> {
-    try {
-        if (navigator.clipboard) {
-            await navigator.clipboard.writeText(text);
-            return true;
-        }
-        return copyWithExecCommand(text);
-    } catch {
-        return copyWithExecCommand(text);
-    }
-}
-
-/**
- * A step's web address. The whole chip copies the address instead of opening
- * the site: these subscription options only exist in the web UI, and on
- * phones the OS hands a link to the installed calendar app (Universal Links /
- * App Links), which has no such option.
- */
-function WebChip({ url, label }: { url: string; label: string }) {
-    const [copied, setCopied] = useState(false);
-
-    const handleCopy = async () => {
-        if (!(await copyText(url))) return;
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
-    };
-
-    return (
-        <button
-            type="button"
-            onClick={handleCopy}
-            className={`${chipClass} cursor-pointer hover:bg-border/60`}
-        >
-            <ExternalLink className="size-3.5" />
-            {label && <span>{label}</span>}
-            {copied ? (
-                <Check className="size-3.5 text-emerald-500" />
-            ) : (
-                <Copy className="size-3.5" />
-            )}
-        </button>
-    );
-}
 
 /**
  * "Exporter ou synchroniser le planning": two ways out of the planning page,
@@ -443,42 +303,21 @@ export function DrawerExportPlanning({
                     )}
                 </div>
             </DrawerContent>
-            <Dialog
-                open={tutorial !== null}
-                onOpenChange={(dialogOpen) => {
-                    if (!dialogOpen) setTutorial(null);
-                }}
-            >
-                {tutorial !== null && (
-                    <DialogContent className="max-w-sm">
-                        <DialogHeader className="text-left">
-                            <DialogTitle className="flex items-center gap-2">
-                                {TutorialIcon && (
-                                    <TutorialIcon className="size-5" />
-                                )}
-                                {tutorialTitle}
-                            </DialogTitle>
-                        </DialogHeader>
-                        {TUTORIAL_URLS[tutorial] && (
-                            <p className="text-left text-xs font-medium">
-                                {t(
-                                    "schedulePage.exportDrawer.tutorial.webOnly"
-                                )}
-                            </p>
-                        )}
-                        <ol className="list-decimal space-y-2 pl-5 text-left text-sm text-muted-foreground">
-                            {(Array.isArray(tutorialSteps)
-                                ? tutorialSteps
-                                : []
-                            ).map((step, index) => (
-                                <li key={index}>
-                                    <StepText text={step} tutorial={tutorial} />
-                                </li>
-                            ))}
-                        </ol>
-                    </DialogContent>
-                )}
-            </Dialog>
+            {tutorial !== null && (
+                <TutorialDialog
+                    open
+                    onOpenChange={() => setTutorial(null)}
+                    title={tutorialTitle}
+                    note={
+                        TUTORIAL_URLS[tutorial]
+                            ? t("schedulePage.exportDrawer.tutorial.webOnly")
+                            : undefined
+                    }
+                    url={TUTORIAL_URLS[tutorial]}
+                    steps={tutorialSteps}
+                    icon={TutorialIcon}
+                />
+            )}
             <Dialog
                 open={passwordInfo}
                 onOpenChange={setPasswordInfo}
