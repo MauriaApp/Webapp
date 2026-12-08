@@ -1,5 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type {
+    PDFDocumentLoadingTask,
+    PDFDocumentProxy,
+    RenderTask,
+} from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { FileQuestion, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -111,11 +115,10 @@ function PdfPages({ blob }: { blob: Blob }) {
     const pdfRef = useRef<PDFDocumentProxy | null>(null);
     const zoomRef = useRef(MIN_ZOOM);
     /**
-     * Where the scroller must sit once the pages are re-rendered at the new
-     * zoom: the content point the zoom was anchored on (the pinch midpoint
-     * or the viewport centre for the buttons) has to stay where it was on
-     * screen. The re-render empties the holder first, collapsing the scroll
-     * to 0, so it is re-applied as every page comes back.
+     * Where the scroller must sit once the pages take their new size: the
+     * content point the zoom was anchored on (the pinch midpoint or the
+     * viewport centre for the buttons) has to stay where it was on screen.
+     * Applied once at the zoom commit, by the layout effect below.
      */
     const scrollTargetRef = useRef<{ x: number; y: number } | null>(null);
     const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -159,40 +162,54 @@ function PdfPages({ blob }: { blob: Blob }) {
         };
     }, [blob]);
 
-    // One canvas per page, at the width the holder actually has: `zoom`
-    // widens it, so the canvas is rasterised at that size.
+    // One canvas per page, rasterised at the width the holder actually has:
+    // `zoom` widens it, so the canvas is rasterised at that size. On a zoom
+    // change the canvases are re-rasterised in place, never removed —
+    // emptying the holder collapsed the scrollable height and sent the
+    // reader back to the top of the document while the pages re-rendered.
     useEffect(() => {
         const pdf = pdfRef.current;
         const holder = holderRef.current;
         const scroller = scrollerRef.current;
         if (!pdf || !holder || pageCount === 0) return;
         let cancelled = false;
+        let task: RenderTask | null = null;
 
         const run = async () => {
-            holder.replaceChildren();
             const width = holder.clientWidth || 320;
             const ratio = Math.min(2, window.devicePixelRatio || 1);
             for (let index = 1; index <= pdf.numPages; index++) {
                 if (cancelled) return;
                 const page = await pdf.getPage(index);
+                if (cancelled) return;
                 const base = page.getViewport({ scale: 1 });
                 const viewport = page.getViewport({
                     scale: (width / base.width) * ratio,
                 });
-                const canvas = document.createElement("canvas");
+                const previous = holder.children[index - 1];
+                const canvas =
+                    previous instanceof HTMLCanvasElement
+                        ? previous
+                        : document.createElement("canvas");
+                const appended = canvas !== previous;
+                if (appended) {
+                    canvas.style.width = "100%";
+                    canvas.className = "block w-full bg-white";
+                    holder.appendChild(canvas);
+                }
                 canvas.width = Math.floor(viewport.width);
                 canvas.height = Math.floor(viewport.height);
-                canvas.style.width = "100%";
-                canvas.className = "block w-full bg-white";
-                holder.appendChild(canvas);
-                await page.render({ canvas, viewport }).promise;
-                // The holder was emptied above, which reset the scroll: put
-                // the anchored position back as the pages restore the
-                // scrollable height.
-                const target = scrollTargetRef.current;
-                if (target && scroller) {
-                    scroller.scrollLeft = target.x;
-                    scroller.scrollTop = target.y;
+                task = page.render({ canvas, viewport });
+                await task.promise;
+                if (appended) {
+                    // A page appearing during the initial build grows the
+                    // scrollable height: keep putting the anchored position
+                    // back until the document is tall enough to hold it.
+                    const target = scrollTargetRef.current;
+                    if (target && scroller) {
+                        scroller.scrollLeft = target.x;
+                        scroller.scrollTop = target.y;
+                    }
                 }
             }
             if (!cancelled) scrollTargetRef.current = null;
@@ -204,8 +221,25 @@ function PdfPages({ blob }: { blob: Blob }) {
 
         return () => {
             cancelled = true;
+            task?.cancel();
         };
     }, [pageCount, zoom]);
+
+    // Commits a zoom change before the first paint at the new scale: the
+    // canvases keep `width: 100%`, so they stretch with the holder to the
+    // new zoom right away and the scroll target lands here in one move.
+    // The pages are re-rasterised sharp afterwards, without disturbing the
+    // scroll again.
+    useLayoutEffect(() => {
+        const scroller = scrollerRef.current;
+        const holder = holderRef.current;
+        const target = scrollTargetRef.current;
+        if (holder) holder.style.transform = "";
+        if (scroller && target) {
+            scroller.scrollLeft = target.x;
+            scroller.scrollTop = target.y;
+        }
+    }, [zoom]);
 
     /**
      * Applies a new zoom around a point of the viewport (the pinch
@@ -306,14 +340,22 @@ function PdfPages({ blob }: { blob: Blob }) {
             if (!gesture) return;
             const { preview, zoom: base, ax, ay, vx, vy } = gesture;
             gesture = null;
-            const holder = holderRef.current;
-            if (holder) holder.style.transform = "";
-            if (preview === base) return;
+            if (preview === base) {
+                // Nothing to commit: drop the preview transform and snap
+                // back to the current zoom.
+                const holder = holderRef.current;
+                if (holder) holder.style.transform = "";
+                return;
+            }
             const scale = preview / base;
             scrollTargetRef.current = {
                 x: ax * scale - vx,
                 y: ay * scale - vy,
             };
+            // The preview transform is dropped by the layout effect that
+            // commits the zoom: the pages stretch to the new width at the
+            // same instant, so the hand-off from the transform to the real
+            // layout is invisible.
             setZoom(preview);
         };
 
