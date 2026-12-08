@@ -140,15 +140,7 @@ export default function Sidebar() {
                                 onClick={() => handleNavigate("/isen3")}
                             >
                                 <TableProperties className="h-5 w-5" />
-                                <span className="inline-flex items-center gap-1.5">
-                                    {t("sidebar.actions.isen3")}
-                                    <Badge
-                                        variant="secondary"
-                                        className="px-1.5 py-0 text-[10px] font-semibold"
-                                    >
-                                        {t("isen3Page.badge")}
-                                    </Badge>
-                                </span>
+                                {t("sidebar.actions.isen3")}
                             </Button>
                         )}
 

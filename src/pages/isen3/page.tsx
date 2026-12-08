@@ -4,15 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import {
-    FlaskConical,
-    GraduationCap,
-    Info,
-    Link2,
-    Loader2,
-    RotateCcw,
-    X,
-} from "lucide-react";
+import { FlaskConical, Info, Link2, Loader2, RotateCcw, X } from "lucide-react";
 import { fetchGrades } from "@/lib/api/aurion";
 import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
 import { getCurrentSemesterKey } from "@/lib/utils/grades";
@@ -31,13 +23,12 @@ import {
     type SimulatedGradesMap,
 } from "@/lib/utils/isen3-grades";
 import { PullToRefresh } from "@/components/pull-to-refresh";
+import { CarouselItem, FilterCarousel } from "@/components/filter-carousel";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
     Select,
     SelectContent,
@@ -349,6 +340,15 @@ export function Isen3Page() {
         track === "prepa" ? "isen3Page.trackPrepa" : "isen3Page.trackNeoCpge";
     const showLoading = isBusy && !isDemo && grades.length === 0;
 
+    const semesterItems: CarouselItem[] = [
+        { value: "5", label: t("isen3Page.semester5") },
+        { value: "6", label: t("isen3Page.semester6") },
+    ];
+    const trackItems: CarouselItem[] = [
+        { value: "prepa", label: t("isen3Page.trackPrepa") },
+        { value: "neo_cpge", label: t("isen3Page.trackNeoCpge") },
+    ];
+
     return (
         <PullToRefresh
             onRefresh={handleRefresh}
@@ -365,105 +365,69 @@ export function Isen3Page() {
             >
                 {/* En-tête */}
                 <motion.div variants={fadeIn} className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <GraduationCap className="h-5 w-5 text-primary" />
-                        <h1 className="text-xl font-bold">
-                            {t("isen3Page.title")}
-                        </h1>
-                        <Badge
-                            variant="secondary"
-                            className="px-1.5 py-0 text-[10px] font-semibold"
-                        >
-                            {t("isen3Page.badge")}
-                        </Badge>
-                    </div>
+                    <h2 className="text-2xl font-bold text-mauria-purple dark:text-white">
+                        {t("isen3Page.title")}
+                    </h2>
                     <p className="text-sm text-muted-foreground">
                         {t("isen3Page.subtitle")}
                     </p>
+                </motion.div>
+
+                {/* Filtres */}
+                <motion.div variants={fadeIn} className="space-y-3">
+                    <FilterCarousel
+                        items={semesterItems}
+                        selected={String(semester)}
+                        onSelect={(v) => setSemesterChoice(v === "6" ? 6 : 5)}
+                    />
+                    <FilterCarousel
+                        items={trackItems}
+                        selected={track}
+                        onSelect={(v) =>
+                            setStoredTrack(
+                                v === "neo_cpge" ? "neo_cpge" : "prepa"
+                            )
+                        }
+                    />
                 </motion.div>
 
                 {/* Contrôles */}
                 <motion.div variants={fadeIn}>
                     <Card className="overflow-hidden border-none bg-white shadow-md dark:bg-mauria-card">
                         <CardContent className="space-y-3 p-3">
-                            <div className="flex flex-wrap items-center gap-3">
-                                <Tabs
-                                    value={String(semester)}
-                                    onValueChange={(v) =>
-                                        setSemesterChoice(v === "5" ? 5 : 6)
-                                    }
-                                >
-                                    <TabsList className="h-9">
-                                        <TabsTrigger value="5">
-                                            {t("isen3Page.semester5")}
-                                        </TabsTrigger>
-                                        <TabsTrigger value="6">
-                                            {t("isen3Page.semester6")}
-                                        </TabsTrigger>
-                                    </TabsList>
-                                </Tabs>
-
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xs text-muted-foreground">
-                                        {t("isen3Page.trackLabel")}
-                                    </span>
-                                    <Tabs
-                                        value={track}
-                                        onValueChange={(v) =>
-                                            setStoredTrack(
-                                                v === "neo_cpge"
-                                                    ? "neo_cpge"
-                                                    : "prepa"
-                                            )
-                                        }
-                                    >
-                                        <TabsList className="h-9">
-                                            <TabsTrigger value="prepa">
-                                                {t("isen3Page.trackPrepa")}
-                                            </TabsTrigger>
-                                            <TabsTrigger value="neo_cpge">
-                                                {t("isen3Page.trackNeoCpge")}
-                                            </TabsTrigger>
-                                        </TabsList>
-                                    </Tabs>
-                                </div>
-                            </div>
-
                             {!storedTrack && detection.detectedTrack && (
-                                <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                    <Info className="h-3 w-3 shrink-0" />
+                                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                    <Info className="h-3.5 w-3.5 shrink-0" />
                                     {t("isen3Page.trackAutoDetected", {
                                         track: t(trackKey),
                                     })}
                                 </p>
                             )}
 
+                            {semester === 5 && (
+                                <div className="flex items-center justify-between gap-4">
+                                    <Label
+                                        htmlFor="isen3-remediation"
+                                        className="text-sm"
+                                    >
+                                        {t("isen3Page.includeRemediation")}
+                                    </Label>
+                                    <Switch
+                                        id="isen3-remediation"
+                                        checked={includeRemediation}
+                                        onCheckedChange={setIncludeRemediation}
+                                    />
+                                </div>
+                            )}
+
                             <div className="flex flex-wrap items-center gap-2">
-                                {semester === 5 && (
-                                    <div className="mr-2 flex items-center gap-2">
-                                        <Switch
-                                            id="isen3-remediation"
-                                            checked={includeRemediation}
-                                            onCheckedChange={
-                                                setIncludeRemediation
-                                            }
-                                        />
-                                        <Label
-                                            htmlFor="isen3-remediation"
-                                            className="text-sm"
-                                        >
-                                            {t("isen3Page.includeRemediation")}
-                                        </Label>
-                                    </div>
-                                )}
                                 <Button
                                     type="button"
                                     size="sm"
                                     variant={isDemo ? "default" : "outline"}
-                                    className="h-8 gap-1.5"
                                     onClick={() => setDemoChoice(!isDemo)}
                                 >
-                                    <FlaskConical className="h-3.5! w-3.5!" />
+                                    <FlaskConical />
                                     {isDemo
                                         ? t("isen3Page.demoModeActive")
                                         : t("isen3Page.demoMode")}
@@ -472,7 +436,6 @@ export function Isen3Page() {
                                     type="button"
                                     size="sm"
                                     variant="ghost"
-                                    className="h-8 gap-1.5"
                                     onClick={handleReset}
                                     disabled={
                                         Object.keys(activeSimulated).length ===
@@ -480,7 +443,7 @@ export function Isen3Page() {
                                         Object.keys(ueTargets).length === 0
                                     }
                                 >
-                                    <RotateCcw className="h-3.5! w-3.5!" />
+                                    <RotateCcw />
                                     {t("isen3Page.resetSimulations")}
                                 </Button>
                             </div>
@@ -490,25 +453,24 @@ export function Isen3Page() {
 
                 {isDemo && (
                     <motion.div variants={fadeIn}>
-                        <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
-                            <FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                            <p className="leading-snug">
-                                {t("isen3Page.demoBanner")}
-                            </p>
+                        <div className="rounded-md border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-200">
+                            {t("isen3Page.demoBanner")}
                         </div>
                     </motion.div>
                 )}
 
                 {showLoading ? (
-                    <motion.div variants={fadeIn} className="py-12 text-center">
-                        <div className="mx-auto max-w-md rounded-xl bg-mauria-card p-8 shadow-md">
-                            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted-foreground/10">
-                                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                            </div>
-                            <h3 className="text-lg font-semibold">
-                                {t("common.loading")}
-                            </h3>
-                        </div>
+                    <motion.div variants={fadeIn}>
+                        <Card className="border-none bg-white shadow-md dark:bg-mauria-card">
+                            <CardContent className="py-12 text-center">
+                                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted-foreground/10">
+                                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                </div>
+                                <h3 className="text-lg font-semibold">
+                                    {t("common.loading")}
+                                </h3>
+                            </CardContent>
+                        </Card>
                     </motion.div>
                 ) : (
                     <>
@@ -541,10 +503,10 @@ export function Isen3Page() {
                                                         null &&
                                                         summary.predictedAverage >=
                                                             10
-                                                        ? "text-green-700/80 dark:text-green-400/80"
+                                                        ? "text-green-700/70 dark:text-green-400/60 oled:text-green-300/65"
                                                         : summary.predictedAverage !==
                                                             null
-                                                          ? "text-amber-700/80 dark:text-amber-400/80"
+                                                          ? "text-amber-700/70 dark:text-amber-400/60 oled:text-amber-400/60"
                                                           : "text-muted-foreground"
                                                 )}
                                             >
@@ -572,26 +534,41 @@ export function Isen3Page() {
                                     </div>
 
                                     <div className="space-y-2 border-t pt-3">
-                                        <div className="flex flex-wrap items-center gap-1.5">
-                                            <span className="mr-1 text-xs text-muted-foreground">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <p className="mr-1 text-xs text-muted-foreground">
                                                 {t("isen3Page.targetLabel")}
-                                            </span>
-                                            {TARGET_PRESETS.map((v) => (
-                                                <Button
-                                                    key={v}
-                                                    type="button"
-                                                    size="sm"
-                                                    variant={
-                                                        target === v
-                                                            ? "default"
-                                                            : "outline"
-                                                    }
-                                                    className="h-7 px-2.5 text-xs tabular-nums"
-                                                    onClick={() => setTarget(v)}
-                                                >
-                                                    {v}
-                                                </Button>
-                                            ))}
+                                            </p>
+                                            {TARGET_PRESETS.map((v) => {
+                                                const active = target === v;
+                                                return (
+                                                    <Button
+                                                        key={v}
+                                                        type="button"
+                                                        size="sm"
+                                                        variant={
+                                                            active
+                                                                ? "default"
+                                                                : "outline"
+                                                        }
+                                                        aria-pressed={active}
+                                                        onClick={() =>
+                                                            setTarget(v)
+                                                        }
+                                                        className={cn(
+                                                            "border tabular-nums",
+                                                            active &&
+                                                                "border-transparent"
+                                                        )}
+                                                    >
+                                                        {v}
+                                                    </Button>
+                                                );
+                                            })}
+                                        </div>
+                                        <div className="flex items-center justify-between gap-4">
+                                            <p className="text-xs text-muted-foreground">
+                                                {t("isen3Page.customTarget")}
+                                            </p>
                                             <GradeInput
                                                 value={target}
                                                 onCommit={(v) =>
@@ -605,7 +582,7 @@ export function Isen3Page() {
                                                 ariaLabel={t(
                                                     "isen3Page.customTarget"
                                                 )}
-                                                className="h-7 w-20"
+                                                className="w-16"
                                             />
                                         </div>
                                         <PredictionPill
@@ -635,7 +612,7 @@ export function Isen3Page() {
                                                     }
                                                 )}
                                             </h2>
-                                            <p className="text-[11px] text-muted-foreground">
+                                            <p className="text-xs text-muted-foreground">
                                                 {t(
                                                     "isen3Page.unmatched.description"
                                                 )}
@@ -674,14 +651,14 @@ export function Isen3Page() {
                                                                 )
                                                             }
                                                         >
-                                                            <SelectTrigger className="h-8 w-full text-xs sm:w-64">
+                                                            <SelectTrigger className="h-8 w-full justify-between rounded-md border border-border/50 px-2 text-xs focus:ring-0 focus:ring-offset-0 sm:w-64">
                                                                 <SelectValue
                                                                     placeholder={t(
                                                                         "isen3Page.unmatched.assignPlaceholder"
                                                                     )}
                                                                 />
                                                             </SelectTrigger>
-                                                            <SelectContent>
+                                                            <SelectContent className="text-xs">
                                                                 {slotOptions.map(
                                                                     (o) => (
                                                                         <SelectItem
@@ -691,7 +668,6 @@ export function Isen3Page() {
                                                                             value={
                                                                                 o.id
                                                                             }
-                                                                            className="text-xs"
                                                                         >
                                                                             {
                                                                                 o.label
@@ -706,7 +682,7 @@ export function Isen3Page() {
                                                                 type="button"
                                                                 variant="ghost"
                                                                 size="icon"
-                                                                className="h-8 w-8 text-muted-foreground"
+                                                                className="h-8 w-8 shrink-0 text-muted-foreground"
                                                                 aria-label={t(
                                                                     "isen3Page.unmatched.clearAssignment"
                                                                 )}

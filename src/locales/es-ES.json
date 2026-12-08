@@ -463,9 +463,7 @@
   "gradesPage": {
     "isen3Card": {
       "title": "Seguimiento ISEN3 / CIR3 / CSI3",
-      "subtitle": "Simula tus notas del ciclo de ingeniería ISEN3 y sigue tus ECTS, incluso sin notas publicadas.",
-      "detectedSubtitle": "Estás en ISEN3 / CIR3 / CSI3: simula tus notas, anticipa la validación de tus UE y sigue tus ECTS.",
-      "cta": "Abrir"
+      "detectedSubtitle": "Simula tus notas, anticipa la validación de tus UE y sigue tus ECTS"
     },
     "caseOpening": {
       "title": "Abriendo la caja",
@@ -1298,19 +1296,17 @@
   },
   "isen3Page": {
     "title": "Seguimiento ISEN3 / CIR3 / CSI3",
-    "subtitle": "Simula tus notas, sigue tus ECTS y anticipa la validación de cada UE.",
-    "badge": "ISEN3 / CIR3 / CSI3",
+    "subtitle": "Simula tus notas, sigue tus ECTS y anticipa la validación de cada UE",
     "semester5": "Semestre 5",
     "semester6": "Semestre 6",
     "ectsBadge": "{{count}} ECTS",
-    "trackLabel": "Itinerario",
     "trackPrepa": "Prepa integrada ISEN",
     "trackNeoCpge": "Néo + CPGE",
     "trackAutoDetected": "Itinerario detectado: {{track}}",
     "includeRemediation": "Incluir la nivelación",
     "demoMode": "Modo demo",
     "demoModeActive": "Modo demo activo",
-    "demoBanner": "Modo demo: las notas mostradas son ficticias y no provienen de Aurion.",
+    "demoBanner": "Modo demo: las notas mostradas son ficticias y no provienen de Aurion",
     "resetSimulations": "Restablecer las simulaciones",
     "realAverage": "Media real",
     "predictedAverage": "Media prevista",
@@ -1320,10 +1316,10 @@
     "customTarget": "Objetivo personalizado",
     "ueTargetLabel": "Objetivo por UE",
     "prediction": {
-      "alreadySecured": "Objetivo de {{target}}/20 ya asegurado, sean cuales sean las notas restantes.",
-      "achievable": "Necesitas una media de {{needed}}/20 en las evaluaciones restantes ({{pct}} % del coeficiente).",
-      "impossible": "Objetivo inalcanzable: necesitarías {{needed}}/20 en el {{pct}} % restante.",
-      "noRemaining": "No queda ninguna evaluación por simular."
+      "alreadySecured": "Objetivo de {{target}}/20 ya asegurado, sean cuales sean las notas restantes",
+      "achievable": "Necesitas una media de {{needed}}/20 en las evaluaciones restantes ({{pct}} % del coeficiente)",
+      "impossible": "Objetivo inalcanzable: necesitarías {{needed}}/20 en el {{pct}} % restante",
+      "noRemaining": "No queda ninguna evaluación por simular"
     },
     "ueStatus": {
       "validated": "Validada",
@@ -1331,14 +1327,8 @@
       "pending": "En curso"
     },
     "table": {
-      "module": "Módulo",
-      "weight": "Coef.",
-      "evaluations": "Evaluaciones",
-      "realAvg": "Media real",
-      "predictedAvg": "Media prevista",
       "simPlaceholder": "Simular",
       "ungraded": "Sin nota",
-      "aurionSynced": "Sincronizado con Aurion",
       "simulatedBadge": "Simulado",
       "classAvgShort": "Promo: {{avg}}",
       "clearSim": "Borrar la simulación",
@@ -1346,7 +1336,7 @@
     },
     "unmatched": {
       "title": "{{count}} nota(s) no reconocida(s)",
-      "description": "Estas notas de Aurion no se han podido asociar automáticamente a un módulo. Asígnalas manualmente.",
+      "description": "Estas notas de Aurion no se han podido asociar automáticamente a un módulo. Asígnalas manualmente",
       "assignPlaceholder": "Asignar a un módulo…",
       "clearAssignment": "Quitar la asignación"
     },

@@ -463,9 +463,7 @@
   "gradesPage": {
     "isen3Card": {
       "title": "ISEN3 / CIR3 / CSI3 Tracker",
-      "subtitle": "Simulate your ISEN3 engineering-cycle grades and track your ECTS, even before any grade is published.",
-      "detectedSubtitle": "You're in ISEN3 / CIR3 / CSI3: simulate your grades, anticipate your UE validation and track your ECTS.",
-      "cta": "Open"
+      "detectedSubtitle": "Simulate your grades, anticipate your UE validation and track your ECTS"
     },
     "caseOpening": {
       "title": "Opening the case",
@@ -1298,19 +1296,17 @@
   },
   "isen3Page": {
     "title": "ISEN3 / CIR3 / CSI3 Tracker",
-    "subtitle": "Simulate your grades, track your ECTS and anticipate the validation of each UE.",
-    "badge": "ISEN3 / CIR3 / CSI3",
+    "subtitle": "Simulate your grades, track your ECTS and anticipate the validation of each UE",
     "semester5": "Semester 5",
     "semester6": "Semester 6",
     "ectsBadge": "{{count}} ECTS",
-    "trackLabel": "Track",
     "trackPrepa": "ISEN Integrated Prep",
     "trackNeoCpge": "Néo + CPGE",
     "trackAutoDetected": "Detected track: {{track}}",
     "includeRemediation": "Include remediation",
     "demoMode": "Demo mode",
     "demoModeActive": "Demo mode on",
-    "demoBanner": "Demo mode: the grades shown are fictitious and do not come from Aurion.",
+    "demoBanner": "Demo mode: the grades shown are fictitious and do not come from Aurion",
     "resetSimulations": "Reset simulations",
     "realAverage": "Actual average",
     "predictedAverage": "Predicted average",
@@ -1320,10 +1316,10 @@
     "customTarget": "Custom target",
     "ueTargetLabel": "Target per UE",
     "prediction": {
-      "alreadySecured": "Your {{target}}/20 target is already secured, whatever the remaining grades.",
-      "achievable": "You need an average of {{needed}}/20 on the remaining assessments ({{pct}}% of the weight).",
-      "impossible": "Target out of reach: you would need {{needed}}/20 on the remaining {{pct}}%.",
-      "noRemaining": "No remaining assessment to simulate."
+      "alreadySecured": "Your {{target}}/20 target is already secured, whatever the remaining grades",
+      "achievable": "You need an average of {{needed}}/20 on the remaining assessments ({{pct}}% of the weight)",
+      "impossible": "Target out of reach: you would need {{needed}}/20 on the remaining {{pct}}%",
+      "noRemaining": "No remaining assessment to simulate"
     },
     "ueStatus": {
       "validated": "Validated",
@@ -1331,14 +1327,8 @@
       "pending": "In progress"
     },
     "table": {
-      "module": "Module",
-      "weight": "Weight",
-      "evaluations": "Assessments",
-      "realAvg": "Actual avg.",
-      "predictedAvg": "Predicted avg.",
       "simPlaceholder": "Simulate",
       "ungraded": "Not graded",
-      "aurionSynced": "Synced with Aurion",
       "simulatedBadge": "Simulated",
       "classAvgShort": "Class: {{avg}}",
       "clearSim": "Clear simulation",
@@ -1346,7 +1336,7 @@
     },
     "unmatched": {
       "title": "{{count}} unrecognized grade(s)",
-      "description": "These Aurion grades could not be matched to a module automatically. Assign them manually.",
+      "description": "These Aurion grades could not be matched to a module automatically. Assign them manually",
       "assignPlaceholder": "Assign to a module…",
       "clearAssignment": "Remove assignment"
     },

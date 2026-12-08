@@ -11,7 +11,6 @@ import type {
 import { fadeIn, staggerGroup } from "@/lib/motion";
 import { cn } from "@/lib/utils/cn";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,14 +18,6 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -57,21 +48,21 @@ function classAverageOf(grades: Grade[]): number | null {
     return values.reduce((a, b) => a + b, 0) / values.length;
 }
 
-function statusClass(status: EvaluatedUe["predictedStatus"]): string {
+function statusTone(status: EvaluatedUe["predictedStatus"]): string {
     if (status === "validated") {
-        return "border-transparent bg-green-600/15 text-green-700 dark:bg-green-500/15 dark:text-green-400";
+        return "text-green-700/70 dark:text-green-400/60 oled:text-green-300/65";
     }
     if (status === "at_risk") {
-        return "border-transparent bg-amber-500/15 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400";
+        return "text-amber-700/70 dark:text-amber-400/60 oled:text-amber-400/60";
     }
-    return "border-transparent bg-muted text-muted-foreground";
+    return "text-muted-foreground";
 }
 
 function gradeColor(value: number | null): string {
     if (value === null) return "text-muted-foreground";
     return value >= 10
-        ? "text-green-700/80 dark:text-green-400/80"
-        : "text-amber-700/80 dark:text-amber-400/80";
+        ? "text-green-700/70 dark:text-green-400/60 oled:text-green-300/65"
+        : "text-amber-700/70 dark:text-amber-400/60 oled:text-amber-400/60";
 }
 
 function isGradedModule(mod: EvaluatedModule): boolean {
@@ -150,7 +141,7 @@ export function PredictionPill({
                 target: prediction.target,
             });
             tone =
-                "bg-green-600/10 text-green-700 dark:bg-green-500/10 dark:text-green-400";
+                "text-green-700/70 dark:text-green-400/60 oled:text-green-300/65";
             Icon = CheckCircle2;
             break;
         case "achievable":
@@ -158,7 +149,7 @@ export function PredictionPill({
                 needed: needed.toFixed(2),
                 pct,
             });
-            tone = "bg-primary/10 text-primary";
+            tone = "text-muted-foreground";
             break;
         case "impossible":
             text = t("isen3Page.prediction.impossible", {
@@ -166,21 +157,17 @@ export function PredictionPill({
                 pct,
             });
             tone =
-                "bg-red-600/10 text-red-700 dark:bg-red-500/10 dark:text-red-400";
+                "text-amber-700/70 dark:text-amber-400/60 oled:text-amber-400/60";
             Icon = XCircle;
             break;
         default:
             text = t("isen3Page.prediction.noRemaining");
-            tone = "bg-muted text-muted-foreground";
+            tone = "text-muted-foreground";
     }
 
     return (
         <div
-            className={cn(
-                "flex items-start gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium",
-                tone,
-                className
-            )}
+            className={cn("flex items-start gap-1.5 text-xs", tone, className)}
         >
             <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span className="leading-snug">{text}</span>
@@ -242,13 +229,10 @@ function SlotCell({
     const evalLabel = t(`isen3Page.evalTypes.${slot.slot.type}`);
 
     return (
-        <div className="flex flex-wrap items-center gap-1.5">
-            <Badge
-                variant="outline"
-                className="shrink-0 px-1.5 py-0 text-[10px] font-semibold"
-            >
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="shrink-0 text-xs text-muted-foreground">
                 {`${evalLabel} ${slot.slot.weight}%`}
-            </Badge>
+            </span>
 
             {slot.realAverage !== null && (
                 <Popover>
@@ -265,12 +249,6 @@ function SlotCell({
                             >
                                 {fmt(slot.realAverage)}
                             </span>
-                            <Badge
-                                variant="secondary"
-                                className="px-1.5 py-0 text-[10px] font-medium"
-                            >
-                                {t("isen3Page.table.aurionSynced")}
-                            </Badge>
                             {classAvg !== null && (
                                 <span className="text-[10px] tabular-nums text-muted-foreground">
                                     {t("isen3Page.table.classAvgShort", {
@@ -299,12 +277,9 @@ function SlotCell({
                     />
                     {slot.isSimulated && (
                         <>
-                            <Badge
-                                variant="outline"
-                                className="border-primary/40 px-1.5 py-0 text-[10px] text-primary"
-                            >
+                            <span className="text-[10px] text-primary">
                                 {t("isen3Page.table.simulatedBadge")}
-                            </Badge>
+                            </span>
                             <Button
                                 type="button"
                                 variant="ghost"
@@ -343,50 +318,45 @@ function ModuleRow({
             Math.abs(mod.predictedAverage - mod.realAverage) > 0.005);
 
     return (
-        <TableRow>
-            <TableCell className="px-2 py-2 text-sm font-medium">
-                {t(`isen3Page.modules.${mod.module.id}`)}
-            </TableCell>
-            <TableCell className="whitespace-nowrap px-2 py-2 text-xs text-muted-foreground">
-                {graded
-                    ? `${mod.module.weightInUe}%`
-                    : t("isen3Page.table.ungraded")}
-            </TableCell>
-            <TableCell className="px-2 py-2">
-                {mod.slots.length > 0 ? (
-                    <div className="space-y-1.5">
-                        {mod.slots.map((slot) => (
-                            <SlotCell
-                                key={slot.slot.id}
-                                slot={slot}
-                                graded={graded}
-                                onSimulate={onSimulate}
-                            />
-                        ))}
-                    </div>
-                ) : (
-                    <span className="text-muted-foreground">—</span>
-                )}
-            </TableCell>
-            <TableCell
-                className={cn(
-                    "px-2 py-2 text-right text-sm font-semibold tabular-nums",
-                    gradeColor(mod.realAverage)
-                )}
-            >
-                {fmt(mod.realAverage)}
-            </TableCell>
-            <TableCell
-                className={cn(
-                    "px-2 py-2 text-right text-sm tabular-nums",
-                    differs
-                        ? "font-bold text-primary"
-                        : "font-semibold text-muted-foreground"
-                )}
-            >
-                {fmt(mod.predictedAverage)}
-            </TableCell>
-        </TableRow>
+        <div className="space-y-1.5 border-t pt-2 first:border-t-0 first:pt-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="min-w-0 flex-1 text-sm font-medium">
+                    {t(`isen3Page.modules.${mod.module.id}`)}
+                </p>
+                <span className="text-[11px] text-muted-foreground">
+                    {graded
+                        ? `${mod.module.weightInUe}%`
+                        : t("isen3Page.table.ungraded")}
+                </span>
+                <span className="whitespace-nowrap text-sm tabular-nums">
+                    <span className={gradeColor(mod.realAverage)}>
+                        {fmt(mod.realAverage)}
+                    </span>
+                    <span className="mx-1 text-muted-foreground">→</span>
+                    <span
+                        className={
+                            differs
+                                ? "font-bold text-primary"
+                                : "text-muted-foreground"
+                        }
+                    >
+                        {fmt(mod.predictedAverage)}
+                    </span>
+                </span>
+            </div>
+            {mod.slots.length > 0 && (
+                <div className="space-y-1.5">
+                    {mod.slots.map((slot) => (
+                        <SlotCell
+                            key={slot.slot.id}
+                            slot={slot}
+                            graded={graded}
+                            onSimulate={onSimulate}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
     );
 }
 
@@ -445,26 +415,16 @@ function UeCard({
                 {/* En-tête d'UE */}
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-semibold text-muted-foreground">
-                                {ue.ue.code}
-                            </span>
-                            <Badge
-                                variant="secondary"
-                                className="px-1.5 py-0 text-[10px] font-semibold"
-                            >
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                            <span className="font-semibold">{ue.ue.code}</span>
+                            <span>
                                 {t("isen3Page.ectsBadge", {
                                     count: ue.ue.ects,
                                 })}
-                            </Badge>
-                            <Badge
-                                className={cn(
-                                    "px-1.5 py-0 text-[10px] font-semibold",
-                                    statusClass(ue.predictedStatus)
-                                )}
-                            >
+                            </span>
+                            <span className={statusTone(ue.predictedStatus)}>
                                 {t(`isen3Page.ueStatus.${ue.predictedStatus}`)}
-                            </Badge>
+                            </span>
                         </div>
                         <h3 className="text-base font-semibold leading-tight">
                             {t(`isen3Page.ues.${ue.ue.id}`)}
@@ -497,7 +457,7 @@ function UeCard({
                             value={ueTarget}
                             onCommit={(v) => onUeTargetChange(ue.ue.id, v)}
                             ariaLabel={t("isen3Page.ueTargetLabel")}
-                            className="h-7 w-16"
+                            className="w-16"
                         />
                     </div>
                     {canApply && (
@@ -505,10 +465,9 @@ function UeCard({
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-7 gap-1 px-2 text-xs"
                             onClick={() => onApplyTarget(ue)}
                         >
-                            <Sparkles className="h-3.5! w-3.5!" />
+                            <Sparkles />
                             {t("isen3Page.table.applyTarget", {
                                 target: ueTarget,
                             })}
@@ -516,37 +475,16 @@ function UeCard({
                     )}
                 </div>
 
-                {/* Tableau des modules */}
-                <Table className="min-w-[620px]">
-                    <TableHeader>
-                        <TableRow className="hover:bg-transparent">
-                            <TableHead className="h-9 px-2 text-xs">
-                                {t("isen3Page.table.module")}
-                            </TableHead>
-                            <TableHead className="h-9 px-2 text-xs">
-                                {t("isen3Page.table.weight")}
-                            </TableHead>
-                            <TableHead className="h-9 px-2 text-xs">
-                                {t("isen3Page.table.evaluations")}
-                            </TableHead>
-                            <TableHead className="h-9 px-2 text-right text-xs">
-                                {t("isen3Page.table.realAvg")}
-                            </TableHead>
-                            <TableHead className="h-9 px-2 text-right text-xs">
-                                {t("isen3Page.table.predictedAvg")}
-                            </TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {ue.modules.map((mod) => (
-                            <ModuleRow
-                                key={mod.module.id}
-                                mod={mod}
-                                onSimulate={onSimulate}
-                            />
-                        ))}
-                    </TableBody>
-                </Table>
+                {/* Modules */}
+                <div className="space-y-2">
+                    {ue.modules.map((mod) => (
+                        <ModuleRow
+                            key={mod.module.id}
+                            mod={mod}
+                            onSimulate={onSimulate}
+                        />
+                    ))}
+                </div>
             </CardContent>
         </Card>
     );
