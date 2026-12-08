@@ -1896,3 +1896,18 @@
         }
     }
 }
+
+/*
+ * iOS Safari and the native shell zoom the whole page in when a form field
+ * smaller than 16px receives the focus, and zooming back out is blocked in
+ * the app — the reader stays stuck zoomed. Force 16px on every form field
+ * there. Unlayered on purpose: it must win over the Tailwind utilities
+ * (text-sm and friends), which live in a cascade layer.
+ */
+@supports (-webkit-touch-callout: none) {
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+}

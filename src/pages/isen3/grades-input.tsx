@@ -45,9 +45,10 @@ export function GradeInput({
             }}
             // Champ : fond plein et bordure effacée. Les boutons de la page
             // gardent une bordure (variant outline) — c'est ce qui distingue
-            // « on clique » de « on tape dedans ».
+            // « on clique » de « on tape dedans ». text-base sur mobile : iOS
+            // zoome la page entière sur un champ de moins de 16px au focus.
             className={cn(
-                "h-8 w-20 border-transparent bg-muted/60 px-2 text-sm tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-mauria-purple/40 focus-visible:ring-offset-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+                "h-8 w-20 border-transparent bg-muted/60 px-2 text-base tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-mauria-purple/40 focus-visible:ring-offset-0 md:text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
                 className
             )}
         />
