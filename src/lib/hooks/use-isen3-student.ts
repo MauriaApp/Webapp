@@ -24,12 +24,6 @@ function isIsen3PlanningTitle(title: string): boolean {
 }
 
 /**
- * Flag de debug : quand il vaut `true`, la section ISEN3 / CIR3 / CSI3 est
- * accessible à tous les étudiants, quelle que soit leur classe.
- */
-const ISEN3_ACCESS_OVERRIDE = true;
-
-/**
  * Vrai uniquement pour les étudiants ISEN3 / CIR3 / CSI3 : la classe est
  * détectée depuis les codes de notes Aurion (cache ["grades"], partagé avec
  * la page notes), ou, à défaut de note publiée, depuis les titres du
@@ -53,12 +47,10 @@ export function useIsIsen3Student(): boolean {
 
     const lessons = usePlanning();
 
-    const isIsen3 = useMemo(
+    return useMemo(
         () =>
             isIsen3Class(detectStudentClass(grades)) ||
             lessons.some((lesson) => isIsen3PlanningTitle(lesson.title ?? "")),
         [grades, lessons]
     );
-
-    return ISEN3_ACCESS_OVERRIDE || isIsen3;
 }

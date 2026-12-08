@@ -221,7 +221,6 @@
     "actions": {
       "associations": "Associations",
       "absences": "Absences",
-      "isen3": "Suivi ISEN3 / CIR3 / CSI3",
       "documents": "Mes documents",
       "aurion": "Aurion",
       "print": "Imprimer",
@@ -1296,7 +1295,6 @@
   },
   "isen3Page": {
     "title": "Suivi ISEN3 / CIR3 / CSI3",
-    "subtitle": "Simule tes notes, suis tes ECTS et anticipe la validation de chaque UE",
     "semester5": "Semestre 5",
     "semester6": "Semestre 6",
     "ectsBadge": "{{count}} ECTS",
@@ -1316,20 +1314,14 @@
     "customTarget": "Objectif personnalisé",
     "ueTargetLabel": "Objectif par UE",
     "prediction": {
-      "alreadySecured": "Objectif de {{target}}/20 déjà assuré, quelles que soient les notes restantes",
-      "achievable": "Il te faut en moyenne {{needed}}/20 sur les évaluations restantes ({{pct}} % du coefficient)",
-      "impossible": "Objectif hors d'atteinte : il faudrait {{needed}}/20 sur les {{pct}} % restants",
-      "noRemaining": "Aucune évaluation restante à simuler"
-    },
-    "ueStatus": {
-      "validated": "Validée",
-      "at_risk": "À risque",
-      "pending": "En cours"
+      "alreadySecured": "Objectif {{target}}/20 déjà assuré",
+      "achievable": "{{needed}}/20 requis sur les {{pct}} % restants",
+      "impossible": "Impossible : {{needed}}/20 requis sur les {{pct}} % restants",
+      "noRemaining": "Aucune évaluation restante"
     },
     "table": {
       "simPlaceholder": "Simuler",
       "ungraded": "Non noté",
-      "simulatedBadge": "Simulé",
       "classAvgShort": "Promo : {{avg}}",
       "clearSim": "Effacer la simulation",
       "applyTarget": "Appliquer l'objectif"
@@ -1405,6 +1397,7 @@
       "s6_marketing": "Marketing",
       "s6_gestion_projet": "Gestion de projet",
       "s6_projet_fin_annee": "Projet de fin d'année"
-    }
+    },
+    "builtBy": "Outil créé par @alex-paolo-CIR"
   }
 }

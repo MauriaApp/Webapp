@@ -1,23 +1,23 @@
 import { motion } from "framer-motion";
-import { CheckCircle2, Sparkles, Target, X, XCircle } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Grade } from "@/types/aurion";
 import type {
     EvaluatedModule,
     EvaluatedSlot,
     EvaluatedUe,
-    TargetPrediction,
 } from "@/lib/utils/isen3-grades";
 import { fadeIn, staggerGroup } from "@/lib/motion";
 import { cn } from "@/lib/utils/cn";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
+import { parseValue } from "@/lib/utils/isen3-grades";
+import { GradeInput, PredictionHint } from "./grades-input";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -29,33 +29,13 @@ function fmt(value: number | null | undefined): string {
     return value !== null && value !== undefined ? value.toFixed(2) : "—";
 }
 
-function parseNumber(value: string | undefined | null): number | null {
-    if (!value || value.trim() === "") return null;
-    const n = parseFloat(value.replace(",", "."));
-    return Number.isFinite(n) ? n : null;
-}
-
-function clampGrade(value: number): number {
-    return Math.min(20, Math.max(0, value));
-}
-
 /** Moyenne de classe des notes Aurion rattachées à une épreuve. */
 function classAverageOf(grades: Grade[]): number | null {
     const values = grades
-        .map((g) => parseNumber(g.average))
+        .map((g) => parseValue(g.average))
         .filter((v): v is number => v !== null);
     if (values.length === 0) return null;
     return values.reduce((a, b) => a + b, 0) / values.length;
-}
-
-function statusTone(status: EvaluatedUe["predictedStatus"]): string {
-    if (status === "validated") {
-        return "text-green-700/70 dark:text-green-400/60 oled:text-green-300/65";
-    }
-    if (status === "at_risk") {
-        return "text-amber-700/70 dark:text-amber-400/60 oled:text-amber-400/60";
-    }
-    return "text-muted-foreground";
 }
 
 function gradeColor(value: number | null): string {
@@ -70,108 +50,6 @@ function isGradedModule(mod: EvaluatedModule): boolean {
         !mod.module.ungraded &&
         mod.module.weightInUe > 0 &&
         mod.module.evals.length > 0
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Composants partagés (réutilisés par la page)
-// ---------------------------------------------------------------------------
-
-/** Champ de note 0–20 non contrôlé : validé au blur ou sur Entrée. */
-export function GradeInput({
-    value,
-    onCommit,
-    placeholder,
-    ariaLabel,
-    className,
-}: {
-    value: number | null;
-    onCommit: (value: number | null) => void;
-    placeholder?: string;
-    ariaLabel?: string;
-    className?: string;
-}) {
-    const commit = (raw: string) => {
-        const parsed = parseNumber(raw);
-        const next = parsed === null ? null : clampGrade(parsed);
-        if (next !== value) onCommit(next);
-    };
-
-    return (
-        <Input
-            key={value ?? "empty"}
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={20}
-            step={0.25}
-            defaultValue={value ?? ""}
-            placeholder={placeholder}
-            aria-label={ariaLabel}
-            onBlur={(e) => commit(e.currentTarget.value)}
-            onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-            }}
-            className={cn(
-                "h-8 w-20 px-2 text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-                className
-            )}
-        />
-    );
-}
-
-/** Verdict d'une prédiction d'objectif (UE ou semestre). */
-export function PredictionPill({
-    prediction,
-    className,
-}: {
-    prediction: TargetPrediction;
-    className?: string;
-}) {
-    const { t } = useTranslation();
-    const pct = Math.round(prediction.remainingWeightPct);
-    const needed = prediction.needed ?? 0;
-
-    let text: string;
-    let tone: string;
-    let Icon = Target;
-    switch (prediction.status) {
-        case "already_secured":
-            text = t("isen3Page.prediction.alreadySecured", {
-                target: prediction.target,
-            });
-            tone =
-                "text-green-700/70 dark:text-green-400/60 oled:text-green-300/65";
-            Icon = CheckCircle2;
-            break;
-        case "achievable":
-            text = t("isen3Page.prediction.achievable", {
-                needed: needed.toFixed(2),
-                pct,
-            });
-            tone = "text-muted-foreground";
-            break;
-        case "impossible":
-            text = t("isen3Page.prediction.impossible", {
-                needed: needed.toFixed(2),
-                pct,
-            });
-            tone =
-                "text-amber-700/70 dark:text-amber-400/60 oled:text-amber-400/60";
-            Icon = XCircle;
-            break;
-        default:
-            text = t("isen3Page.prediction.noRemaining");
-            tone = "text-muted-foreground";
-    }
-
-    return (
-        <div
-            className={cn("flex items-start gap-1.5 text-xs", tone, className)}
-        >
-            <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span className="leading-snug">{text}</span>
-        </div>
     );
 }
 
@@ -271,27 +149,22 @@ function SlotCell({
                         ariaLabel={evalLabel}
                         className={
                             slot.isSimulated
-                                ? "border-primary/60 bg-primary/5"
+                                ? "bg-primary/15 text-primary"
                                 : undefined
                         }
                     />
                     {slot.isSimulated && (
-                        <>
-                            <span className="text-[10px] text-primary">
-                                {t("isen3Page.table.simulatedBadge")}
-                            </span>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6 text-muted-foreground"
-                                aria-label={t("isen3Page.table.clearSim")}
-                                title={t("isen3Page.table.clearSim")}
-                                onClick={() => onSimulate(slot.slot.id, null)}
-                            >
-                                <X className="h-3.5! w-3.5!" />
-                            </Button>
-                        </>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-muted-foreground"
+                            aria-label={t("isen3Page.table.clearSim")}
+                            title={t("isen3Page.table.clearSim")}
+                            onClick={() => onSimulate(slot.slot.id, null)}
+                        >
+                            <X className="h-3.5! w-3.5!" />
+                        </Button>
                     )}
                 </div>
             )}
@@ -320,7 +193,7 @@ function ModuleRow({
     return (
         <div className="space-y-1.5 border-t pt-2 first:border-t-0 first:pt-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <p className="min-w-0 flex-1 text-sm font-medium">
+                <p className="min-w-0 basis-full text-sm font-medium sm:basis-auto sm:flex-1">
                     {t(`isen3Page.modules.${mod.module.id}`)}
                 </p>
                 <span className="text-[11px] text-muted-foreground">
@@ -381,9 +254,6 @@ function AverageBlock({
                 )}
             >
                 {fmt(value)}
-                <span className="text-xs font-normal text-muted-foreground">
-                    /20
-                </span>
             </p>
         </div>
     );
@@ -422,16 +292,13 @@ function UeCard({
                                     count: ue.ue.ects,
                                 })}
                             </span>
-                            <span className={statusTone(ue.predictedStatus)}>
-                                {t(`isen3Page.ueStatus.${ue.predictedStatus}`)}
-                            </span>
                         </div>
                         <h3 className="text-base font-semibold leading-tight">
                             {t(`isen3Page.ues.${ue.ue.id}`)}
                         </h3>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start">
                         <AverageBlock
                             label={t("isen3Page.realAverage")}
                             value={ue.realAverage}
@@ -445,9 +312,9 @@ function UeCard({
 
                 {/* Prédiction d'UE */}
                 <div className="flex flex-wrap items-center gap-2">
-                    <PredictionPill
+                    <PredictionHint
                         prediction={prediction}
-                        className="min-w-0 flex-1"
+                        className="min-w-0 basis-full sm:basis-auto sm:flex-1"
                     />
                     <div className="flex items-center gap-1.5">
                         <span className="text-[11px] text-muted-foreground">
@@ -491,7 +358,7 @@ function UeCard({
 }
 
 // ---------------------------------------------------------------------------
-// Tableau complet du semestre
+// Cartes de toutes les UE du semestre
 // ---------------------------------------------------------------------------
 
 export type Isen3GradesTableProps = {

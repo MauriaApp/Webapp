@@ -32,7 +32,7 @@ export function getIsen3GradeKey(grade: Grade): string {
     return [grade.date, grade.code, grade.name].join("|");
 }
 
-function parseValue(value: string | undefined | null): number | null {
+export function parseValue(value: string | undefined | null): number | null {
     if (!value || value.trim() === "") return null;
     const n = parseFloat(value.replace(",", "."));
     return Number.isFinite(n) ? n : null;
