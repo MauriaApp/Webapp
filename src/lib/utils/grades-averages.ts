@@ -1,10 +1,14 @@
 import { Grade } from "@/types/aurion";
 import {
+    detectStudentClass,
     getUeModuleWeights,
     getGradeBadgeInfoFromCode,
     getSubjectCoefficients,
+    isIsen3Class,
+    resolveIsen3GradeModule,
     UeModuleWeight,
 } from "@/lib/utils/grades";
+import { isIsen3Code } from "@/lib/data/isen3-curriculum";
 
 // Calcul des moyennes (matiere par matiere puis generale) et de leur
 // evolution dans le temps. Partage entre la page notes et la synthese
@@ -53,9 +57,20 @@ function findModule(
 export function computeAverages(grades: Grade[]) {
     const coefficients = getSubjectCoefficients(grades);
     const moduleWeights = getUeModuleWeights(grades);
+    // ISEN3 (CIR3) : chaque note est rattachée à son module officiel via
+    // code + libellé ; la matière est celle de l'UE (ou du module, ex.
+    // Anglais). Remédiation et modules non notés sont hors moyenne.
+    const isIsen3 = isIsen3Class(detectStudentClass(grades));
     const subjectMap = new Map<string, SubjectAcc>();
 
     for (const grade of grades) {
+        // Les notes d'autres classes (historique CIR2…) gardent leur
+        // traitement habituel.
+        const isen3 =
+            isIsen3 && isIsen3Code(grade.code)
+                ? resolveIsen3GradeModule(grade)
+                : null;
+        if (isen3?.ignored) continue;
         const g = parseGradeValue(grade.grade);
         const avg = parseGradeValue(grade.average);
         const isPartiel = grade.code.toUpperCase().includes("PART");
@@ -67,8 +82,14 @@ export function computeAverages(grades: Grade[]) {
         const coef =
             moduleWeights !== null ? rawCoef : rawCoef * (isPartiel ? 1 : 2);
         const info = getGradeBadgeInfoFromCode(grade.code);
-        const labelKey = info?.labelKey || grade.code;
-        const module = findModule(moduleWeights, info, grade.code);
+        const labelKey = isen3?.subjectKey || info?.labelKey || grade.code;
+        const module: UeModuleWeight | null = isen3
+            ? {
+                  match: isen3.module,
+                  module: isen3.module,
+                  weight: isen3.weight,
+              }
+            : findModule(moduleWeights, info, grade.code);
 
         if (!subjectMap.has(labelKey)) {
             subjectMap.set(labelKey, {

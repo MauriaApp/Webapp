@@ -1,11 +1,13 @@
 "use client";
 
 import {
+    ArrowRight,
     ChevronDown,
     GraduationCap,
     Info,
     Loader2,
     Package,
+    TableProperties,
 } from "lucide-react";
 import { AurionDownState } from "@/components/aurion-down-state";
 import { useJuniaStatus } from "@/lib/hooks/use-junia-status";
@@ -48,6 +50,7 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { getDateLocale } from "@/lib/utils/translations";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { GradePositionSlider } from "./grades-stats";
 import { LineChart, Line, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -57,6 +60,7 @@ import {
 } from "@/components/ui/chart";
 import { useGradeRevealMode } from "@/lib/utils/experimental";
 import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
+import { useIsIsen3Student } from "@/lib/hooks/use-isen3-student";
 import { unlockSounds } from "@/lib/utils/sfx";
 import {
     getGradeKey,
@@ -454,6 +458,7 @@ export function GradesPage() {
         string | null | undefined
     >(undefined);
     const { isWarming } = useAurionWarm();
+    const navigate = useNavigate();
 
     const {
         data: grades = [],
@@ -563,6 +568,9 @@ export function GradesPage() {
         [filteredGrades]
     );
 
+    // Only ISEN3 / CIR3 / CSI3 students see the ISEN3 tracker entry.
+    const isIsen3 = useIsIsen3Student();
+
     const semesterItems = useMemo<CarouselItem[]>(
         () => [
             { value: null, label: t("common.allSemesters") },
@@ -616,6 +624,40 @@ export function GradesPage() {
                 </motion.div>
 
                 <motion.div variants={fadeIn} className="space-y-3 pb-4">
+                    {isIsen3 && (
+                        <motion.div variants={fadeIn}>
+                            <Card
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => navigate("/isen3")}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        navigate("/isen3");
+                                    }
+                                }}
+                                className="group cursor-pointer border-none bg-white shadow-md transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mauria-purple/60 dark:bg-mauria-card"
+                            >
+                                <CardContent className="flex items-center gap-3 p-3">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mauria-purple/10 text-mauria-purple dark:bg-white/10 dark:text-white">
+                                        <TableProperties className="h-5 w-5" />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm font-semibold">
+                                            {t("gradesPage.isen3Card.title")}
+                                        </p>
+                                        <p className="text-xs leading-snug text-muted-foreground">
+                                            {t(
+                                                "gradesPage.isen3Card.detectedSubtitle"
+                                            )}
+                                        </p>
+                                    </div>
+                                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                                </CardContent>
+                            </Card>
+                        </motion.div>
+                    )}
+
                     {filteredGrades.length > 0 && (
                         <motion.div variants={fadeIn}>
                             {hasKnownClass ? (
