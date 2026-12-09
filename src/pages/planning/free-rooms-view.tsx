@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -7,6 +7,7 @@ import { DoorOpen, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SearchInput } from "@/components/search-input";
 import {
     Drawer,
     DrawerContent,
@@ -16,7 +17,7 @@ import {
 } from "@/components/ui/drawer";
 import { fadeIn, staggerGroup } from "@/lib/motion";
 import { cn } from "@/lib/utils/cn";
-import { useCampus } from "@/lib/utils/campus";
+import { SCHEDULE_SEARCH_CAMPUSES, useCampus } from "@/lib/utils/campus";
 import { fetchBuildings, fetchRoomsForBuilding } from "@/lib/api/findmyroom";
 import {
     computeBookableUntil,
@@ -30,6 +31,11 @@ import {
     stripRedundantFreeLabel,
 } from "@/lib/utils/findmyroom";
 import { Building, Room } from "@/types/findmyroom";
+import { ScheduleSearch } from "./schedule-search";
+
+// Typing shouldn't fire a request per keystroke: the index is in the API's
+// memory, but the round trip still isn't free.
+const DEBOUNCE_MS = 300;
 
 // Availability thresholds mirrored from findmyroom's own badge logic
 // (>=50% good, >=20% limited, otherwise almost full).
@@ -218,7 +224,20 @@ export function FreeRoomsView() {
         null
     );
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    // Empty search = the buildings and their occupancy; anything typed hands
+    // the screen over to the schedule search below.
+    const [rawQuery, setRawQuery] = useState("");
+    const [query, setQuery] = useState("");
     const campus = useCampus();
+    const canSearch = SCHEDULE_SEARCH_CAMPUSES.includes(campus);
+
+    useEffect(() => {
+        const timeout = window.setTimeout(
+            () => setQuery(rawQuery.trim()),
+            DEBOUNCE_MS
+        );
+        return () => window.clearTimeout(timeout);
+    }, [rawQuery]);
 
     const {
         data: buildings = [],
@@ -299,85 +318,109 @@ export function FreeRoomsView() {
             animate="show"
             className="space-y-4 pb-4"
         >
-            {buildingsError && (
-                <motion.p
-                    variants={fadeIn}
-                    className="text-center text-sm text-destructive"
-                >
-                    {t("schedulePage.freeRooms.error")}
-                </motion.p>
+            {canSearch && (
+                <motion.div variants={fadeIn}>
+                    <SearchInput
+                        value={rawQuery}
+                        onChange={(e) => setRawQuery(e.target.value)}
+                        placeholder={t(
+                            "schedulePage.freeRooms.search.placeholder"
+                        )}
+                        aria-label={t(
+                            "schedulePage.freeRooms.search.placeholder"
+                        )}
+                        autoComplete="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                    />
+                </motion.div>
             )}
 
-            <motion.div
-                variants={fadeIn}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-            >
-                {buildingsLoading &&
-                    Array.from({ length: 4 }).map((_, i) => (
-                        <BuildingCardSkeleton key={i} />
-                    ))}
-
-                {!buildingsLoading &&
-                    campusBuildings.map((building) => {
-                        // Every room past its closing time: the building is
-                        // closed, not full.
-                        const isClosed =
-                            building.total > 0 &&
-                            (building.fermees ?? 0) >= building.total;
-                        const level = isClosed
-                            ? "unknown"
-                            : getAvailabilityLevel(
-                                  building.dispo,
-                                  building.total
-                              );
-                        return (
-                            <Card
-                                key={building.code}
-                                onClick={() => handleBuildingClick(building)}
-                                className="flex cursor-pointer flex-col gap-3 border-none bg-white p-4 shadow-md transition-transform duration-150 hover:-translate-y-0.5 dark:bg-mauria-card"
-                            >
-                                <div className="flex items-center justify-between gap-2">
-                                    <div className="flex min-w-0 items-center gap-2">
-                                        <DoorOpen className="h-5 w-5 shrink-0 text-mauria-purple dark:text-mauria-accent" />
-                                        <span className="truncate text-sm font-semibold text-foreground">
-                                            {formatBuildingName(building.nom)}
-                                        </span>
-                                    </div>
-                                    <span
-                                        className={cn(
-                                            "shrink-0 text-sm font-bold",
-                                            LEVEL_STYLES[level]
-                                        )}
-                                    >
-                                        {isClosed
-                                            ? t(
-                                                  "schedulePage.freeRooms.buildingClosed"
-                                              )
-                                            : `${building.dispo}/${building.total}`}
-                                    </span>
-                                </div>
-                                <Progress
-                                    value={building.pourcentage}
-                                    className={cn(
-                                        "h-2",
-                                        LEVEL_PROGRESS[level]
-                                    )}
-                                />
-                            </Card>
-                        );
-                    })}
-            </motion.div>
-
-            {!buildingsLoading &&
-                campusBuildings.length === 0 &&
-                !buildingsError && (
+            {canSearch && query.length > 0 ? (
+                <ScheduleSearch query={query} />
+            ) : (
+                <>
+                {buildingsError && (
                     <motion.p
                         variants={fadeIn}
-                        className="text-center text-sm text-muted-foreground"
+                        className="text-center text-sm text-destructive"
                     >
-                        {t("schedulePage.freeRooms.empty")}
+                        {t("schedulePage.freeRooms.error")}
                     </motion.p>
                 )}
+
+                <motion.div
+                    variants={fadeIn}
+                    className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                    {buildingsLoading &&
+                        Array.from({ length: 4 }).map((_, i) => (
+                            <BuildingCardSkeleton key={i} />
+                        ))}
+
+                    {!buildingsLoading &&
+                        campusBuildings.map((building) => {
+                            // Every room past its closing time: the building is
+                            // closed, not full.
+                            const isClosed =
+                                building.total > 0 &&
+                                (building.fermees ?? 0) >= building.total;
+                            const level = isClosed
+                                ? "unknown"
+                                : getAvailabilityLevel(
+                                      building.dispo,
+                                      building.total
+                                  );
+                            return (
+                                <Card
+                                    key={building.code}
+                                    onClick={() => handleBuildingClick(building)}
+                                    className="flex cursor-pointer flex-col gap-3 border-none bg-white p-4 shadow-md transition-transform duration-150 hover:-translate-y-0.5 dark:bg-mauria-card"
+                                >
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex min-w-0 items-center gap-2">
+                                            <DoorOpen className="h-5 w-5 shrink-0 text-mauria-purple dark:text-mauria-accent" />
+                                            <span className="truncate text-sm font-semibold text-foreground">
+                                                {formatBuildingName(building.nom)}
+                                            </span>
+                                        </div>
+                                        <span
+                                            className={cn(
+                                                "shrink-0 text-sm font-bold",
+                                                LEVEL_STYLES[level]
+                                            )}
+                                        >
+                                            {isClosed
+                                                ? t(
+                                                      "schedulePage.freeRooms.buildingClosed"
+                                                  )
+                                                : `${building.dispo}/${building.total}`}
+                                        </span>
+                                    </div>
+                                    <Progress
+                                        value={building.pourcentage}
+                                        className={cn(
+                                            "h-2",
+                                            LEVEL_PROGRESS[level]
+                                        )}
+                                    />
+                                </Card>
+                            );
+                        })}
+                </motion.div>
+
+                {!buildingsLoading &&
+                    campusBuildings.length === 0 &&
+                    !buildingsError && (
+                        <motion.p
+                            variants={fadeIn}
+                            className="text-center text-sm text-muted-foreground"
+                        >
+                            {t("schedulePage.freeRooms.empty")}
+                        </motion.p>
+                    )}
+                </>
+            )}
 
             <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
                 <DrawerContent className="bg-card border-border pb-safe">

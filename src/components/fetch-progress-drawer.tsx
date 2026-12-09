@@ -13,7 +13,6 @@ import {
     Loader,
     Megaphone,
     Printer,
-    Radar,
     Sparkles,
     User,
     UtensilsCrossed,
@@ -50,7 +49,6 @@ const QUERIES: Record<string, { icon: LucideIcon; label: string }> = {
     updates: { icon: Sparkles, label: "updates" },
     associations: { icon: HeartHandshake, label: "associations" },
     findmyroom: { icon: DoorOpen, label: "rooms" },
-    palantir: { icon: Radar, label: "palantir" },
     print: { icon: Printer, label: "print" },
 };
 

@@ -142,7 +142,7 @@
       },
       "purposes": {
         "title": "Finalidades",
-        "body": "Mostrar el horario, las notas, las ausencias y los documentos del usuario; sincronizar el horario con un calendario externo (URL ICS); buscar salas y grupos (Palantir); iniciar sesión en Junia Learning y en el portal de impresión. No se realiza ningún tratamiento publicitario."
+        "body": "Mostrar el horario, las notas, las ausencias y los documentos del usuario; sincronizar el horario con un calendario externo (URL ICS); buscar un aula o una clase; iniciar sesión en Junia Learning y en el portal de impresión. No se realiza ningún tratamiento publicitario."
       },
       "legalBasis": {
         "title": "Base jurídica",
@@ -150,7 +150,7 @@
       },
       "hosting": {
         "title": "Alojamiento y encargados",
-        "body": "La aplicación se sirve a través de Cloudflare y Fly.io (región de París, cdg). Los contenidos editoriales y el índice Palantir se almacenan en Supabase. Aurion, Junia Learning (Microsoft) y el portal de impresión (SafeQ) se contactan directamente con las credenciales del usuario, a petición suya."
+        "body": "La aplicación se sirve a través de Cloudflare y Fly.io (región de París, cdg). Los contenidos editoriales y el índice de búsqueda de horarios se almacenan en Supabase. Aurion, Junia Learning (Microsoft) y el portal de impresión (SafeQ) se contactan directamente con las credenciales del usuario, a petición suya."
       },
       "retention": {
         "title": "Plazos de conservación",
@@ -298,11 +298,10 @@
       "associations": "Asociaciones",
       "absences": "Ausencias",
       "documents": "Mis documentos",
-      "aurion": "Aurion",
+      "usefulLinks": "Enlaces útiles",
       "print": "Imprimir",
       "versions": "Actualizaciones",
       "settings": "Ajustes",
-      "palantir": "Palantir",
       "internships": "Prácticas",
       "roadmap": "Hoja de ruta",
       "mcp": "MCP"
@@ -332,6 +331,7 @@
     "wifiDownTitle": "Wi-Fi de Junia con problemas",
     "wifiDownBody": "La red del campus tiene problemas. La conexión puede ser inestable.",
     "downSince": "Averiado desde hace {{duration}}",
+    "findFreeRoom": "Buscar un aula libre",
     "current": "En este momento",
     "today": "Hoy",
     "tomorrow": "Mañana",
@@ -503,7 +503,23 @@
       "title": "Salas libres",
       "button": "Salas libres",
       "back": "Horario",
-      "error": "No se pudo obtener la disponibilidad de las salas. Mientras tanto, puedes consultar el horario de una sala concreta en Palantir.",
+      "error": "No se pudo obtener la disponibilidad de las salas. Mientras tanto, puedes consultar el horario de una sala con la barra de búsqueda de arriba.",
+      "search": {
+        "placeholder": "Buscar el horario de una aula...",
+        "noResults": "Sin resultados.",
+        "noLessons": "Ninguna clase en el periodo indexado.",
+        "back": "Volver",
+        "loading": "Cargando el horario…",
+        "student": "Estudiante",
+        "promotion": "Clase",
+        "aurionDownMessage": "Aurion no responde, el índice no se puede construir.",
+        "indexing": {
+          "title": "Indexando horarios",
+          "plannings": "Enumerando las clases…",
+          "events": "{{done}} / {{total}} horarios recuperados",
+          "wait": "El índice se está construyendo, inténtalo en un minuto."
+        }
+      },
       "statusFree": "Libre",
       "statusBusy": "Ocupada",
       "statusClosed": "Cerrada",
@@ -1227,10 +1243,6 @@
       "pokemon": "Sobre Pokémon",
       "slots": "Tragaperras",
       "overwatch": "Lootbox Overwatch"
-    },
-    "palantirTheme": {
-      "title": "Tema Palantir",
-      "description": "Ambiente de agujero negro en la búsqueda y el horario de Palantir"
     }
   },
   "versionsPage": {
@@ -1315,32 +1327,6 @@
       "tooLarge": "Archivo demasiado grande (máx. 100 MB)"
     }
   },
-  "palantirPage": {
-    "title": "Palantir",
-    "subtitle": "Busca un aula o una clase, y mira su horario.",
-    "placeholder": "Aula, clase…",
-    "hint": "Escribe al menos un carácter para buscar.",
-    "noResults": "Sin resultados.",
-    "noLessons": "Ninguna clase en el periodo indexado.",
-    "back": "Volver",
-    "loading": "Cargando el horario…",
-    "student": "Estudiante",
-    "promotion": "Clase",
-    "lessonCount_one": "{{count}} clase",
-    "lessonCount_other": "{{count}} clases",
-    "aurionDownMessage": "Aurion no responde, el índice no se puede construir.",
-    "kinds": {
-      "all": "Todo",
-      "room": "Aulas",
-      "group": "Clases"
-    },
-    "indexing": {
-      "title": "Indexando horarios",
-      "plannings": "Enumerando las clases…",
-      "events": "{{done}} / {{total}} horarios recuperados",
-      "wait": "El índice se está construyendo, inténtalo en un minuto."
-    }
-  },
   "fetchDrawer": {
     "open": "Ver las cargas en curso",
     "title": "Cargando",
@@ -1360,7 +1346,6 @@
       "updates": "Actualizaciones",
       "associations": "Asociaciones",
       "rooms": "Aulas libres",
-      "palantir": "Palantir",
       "print": "Impresiones",
       "other": "Otros datos"
     }
@@ -1476,5 +1461,13 @@
       "s6_projet_fin_annee": "Proyecto de fin de curso"
     },
     "builtBy": "Herramienta creada por @alex-paolo-CIR"
+  },
+  "usefulLinksPage": {
+    "title": "Enlaces útiles",
+    "links": {
+      "aurion": "Aurion",
+      "learning": "Junia Learning",
+      "print": "Impresión"
+    }
   }
 }

@@ -18,7 +18,6 @@ import {
     School,
     TriangleAlert,
     Dices,
-    Radar,
     Hourglass,
     Info,
     ShieldCheck,
@@ -53,9 +52,7 @@ import {
 import {
     GRADE_REVEAL_MODES,
     setGradeRevealMode,
-    setPalantirTheme,
     useGradeRevealMode,
-    usePalantirTheme,
     type GradeRevealMode,
 } from "@/lib/utils/experimental";
 import { resetGradeTracking } from "@/lib/utils/unopened-grades";
@@ -107,7 +104,6 @@ export function SettingsPage() {
     const navigate = useNavigate();
     const { theme, setTheme } = useTheme();
     const gradeRevealMode = useGradeRevealMode();
-    const palantirTheme = usePalantirTheme();
     const { background, setBackground } = useBackground();
     const selectedBackgroundLabel = t(
         `sidebar.backgroundParameter.${background}`
@@ -561,33 +557,6 @@ export function SettingsPage() {
                 </div>
             </motion.div>
 
-            <motion.div
-                variants={fadeIn}
-                className="flex items-center justify-between gap-4"
-            >
-                <div className="flex min-w-0 flex-1 items-center gap-3 [&_svg]:size-7!">
-                    <Radar className="h-5 w-5 shrink-0" />
-                    <div className="flex min-w-0 flex-col items-start">
-                        <Label
-                            htmlFor="palantir-theme"
-                            className="cursor-pointer text-left"
-                        >
-                            {t("settingsPage.palantirTheme.title")}
-                        </Label>
-                        <span className="text-xs text-muted-foreground text-left">
-                            {t("settingsPage.palantirTheme.description")}
-                        </span>
-                    </div>
-                </div>
-                <div className="flex shrink-0 justify-end">
-                    <Switch
-                        id="palantir-theme"
-                        checked={palantirTheme}
-                        onCheckedChange={setPalantirTheme}
-                        aria-label={t("settingsPage.palantirTheme.title")}
-                    />
-                </div>
-            </motion.div>
         </motion.div>
     );
 }

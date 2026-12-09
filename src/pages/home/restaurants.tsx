@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { isWeekend } from "date-fns";
 import {
     Apple,
     Beef,
     CakeSlice,
     Carrot,
+    ChevronDown,
     CookingPot,
     CupSoda,
     Drumstick,
@@ -37,8 +38,7 @@ import { fetchCastelRuMenu, fetchDailyMenu } from "@/lib/api/lacatho";
 import { RestaurantMenu } from "@/types/data";
 import { RESTAURANT_CAMPUSES, useCampus } from "@/lib/utils/campus";
 import { useRestaurantMenuEnabled } from "@/lib/utils/restaurant-menu";
-import { SectionHeader } from "./sections";
-import { fadeIn, staggerGroup } from "@/lib/motion";
+import { EASE, fadeIn, staggerGroup } from "@/lib/motion";
 
 const containerVariants = staggerGroup;
 const itemVariants = fadeIn;
@@ -122,6 +122,9 @@ export function RestaurantsSection() {
 
     const [selected, setSelected] = useState<RestaurantMenu | null>(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    // Collapsed by default: the RU menu is a once-a-day detail, the home page
+    // stays focused on the day's classes.
+    const [expanded, setExpanded] = useState(false);
 
     // Désactivé depuis les réglages, campus sans RU couvert par l'app
     // (Bordeaux), API pas encore à jour / injoignable, ou week-end : le RU ne
@@ -142,28 +145,51 @@ export function RestaurantsSection() {
 
     return (
         <motion.section className="mb-8" variants={containerVariants}>
-            <SectionHeader title={t("homePage.restaurants.title")} />
-
-            <motion.div
+            <motion.button
                 variants={itemVariants}
-                className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]"
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((v) => !v)}
+                className="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
             >
-                {data.restaurants.map((restaurant) => {
-                    const Icon = RESTAURANT_ICONS[restaurant.id] ?? Utensils;
-                    return (
-                        <Card
-                            key={restaurant.id}
-                            onClick={() => handleClick(restaurant)}
-                            className="flex cursor-pointer items-center gap-3 border-none bg-white p-4 shadow-md transition-transform duration-150 hover:-translate-y-0.5 dark:bg-mauria-card"
-                        >
-                            <Icon className="h-5 w-5 shrink-0 text-mauria-purple dark:text-mauria-accent" />
-                            <span className="text-sm font-semibold leading-tight text-foreground">
-                                {restaurant.name}
-                            </span>
-                        </Card>
-                    );
-                })}
-            </motion.div>
+                <span className="text-2xl font-bold text-mauria-purple dark:text-white">
+                    {t("homePage.restaurants.title")}
+                </span>
+                <ChevronDown
+                    className={`h-5 w-5 shrink-0 text-mauria-purple transition-transform duration-200 dark:text-white ${expanded ? "rotate-180" : ""}`}
+                />
+            </motion.button>
+
+            <AnimatePresence initial={false}>
+                {expanded && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: EASE }}
+                        className="overflow-hidden"
+                    >
+                        <div className="mt-4 grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
+                            {data.restaurants.map((restaurant) => {
+                                const Icon =
+                                    RESTAURANT_ICONS[restaurant.id] ?? Utensils;
+                                return (
+                                    <Card
+                                        key={restaurant.id}
+                                        onClick={() => handleClick(restaurant)}
+                                        className="flex cursor-pointer items-center gap-3 border-none bg-white p-4 shadow-md transition-transform duration-150 hover:-translate-y-0.5 dark:bg-mauria-card"
+                                    >
+                                        <Icon className="h-5 w-5 shrink-0 text-mauria-purple dark:text-mauria-accent" />
+                                        <span className="text-sm font-semibold leading-tight text-foreground">
+                                            {restaurant.name}
+                                        </span>
+                                    </Card>
+                                );
+                            })}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
                 <DrawerContent className="bg-card border-border pb-safe">

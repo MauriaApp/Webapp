@@ -1180,10 +1180,16 @@
 
 /*
   react-simple-pull-to-refresh: prevent content from appearing under an invisible layer
-  when the children are translated during pull. Allow the wrapper to overflow visibly
-  so the translated content isn’t clipped by the container.
+  when the children are translated during pull. Allow the wrapper and its children
+  container to overflow visibly so the translated content isn't clipped by the
+  container — and so does anything painted outside a full-width child (focus
+  rings, hover shadows, which were cut on the left and right edges).
+  The library sets `overflow-x: hidden` on `.ptr__children` while dragging, hence
+  the `!important`; the layout root keeps its own `overflow-hidden`, so this
+  can't introduce a horizontal scrollbar.
 */
-.ptr {
+.ptr,
+.ptr__children {
     overflow: visible !important;
 }
 

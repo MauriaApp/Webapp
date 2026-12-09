@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The page-level search field (Palantir, associations, internships): a
+ * The page-level search field (free rooms, associations, internships): a
  * magnifier inside a standard Input. One component so the three never drift.
  * `className` styles the wrapper (e.g. `flex-1`); everything else goes to the
  * input.
