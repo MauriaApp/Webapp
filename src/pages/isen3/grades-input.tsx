@@ -8,6 +8,16 @@ function clampGrade(value: number): number {
     return Math.min(20, Math.max(0, value));
 }
 
+function sanitizeDecimalInput(raw: string): string {
+    const cleaned = raw.replace(/[^0-9.,]/g, "");
+    const firstSep = cleaned.search(/[.,]/);
+    if (firstSep === -1) return cleaned;
+    return (
+        cleaned.slice(0, firstSep + 1) +
+        cleaned.slice(firstSep + 1).replace(/[.,]/g, "")
+    );
+}
+
 /** Champ de note 0–20 non contrôlé : validé au blur ou sur Entrée. */
 export function GradeInput({
     value,
@@ -22,24 +32,31 @@ export function GradeInput({
     ariaLabel?: string;
     className?: string;
 }) {
-    const commit = (raw: string) => {
-        const parsed = parseValue(raw);
+    const commit = (input: HTMLInputElement) => {
+        const parsed = parseValue(input.value);
         const next = parsed === null ? null : clampGrade(parsed);
+        input.value = next === null ? "" : String(next);
         if (next !== value) onCommit(next);
     };
 
     return (
         <Input
             key={value ?? "empty"}
-            type="number"
+            type="text"
             inputMode="decimal"
-            min={0}
-            max={20}
-            step={0.25}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             defaultValue={value ?? ""}
             placeholder={placeholder}
             aria-label={ariaLabel}
-            onBlur={(e) => commit(e.currentTarget.value)}
+            onChange={(e) => {
+                const sanitized = sanitizeDecimalInput(e.currentTarget.value);
+                if (sanitized !== e.currentTarget.value) {
+                    e.currentTarget.value = sanitized;
+                }
+            }}
+            onBlur={(e) => commit(e.currentTarget)}
             onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
             }}
@@ -47,8 +64,10 @@ export function GradeInput({
             // gardent une bordure (variant outline) — c'est ce qui distingue
             // « on clique » de « on tape dedans ». text-base sur mobile : iOS
             // zoome la page entière sur un champ de moins de 16px au focus.
+            // type="text" + inputMode="decimal" évite les blocages de "." et ","
+            // des claviers mobiles (Android/iOS) sur <input type="number">.
             className={cn(
-                "h-8 w-20 border-transparent bg-muted/60 px-2 text-base tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-mauria-purple/40 focus-visible:ring-offset-0 md:text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+                "h-8 w-20 border-transparent bg-muted/60 px-2 text-base tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-mauria-purple/40 focus-visible:ring-offset-0 md:text-sm",
                 className
             )}
         />
