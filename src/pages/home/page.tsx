@@ -17,6 +17,7 @@ import { PullToRefresh } from "@/components/pull-to-refresh";
 import { Lesson } from "@/types/aurion";
 import {
     EmptyState,
+    FreeRoomsButton,
     ImportantMessage,
     JuniaStatusWarning,
     LessonsSection,
@@ -26,6 +27,7 @@ import { RestaurantsSection } from "./restaurants";
 import { DrawerPlanningContent } from "@/components/drawer-planning-content";
 import { PreparedLesson } from "@/types/home";
 import { useTranslation } from "react-i18next";
+import { FREE_ROOMS_CAMPUSES, useCampus } from "@/lib/utils/campus";
 
 export function HomePage() {
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -87,6 +89,9 @@ export function HomePage() {
     });
 
     const juniaStatus = useJuniaStatus();
+    // findmyroom ne couvre que Lille et Bordeaux : rien à proposer à
+    // Châteauroux.
+    const showFreeRooms = FREE_ROOMS_CAMPUSES.includes(useCampus());
 
     const colles = useColles();
     const resolvedLessons = useResolvedPlanning(lessons);
@@ -143,6 +148,7 @@ export function HomePage() {
                 <WelcomeHeader firstName={firstName} />
                 <ImportantMessage messages={importantMessages} />
                 <JuniaStatusWarning status={juniaStatus} />
+                {showFreeRooms && <FreeRoomsButton />}
                 <RestaurantsSection />
 
                 {current && (
