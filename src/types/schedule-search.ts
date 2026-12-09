@@ -1,7 +1,7 @@
-export type PalantirEntityKind = "room" | "group" | "teacher";
+export type SearchEntityKind = "room" | "group" | "teacher";
 
-export interface PalantirEntity {
-    kind: PalantirEntityKind;
+export interface SearchEntity {
+    kind: SearchEntityKind;
     /** Opaque key handed back to the API to get the schedule. */
     id: string;
     label: string;
@@ -13,13 +13,13 @@ export interface PalantirEntity {
     count: number;
     /**
      * The entity's khôlles group, for a student's class entity — resolved
-     * server-side off the private roster by /palantir/people. Absent for
+     * server-side off the private roster by the people endpoint. Absent for
      * everything else, including a class opened from the normal search.
      */
     collesGroup?: string | null;
 }
 
-export interface PalantirIndexStatus {
+export interface SearchIndexStatus {
     state: "empty" | "building" | "ready";
     phase: "plannings" | "events" | null;
     done: number;
@@ -40,30 +40,30 @@ export interface PalantirIndexStatus {
     };
 }
 
-export interface PalantirSearchResult {
-    results: PalantirEntity[];
-    status: PalantirIndexStatus;
+export interface SearchResult {
+    results: SearchEntity[];
+    status: SearchIndexStatus;
 }
 
 /** A teacher of the index. Admin-only results, invisible to everyone else. */
-export interface PalantirTeacher {
+export interface SearchTeacher {
     /** As Aurion writes it, e.g. "Monsieur BELLEUDY". */
     name: string;
     lessons: number;
 }
 
 /** A student of a promotion roster. Admin-only results. */
-export interface PalantirStudent {
+export interface SearchStudent {
     firstName: string;
     lastName: string;
     className: string;
-    /** The class as a Palantir entity id, to open its planning on click. */
+    /** The class as a search entity id, to open its planning on click. */
     groupId: string;
     /** The student's khôlles group, resolved server-side. Null if unknown. */
     collesGroup: string | null;
 }
 
-export interface PalantirPeopleResult {
-    teachers: PalantirTeacher[];
-    students: PalantirStudent[];
+export interface SearchPeopleResult {
+    teachers: SearchTeacher[];
+    students: SearchStudent[];
 }

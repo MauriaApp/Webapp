@@ -142,7 +142,7 @@
       },
       "purposes": {
         "title": "Purposes",
-        "body": "Displaying the user's schedule, grades, absences and documents; syncing the schedule to an external calendar (ICS URL); searching rooms and groups (Palantir); signing the user in to Junia Learning and the print portal. No advertising processing is carried out."
+        "body": "Displaying the user's schedule, grades, absences and documents; syncing the schedule to an external calendar (ICS URL); searching a room or a class; signing the user in to Junia Learning and the print portal. No advertising processing is carried out."
       },
       "legalBasis": {
         "title": "Legal basis",
@@ -150,7 +150,7 @@
       },
       "hosting": {
         "title": "Hosting and processors",
-        "body": "The app is served by Cloudflare and Fly.io (Paris region, cdg). Editorial content and the Palantir index are stored with Supabase. Aurion, Junia Learning (Microsoft) and the print portal (SafeQ) are contacted directly with the user's credentials, at the user's request."
+        "body": "The app is served by Cloudflare and Fly.io (Paris region, cdg). Editorial content and the schedule search index are stored with Supabase. Aurion, Junia Learning (Microsoft) and the print portal (SafeQ) are contacted directly with the user's credentials, at the user's request."
       },
       "retention": {
         "title": "Retention periods",
@@ -302,7 +302,6 @@
       "print": "Print",
       "versions": "Updates",
       "settings": "Settings",
-      "palantir": "Palantir",
       "internships": "Internships",
       "roadmap": "Roadmap",
       "mcp": "MCP"
@@ -332,6 +331,7 @@
     "wifiDownTitle": "Junia Wi-Fi disrupted",
     "wifiDownBody": "The campus network is having issues. Your connection may be unstable.",
     "downSince": "Down for {{duration}}",
+    "findFreeRoom": "Find a free room",
     "current": "Currently",
     "today": "Today",
     "tomorrow": "Tomorrow",
@@ -503,7 +503,23 @@
       "title": "Free rooms",
       "button": "Free rooms",
       "back": "Schedule",
-      "error": "Couldn't fetch room availability right now. In the meantime, you can check a specific room's timetable on Palantir.",
+      "error": "Couldn't fetch room availability right now. In the meantime, you can look up a room's timetable with the search bar above.",
+      "search": {
+        "placeholder": "Search a room's schedule...",
+        "noResults": "No results.",
+        "noLessons": "No lesson over the indexed period.",
+        "back": "Back",
+        "loading": "Loading the schedule…",
+        "student": "Student",
+        "promotion": "Class",
+        "aurionDownMessage": "Aurion is unreachable, the index cannot be built.",
+        "indexing": {
+          "title": "Indexing schedules",
+          "plannings": "Listing the classes…",
+          "events": "{{done}} / {{total}} schedules fetched",
+          "wait": "The index is building, try again in a minute."
+        }
+      },
       "statusFree": "Free",
       "statusBusy": "Occupied",
       "statusClosed": "Closed",
@@ -1227,10 +1243,6 @@
       "pokemon": "Pokémon booster",
       "slots": "Slot machine",
       "overwatch": "Overwatch lootbox"
-    },
-    "palantirTheme": {
-      "title": "Palantir theme",
-      "description": "Black-hole ambiance on Palantir's search and calendar"
     }
   },
   "versionsPage": {
@@ -1315,32 +1327,6 @@
       "tooLarge": "File too large (100 MB max)"
     }
   },
-  "palantirPage": {
-    "title": "Palantir",
-    "subtitle": "Search for a room or a class, and see its schedule.",
-    "placeholder": "Room, class…",
-    "hint": "Type at least one character to start searching.",
-    "noResults": "No results.",
-    "noLessons": "No lesson over the indexed period.",
-    "back": "Back",
-    "loading": "Loading the schedule…",
-    "student": "Student",
-    "promotion": "Class",
-    "lessonCount_one": "{{count}} lesson",
-    "lessonCount_other": "{{count}} lessons",
-    "aurionDownMessage": "Aurion is unreachable, the index cannot be built.",
-    "kinds": {
-      "all": "All",
-      "room": "Rooms",
-      "group": "Classes"
-    },
-    "indexing": {
-      "title": "Indexing schedules",
-      "plannings": "Listing the classes…",
-      "events": "{{done}} / {{total}} schedules fetched",
-      "wait": "The index is building, try again in a minute."
-    }
-  },
   "fetchDrawer": {
     "open": "See ongoing loads",
     "title": "Loading",
@@ -1360,7 +1346,6 @@
       "updates": "Updates",
       "associations": "Associations",
       "rooms": "Free rooms",
-      "palantir": "Palantir",
       "print": "Printing",
       "other": "Other data"
     }

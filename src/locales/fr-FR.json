@@ -142,7 +142,7 @@
       },
       "purposes": {
         "title": "Finalités",
-        "body": "Afficher l'emploi du temps, les notes, les absences et les documents de l'utilisateur ; synchroniser l'emploi du temps vers un calendrier externe (URL ICS) ; rechercher des salles et des groupes (Palantir) ; authentifier l'utilisateur auprès de Junia Learning et du portail d'impression. Aucun traitement publicitaire n'est effectué."
+        "body": "Afficher l'emploi du temps, les notes, les absences et les documents de l'utilisateur ; synchroniser l'emploi du temps vers un calendrier externe (URL ICS) ; rechercher une salle ou une classe ; authentifier l'utilisateur auprès de Junia Learning et du portail d'impression. Aucun traitement publicitaire n'est effectué."
       },
       "legalBasis": {
         "title": "Base légale",
@@ -150,7 +150,7 @@
       },
       "hosting": {
         "title": "Hébergement et sous-traitants",
-        "body": "L'application est servie par Cloudflare et Fly.io (région Paris, cdg). Les contenus éditoriaux et l'index Palantir sont stockés chez Supabase. Aurion, Junia Learning (Microsoft) et le portail d'impression (SafeQ) sont contactés directement avec les identifiants de l'utilisateur, à sa demande."
+        "body": "L'application est servie par Cloudflare et Fly.io (région Paris, cdg). Les contenus éditoriaux et l'index de recherche des emplois du temps sont stockés chez Supabase. Aurion, Junia Learning (Microsoft) et le portail d'impression (SafeQ) sont contactés directement avec les identifiants de l'utilisateur, à sa demande."
       },
       "retention": {
         "title": "Durées de conservation",
@@ -302,7 +302,6 @@
       "print": "Imprimer",
       "versions": "Mises à jour",
       "settings": "Paramètres",
-      "palantir": "Palantir",
       "internships": "Stages",
       "roadmap": "Roadmap",
       "mcp": "MCP"
@@ -332,6 +331,7 @@
     "wifiDownTitle": "Wi-Fi Junia perturbé",
     "wifiDownBody": "Le réseau du campus rencontre des problèmes. La connexion peut être instable.",
     "downSince": "En panne depuis {{duration}}",
+    "findFreeRoom": "Chercher une salle libre",
     "current": "En ce moment",
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
@@ -503,7 +503,23 @@
       "title": "Salles libres",
       "button": "Salles libres",
       "back": "Planning",
-      "error": "Impossible de récupérer les disponibilités pour le moment. En attendant, tu peux vérifier l'emploi du temps d'une salle spécifique sur Palantir.",
+      "error": "Impossible de récupérer les disponibilités pour le moment. En attendant, tu peux chercher l'emploi du temps d'une salle avec la barre de recherche ci-dessus.",
+      "search": {
+        "placeholder": "Chercher l'EdT d'une salle...",
+        "noResults": "Aucun résultat.",
+        "noLessons": "Aucun cours sur la période indexée.",
+        "back": "Retour",
+        "loading": "Chargement de l'emploi du temps…",
+        "student": "Étudiant",
+        "promotion": "Classe",
+        "aurionDownMessage": "Aurion est injoignable, l'index ne peut pas être construit.",
+        "indexing": {
+          "title": "Indexation des plannings",
+          "plannings": "Énumération des classes…",
+          "events": "{{done}} / {{total}} plannings récupérés",
+          "wait": "L'index se construit, réessayez dans une minute."
+        }
+      },
       "statusFree": "Libre",
       "statusBusy": "Occupée",
       "statusClosed": "Fermée",
@@ -1227,10 +1243,6 @@
       "pokemon": "Booster Pokémon",
       "slots": "Machine à sous",
       "overwatch": "Lootbox Overwatch"
-    },
-    "palantirTheme": {
-      "title": "Thème Palantir",
-      "description": "Ambiance trou noir sur la recherche et le planning de Palantir"
     }
   },
   "versionsPage": {
@@ -1315,32 +1327,6 @@
       "tooLarge": "Fichier trop volumineux (100 Mo max)"
     }
   },
-  "palantirPage": {
-    "title": "Palantir",
-    "subtitle": "Cherchez une salle ou une classe, et voyez son emploi du temps.",
-    "placeholder": "Salle, classe…",
-    "hint": "Tapez au moins un caractère pour lancer la recherche.",
-    "noResults": "Aucun résultat.",
-    "noLessons": "Aucun cours sur la période indexée.",
-    "back": "Retour",
-    "loading": "Chargement de l'emploi du temps…",
-    "student": "Étudiant",
-    "promotion": "Classe",
-    "lessonCount_one": "{{count}} cours",
-    "lessonCount_other": "{{count}} cours",
-    "aurionDownMessage": "Aurion est injoignable, l'index ne peut pas être construit.",
-    "kinds": {
-      "all": "Tout",
-      "room": "Salles",
-      "group": "Classes"
-    },
-    "indexing": {
-      "title": "Indexation des plannings",
-      "plannings": "Énumération des classes…",
-      "events": "{{done}} / {{total}} plannings récupérés",
-      "wait": "L'index se construit, réessayez dans une minute."
-    }
-  },
   "fetchDrawer": {
     "open": "Voir les chargements en cours",
     "title": "Chargements en cours",
@@ -1360,7 +1346,6 @@
       "updates": "Mises à jour",
       "associations": "Associations",
       "rooms": "Salles libres",
-      "palantir": "Palantir",
       "print": "Impressions",
       "other": "Autres données"
     }

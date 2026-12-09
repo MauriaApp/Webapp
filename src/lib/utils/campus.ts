@@ -20,6 +20,10 @@ export const WIFI_CAMPUS: Campus = "lille";
 // findmyroom ne couvre que Lille et Bordeaux : rien à Châteauroux.
 export const FREE_ROOMS_CAMPUSES: Campus[] = ["lille", "bordeaux"];
 
+// L'index des emplois du temps n'est construit que pour Lille : la recherche
+// n'a rien à répondre sur les autres campus.
+export const SCHEDULE_SEARCH_CAMPUSES: Campus[] = ["lille"];
+
 // Rétro-compat : le campus vivait dans la clé du menu du RU avant d'en avoir
 // la sienne ("none" | "lille" | "chateauroux").
 const LEGACY_RESTAURANT_MENU_KEY = "mauria-restaurant-menu";

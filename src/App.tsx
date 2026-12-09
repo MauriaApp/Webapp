@@ -35,7 +35,6 @@ import { RoadmapPage } from "./pages/secondary/roadmap";
 import { ConnectPage } from "./pages/secondary/connect";
 import { PrintPage } from "./pages/secondary/print";
 import { SettingsPage } from "./pages/secondary/settings";
-import { PalantirPage } from "./pages/palantir/page";
 import { InternshipsPage } from "./pages/internships/page";
 import { PlanningPreviewPage } from "./pages/dev/planning-preview";
 import { PrivacyPage } from "./pages/secondary/privacy";
@@ -120,7 +119,6 @@ function AppRoutes() {
                     />
                     <Route path="/learning" element={<LearningPage />} />
                     <Route path="/print" element={<PrintPage />} />
-                    <Route path="/palantir" element={<PalantirPage />} />
                     <Route
                         path="/internships"
                         element={<InternshipsPage />}

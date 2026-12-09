@@ -73,7 +73,7 @@ export function buildCollesLessons(
     return buildColleLessons(collesClass, group);
 }
 
-/* ------------------------------------------------------- Palantir rooms -- */
+/* --------------------------------------------------- Search: by room -- */
 
 const normalizeRoom = (value: string) =>
     value
@@ -84,8 +84,8 @@ const normalizeRoom = (value: string) =>
         .toLowerCase();
 
 /**
- * Every khôlle of every group, bucketed by room, for Palantir's room
- * plannings — the sheet is public (no roster), so no API call is needed.
+ * Every khôlle of every group, bucketed by room, for a room's schedule in
+ * the search — the sheet is public (no roster), so no API call is needed.
  * Built once per language, since the event titles are localized.
  */
 let cachedRoomColles: {
@@ -118,9 +118,9 @@ function allRoomColles(): Map<string, Lesson[]> {
 }
 
 /**
- * Every khôlle happening in `room` — Palantir room labels ("IC2 C403") match
- * the colles sheet's rooms, and a suffix in the sheet ("IC2 C403 - Labo")
- * still matches the shorter Palantir label.
+ * Every khôlle happening in `room` — the search's room labels ("IC2 C403")
+ * match the colles sheet's rooms, and a suffix in the sheet ("IC2 C403 -
+ * Labo") still matches the shorter search label.
  */
 export function getRoomCollesLessons(room: string): Lesson[] {
     const byRoom = allRoomColles();
@@ -138,7 +138,7 @@ export function getRoomCollesLessons(room: string): Lesson[] {
     return lessons;
 }
 
-/* -------------------------------------------- Palantir classes, people -- */
+/* -------------------------------------------- Search: classes, people -- */
 
 const labelTokens = (value: string) =>
     value
@@ -149,7 +149,7 @@ const labelTokens = (value: string) =>
         .filter(Boolean);
 
 /**
- * The colles class behind a Palantir class label. Aurion writes the long
+ * The colles class behind a searched class label. Aurion writes the long
  * promotion label ("2ème année CPGE filière MPI du lycée OZANAM - … -
  * 2026/2027"), the sheet the filière alone ("MPI"): the filière is the
  * only shared token, and an exact one — "MPI" never appears inside
@@ -161,9 +161,9 @@ function matchCollesClass(classLabel: string): CollesClass | undefined {
 }
 
 /**
- * Every khôlle of the class — all of its groups at once, for Palantir
- * class plannings (a class entity, or a student whose group couldn't be
- * resolved server-side).
+ * Every khôlle of the class — all of its groups at once, for a class
+ * schedule (a class entity, or a student whose group couldn't be resolved
+ * server-side).
  */
 export function getClassCollesLessons(classLabel: string): Lesson[] {
     const collesClass = matchCollesClass(classLabel);
@@ -174,7 +174,7 @@ export function getClassCollesLessons(classLabel: string): Lesson[] {
     );
 }
 
-/** One group's khôlles — a Palantir student's own, resolved server-side. */
+/** One group's khôlles — a searched student's own, resolved server-side. */
 export function getStudentCollesLessons(
     classLabel: string,
     group: string
@@ -237,7 +237,8 @@ function allTeacherColles(): Map<string, Lesson[]> {
 }
 
 /**
- * Every khôlle a teacher gives — Palantir teacher plannings. The sheet
+ * Every khôlle a teacher gives — a teacher's schedule in the search. The
+ * sheet
  * writes "M. Humeau", Aurion "Monsieur HUMEAU": surnames are the only
  * reliable bridge, so the match is on any shared name token.
  */
