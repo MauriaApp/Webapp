@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import FullCalendar from "@fullcalendar/react";
 import FrLocale from "@fullcalendar/core/locales/fr";
 import EsLocale from "@fullcalendar/core/locales/es";
-import { ArrowLeft, Plus, Search } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { fetchPlanning } from "@/lib/api/aurion";
 import { useQuery } from "@tanstack/react-query";
@@ -34,7 +34,6 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
 import { useColles, useResolvedPlanning } from "@/lib/hooks/use-colles";
-import { FREE_ROOMS_CAMPUSES, useCampus } from "@/lib/utils/campus";
 import { applyExtraTime, useExtraTimeEnabled } from "@/lib/utils/extra-time";
 import { useLocation, useNavigate } from "react-router";
 
@@ -70,8 +69,6 @@ export function PlanningPage() {
         fromHome ? "freeRooms" : "calendar"
     );
     const { isWarming } = useAurionWarm();
-    // Châteauroux has no findmyroom buildings: hide the free-rooms button.
-    const showFreeRooms = FREE_ROOMS_CAMPUSES.includes(useCampus());
 
     const colles = useColles();
 
@@ -203,16 +200,6 @@ export function PlanningPage() {
                     </h2>
                     {view === "calendar" ? (
                         <div className="flex items-center gap-2">
-                            {showFreeRooms && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setView("freeRooms")}
-                                >
-                                    <Search className="h-4 w-4" />
-                                    {t("schedulePage.freeRooms.button")}
-                                </Button>
-                            )}
                             <Button
                                 size="sm"
                                 className="w-9 px-0"

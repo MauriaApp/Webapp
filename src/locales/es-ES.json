@@ -298,7 +298,7 @@
       "associations": "Asociaciones",
       "absences": "Ausencias",
       "documents": "Mis documentos",
-      "aurion": "Aurion",
+      "usefulLinks": "Enlaces útiles",
       "print": "Imprimir",
       "versions": "Actualizaciones",
       "settings": "Ajustes",
@@ -1461,5 +1461,13 @@
       "s6_projet_fin_annee": "Proyecto de fin de curso"
     },
     "builtBy": "Herramienta creada por @alex-paolo-CIR"
+  },
+  "usefulLinksPage": {
+    "title": "Enlaces útiles",
+    "links": {
+      "aurion": "Aurion",
+      "learning": "Junia Learning",
+      "print": "Impresión"
+    }
   }
 }
