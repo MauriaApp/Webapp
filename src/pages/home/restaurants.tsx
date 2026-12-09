@@ -143,8 +143,10 @@ export function RestaurantsSection() {
         setIsDrawerOpen(true);
     };
 
+    // `mb-5` + le `pb-3` de la grille (voir plus bas) = l'ancien `mb-8` : les
+    // 12px rendus à l'ombre ne décalent donc pas la suite de la page.
     return (
-        <motion.section className="mb-8" variants={containerVariants}>
+        <motion.section className="mb-5" variants={containerVariants}>
             <motion.button
                 variants={itemVariants}
                 type="button"
@@ -169,7 +171,11 @@ export function RestaurantsSection() {
                         transition={{ duration: 0.3, ease: EASE }}
                         className="overflow-hidden"
                     >
-                        <div className="mt-4 grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
+                        {/* `overflow-hidden` est imposé par l'animation de
+                            hauteur et couperait le bas de l'ombre des cartes
+                            (~10px) : le padding la rend à l'intérieur de la
+                            zone de clip. */}
+                        <div className="mt-4 grid gap-3 pb-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
                             {data.restaurants.map((restaurant) => {
                                 const Icon =
                                     RESTAURANT_ICONS[restaurant.id] ?? Utensils;
