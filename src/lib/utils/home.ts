@@ -65,18 +65,23 @@ export const parseFromTitle = (lesson: Lesson) => {
     const location = leading[0] ?? "";
     const note = leading.slice(1);
 
+    const type = lines[typeIndex] || lesson.className || "";
+    const courseLabel = course
+        ? TYPE_CODE.test(course)
+            ? formatLessonType(course)
+            : course
+        : note.join(" ");
+
     return {
-        // No course and no note happens (a workshop, a meeting); the caller
-        // falls back to the type rather than on the raw multi-line title.
-        // A lone type code means Aurion left the course name blank: show it
-        // through the type dictionary rather than the raw code.
-        courseTitle: course
-            ? TYPE_CODE.test(course)
-                ? formatLessonType(course)
-                : course
-            : note.join(" "),
+        // A blank course with no note really happens — a partiel posted as
+        // "\nPartiels selon planning\n\nPARTIEL", a meeting — and an empty
+        // title renders as an empty card on the home page, which shows
+        // `courseTitle` as is. Fall back to the type, then to the room text,
+        // rather than ever returning nothing.
+        courseTitle:
+            courseLabel || formatLessonType(type) || location || lesson.title,
         location,
-        type: lines[typeIndex] || lesson.className || "",
+        type,
         teacher: teacher ?? "",
     };
 };
@@ -254,6 +259,7 @@ const lessonTypes = new Set([
     "DS_SURV",
     "EXAM",
     "EXAM_SURV",
+    "PARTIEL",
     "SOUTENANCE",
     "VISITE",
     "CONF",

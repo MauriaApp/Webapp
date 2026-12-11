@@ -364,6 +364,7 @@
       "DS_SURV": "DS",
       "EXAM": "Examen",
       "EXAM_SURV": "Examen",
+      "PARTIEL": "Partiel",
       "SOUTENANCE": "Soutenance",
       "VISITE": "Visite",
       "CONF": "Conférence",
