@@ -10,6 +10,7 @@ import {
     CalendarOff,
     Printer,
     FileText,
+    Radar,
     Briefcase,
     MailQuestionMark,
     ArrowDownRightFromSquare,
@@ -20,6 +21,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import {
     Sheet,
     SheetContent,
     SheetFooter,
@@ -27,6 +34,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet";
+import { StepText } from "@/components/tutorial-steps";
 import { useTheme } from "@/components/theme-provider";
 import { useNavigate } from "react-router";
 import { applyScale, readInitialSize } from "@/lib/utils/scale";
@@ -44,6 +52,9 @@ const githubURL = "https://github.com/MauriaApp";
 export default function Sidebar() {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
+    // Palantir's page is gone: its sidebar entry only explains where the
+    // search moved, so it opens this notice instead of navigating.
+    const [palantirNoticeOpen, setPalantirNoticeOpen] = useState(false);
     const { setTheme } = useTheme();
     const { data: updates } = useQuery({
         queryKey: ["updates"],
@@ -171,6 +182,16 @@ export default function Sidebar() {
                             variant="ghost"
                             size="sm"
                             className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
+                            onClick={() => setPalantirNoticeOpen(true)}
+                        >
+                            <Radar className="h-5 w-5" />
+                            {t("sidebar.actions.palantir")}
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="group w-full justify-start gap-3 px-0 h-10 [&_svg]:size-7 hover:bg-mauria-purple/10 dark:hover:bg-white/10 oled:hover:bg-white/10"
                             onClick={() => handleNavigate("/internships")}
                         >
                             <Briefcase className="h-5 w-5" />
@@ -259,6 +280,29 @@ export default function Sidebar() {
                         <span className="ml-1">—</span>*/}
                     </div>
                 </SheetFooter>
+
+                <Dialog
+                    open={palantirNoticeOpen}
+                    onOpenChange={setPalantirNoticeOpen}
+                >
+                    <DialogContent className="max-w-sm">
+                        <DialogHeader className="text-left">
+                            <DialogTitle className="flex items-center gap-2">
+                                <Radar className="size-5" />
+                                {t("sidebar.palantirNotice.title")}
+                            </DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-2 text-left text-sm text-muted-foreground">
+                            <p>
+                                <StepText
+                                    text={t("sidebar.palantirNotice.body")}
+                                    inline
+                                />
+                            </p>
+                            <p>{t("sidebar.palantirNotice.warning")}</p>
+                        </div>
+                    </DialogContent>
+                </Dialog>
             </SheetContent>
         </Sheet>
     );

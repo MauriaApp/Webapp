@@ -302,9 +302,15 @@
       "print": "Imprimir",
       "versions": "Actualizaciones",
       "settings": "Ajustes",
+      "palantir": "Palantir",
       "internships": "Prácticas",
       "roadmap": "Hoja de ruta",
       "mcp": "MCP"
+    },
+    "palantirNotice": {
+      "title": "Palantir se ha movido",
+      "body": "La búsqueda de aulas y planificaciones ahora está en la página de inicio, en «@search Buscar un aula libre».",
+      "warning": "Este acceso desaparecerá en unas semanas."
     },
     "help": "¿Una pregunta, una idea?",
     "logOut": "Cerrar sesión",

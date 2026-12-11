@@ -27,6 +27,7 @@ import {
     Plus,
     Puzzle,
     Radio,
+    Search,
     Settings,
 } from "lucide-react";
 
@@ -53,6 +54,7 @@ const CHIP_ICONS: Record<
     plus: Plus,
     puzzle: Puzzle,
     radio: Radio,
+    search: Search,
     settings: Settings,
 };
 
@@ -94,17 +96,25 @@ function WebChip({ url, label }: { url: string; label: string }) {
  * One tutorial step, with the UI elements it references (« … ») rendered as
  * button-like chips. `url` is the tutorial's web address, if it has one: the
  * «@web …» token becomes a copy chip pointing at it.
+ *
+ * `inline` lays the parts out as running text instead of a wrapping flex row:
+ * in a row every text chunk is its own flex item, so a period right after a
+ * chip can be pushed to the next line.
  */
 export function StepText({
     text,
     url,
+    inline = false,
 }: {
     text: string;
     url?: string | null;
+    inline?: boolean;
 }) {
     const parts = text.split(/«([^»]*)»/g);
     return (
-        <span className="flex flex-wrap items-center gap-1">
+        <span
+            className={inline ? undefined : "flex flex-wrap items-center gap-1"}
+        >
             {parts.map((part, index) => {
                 if (index % 2 === 0) {
                     return part ? (
