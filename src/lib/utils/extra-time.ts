@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { format } from "date-fns";
 
+import type { EventRef } from "@/lib/api/aurion";
 import { Lesson } from "@/types/aurion";
 import { parseFromTitle, toDate } from "./home";
 import { getFromStorage, saveToStorage } from "./storage";
@@ -52,35 +53,40 @@ const isExam = (lesson: Lesson) =>
     /^(DS|EXAM)/i.test(parseFromTitle(lesson).type) ||
     /^(DS|EXAM)/i.test(lesson.className);
 
-// Aurion embeds the exact tiers-temps schedule in the note field of an exam
-// the school already granted it to ("Horaire TT: 7h30-10h10", "TT :
-// 7H30-10H10" — the word and the spacing vary). The event's own times stay
-// nominal (8:00-10:00) while the TT student actually sits it 7:30-10:10 —
-// shifted earlier rather than simply running longer. Minutes are optional
-// in case Aurion spells a round hour ("7h30-10h").
+// Aurion embeds the exact tiers-temps slot in the note field of an exam the
+// school already granted it to ("Horaire TT: 7h30-10h10", "TT : 7H30-10H10",
+// "horaire tiers-temps: 08h40-10h00 en salle IC2 C350" — the word, its
+// spelling and the spacing all vary). The event's own times stay nominal
+// (9:00-10:20) while the TT student actually sits it 8:40-10:00: the granted
+// slot is the real one, shifted earlier rather than simply running longer.
+// Minutes are optional in case Aurion spells a round hour ("7h30-10h").
+const TT_NOTE = /(?:horaire\s+)?(?:tt|tiers[\s-]*temps)\s*:/i;
+
 const TT_SCHEDULE =
-    /(?:horaire\s+)?\btt\b\s*:\s*(\d{1,2})\s*h\s*(\d{2})?\s*-\s*(\d{1,2})\s*h\s*(\d{2})?/i;
+    /(?:horaire\s+)?(?:tt|tiers[\s-]*temps)\s*:\s*(\d{1,2})\s*h\s*(\d{2})?\s*-\s*(\d{1,2})\s*h\s*(\d{2})?(?:\s+en\s+salle\s+([^\s,;]+(?:\s+[^\s,;]+)?))?/i;
 
 // The same note carries the room the TT student sits the exam in, when it
 // differs from the nominal one ("Salle TT : A903, IC2, 41 Bvd Vauban"). The
-// capture stops at the next field so a flattened title still parses.
+// capture stops at the next field so a flattened title still parses. The
+// "… en salle X" shape rides along with the schedule itself (see
+// TT_SCHEDULE), so both sources feed withTtRoom.
 const TT_ROOM = /\bsalle\s+tt\s*:\s*(.+?)(?=\s+horaire\s+tt\b|\n|$)/i;
 
 // Swap the nominal room for the TT one in the title: every reader
 // (parseFromTitle, the calendar, the drawer) then shows the right room. The
 // "Salle " prefix puts it back in the shape formatLessonLocation expects
 // ("Salle A903, IC2, …" → "IC2 A903").
-const withTtRoom = (lesson: Lesson): string => {
-    const room = TT_ROOM.exec(lesson.title)?.[1]?.trim();
+const withTtRoom = (lesson: Lesson, ttRoom?: string): string => {
+    const room = (ttRoom ?? TT_ROOM.exec(lesson.title)?.[1])?.trim();
     if (!room) return lesson.title;
 
     // Like the schedule, this must not depend on the title having real line
-    // breaks: flattened, the nominal room is everything before "Salle TT".
+    // breaks: flattened, the nominal room is everything before the TT note.
     if (!lesson.title.includes("\n")) {
-        return lesson.title.replace(
-            /^[\s\S]*?(?=\s*\bsalle\s+tt\s*:)/i,
-            `Salle ${room}`
-        );
+        const at = lesson.title.search(TT_NOTE);
+        return at === -1
+            ? lesson.title
+            : `Salle ${room} ${lesson.title.slice(at)}`;
     }
 
     const nominal = parseFromTitle(lesson).location;
@@ -103,20 +109,35 @@ const atTime = (day: Date, hours: string, minutes?: string) => {
 // Same shape as Aurion's timestamps (ds.ts builds its own lessons with it).
 const DATETIME_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
+// The nominal end handed back to the API must carry its offset: API-v2 runs
+// in UTC and compares instants, and Aurion's own timestamps have one too
+// ("+0100").
+const ORIG_DATETIME_FORMAT = "yyyy-MM-dd'T'HH:mm:ssxxx";
+
+/** What a stretched exam carries on top of the raw lesson. */
+export type StretchedLesson = Lesson & {
+    origStart?: string;
+    origEnd?: string;
+    origTitle?: string;
+};
+
 /**
  * With "tiers temps" on, every exam of the planning is stretched by a third
- * of its duration (4 h → 5 h 30). Everything else, and the toggle off, is
+ * of its duration (4 h → 5 h 20). Everything else, and the toggle off, is
  * left untouched — the home cards, the widget and the calendar export always
- * use the raw planning. When Aurion's title carries its own TT schedule
- * ("Horaire TT: …"), that exact, possibly shifted, schedule wins over the
- * arithmetic, and its "Salle TT" replaces the nominal room. A stretched exam keeps its nominal bounds in `origStart` /
- * `origEnd` (FullCalendar files them under extendedProps) so the calendar
- * can hatch the added zones.
+ * use the raw planning. When Aurion's title carries its own TT slot
+ * ("Horaire TT: …", "horaire tiers-temps: …"), that exact, possibly shifted,
+ * slot wins over the arithmetic, and its room ("Salle TT", "en salle …")
+ * replaces the nominal one. A stretched exam keeps its nominal bounds in
+ * `origStart` / `origEnd` and, when its title was rewritten, the Aurion one
+ * in `origTitle` (FullCalendar files them under extendedProps) so the
+ * calendar can hatch the added zones and the drawer can still look the event
+ * up in Aurion.
  */
 export function applyExtraTime(
     lessons: Lesson[],
     enabled: boolean
-): (Lesson & { origStart?: string; origEnd?: string })[] {
+): StretchedLesson[] {
     if (!enabled) return lessons;
 
     return lessons.map((lesson) => {
@@ -144,16 +165,33 @@ export function applyExtraTime(
             );
         }
 
+        const title = withTtRoom(lesson, tt?.[5]);
+
         return {
             ...lesson,
-            title: withTtRoom(lesson),
+            title,
             start: format(stretchedStart, DATETIME_FORMAT),
             end: format(stretchedEnd, DATETIME_FORMAT),
-            origStart: format(start, DATETIME_FORMAT),
+            origStart: format(start, ORIG_DATETIME_FORMAT),
             origEnd: lesson.end,
+            ...(title === lesson.title ? {} : { origTitle: lesson.title }),
         };
     });
 }
+
+/**
+ * The Aurion event behind a stretched one: the drawer looks its details up by
+ * title and times, so it must ask with the nominal reference — the TT rewrite
+ * shifts the start earlier and swaps the room. The originals ride on the
+ * lesson itself (home cards) or under FullCalendar's extendedProps (calendar).
+ */
+export const aurionEventRef = (
+    event: StretchedLesson & { extendedProps?: Partial<StretchedLesson> }
+): EventRef => ({
+    title: event.origTitle ?? event.extendedProps?.origTitle ?? event.title,
+    start: event.origStart ?? event.extendedProps?.origStart ?? event.start,
+    end: event.origEnd ?? event.extendedProps?.origEnd ?? event.end,
+});
 
 // The added-time label drawn on the hatched zone ("+30m", "+1h30"). Zones
 // shorter than this get none — the text wouldn't fit.
