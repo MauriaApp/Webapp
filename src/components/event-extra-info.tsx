@@ -5,9 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { eventDetailsKey, fetchEventDetails } from "@/lib/api/aurion";
-import type { EventRef } from "@/lib/api/aurion";
 import { useFetchProgress } from "@/lib/hooks/use-fetch-progress";
-import type { EventPerson } from "@/types/aurion";
+import { aurionEventRef } from "@/lib/utils/extra-time";
+import type { EventPerson, Lesson } from "@/types/aurion";
 
 // Same closing as the top bar's ring: ramp to 100% (ease-out cubic), then a
 // short pause on the full bar before the content takes its place.
@@ -53,13 +53,16 @@ function DetailsDropdown({
  * progress bar follows the same fake progress as the top bar's ring, read
  * from this query's own entry.
  */
-export function EventExtraInfo({ lesson }: { lesson: EventRef }) {
+export function EventExtraInfo({ lesson }: { lesson: Lesson }) {
     const { t } = useTranslation();
-    const queryKey = eventDetailsKey(lesson);
+    // Aurion knows the exam by its own title and times, not by the
+    // tiers-temps rewrite the calendar shows.
+    const aurion = aurionEventRef(lesson);
+    const queryKey = eventDetailsKey(aurion);
     const { data, isError, refetch } = useQuery({
         queryKey,
         queryFn: async () => {
-            const res = await fetchEventDetails(lesson);
+            const res = await fetchEventDetails(aurion);
             if (!res?.success || !res.data) {
                 throw new Error("eventDetails failed");
             }

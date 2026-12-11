@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { EventExtraInfo } from "@/components/event-extra-info";
 import { hasEventDetails } from "@/lib/api/aurion";
+import { aurionEventRef } from "@/lib/utils/extra-time";
 import { isAurionEvent } from "@/lib/utils/planning";
 import { useTechnicalDetailsEnabled } from "@/lib/utils/technical-details";
 
@@ -50,7 +51,8 @@ export function DrawerPlanningContent({
     useEffect(() => setRequested(false), [eventId]);
 
     const showExtra =
-        !!eventInfo && (requested || hasEventDetails(eventInfo.details));
+        !!eventInfo &&
+        (requested || hasEventDetails(aurionEventRef(eventInfo.details)));
     return (
         <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
             <DrawerContent
