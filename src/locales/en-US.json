@@ -302,9 +302,15 @@
       "print": "Print",
       "versions": "Updates",
       "settings": "Settings",
+      "palantir": "Palantir",
       "internships": "Internships",
       "roadmap": "Roadmap",
       "mcp": "MCP"
+    },
+    "palantirNotice": {
+      "title": "Palantir has moved",
+      "body": "Room and planning search now lives on the home page, in «@search Find a free room».",
+      "warning": "This access will be removed in a few weeks."
     },
     "help": "A question, an idea?",
     "logOut": "Log Out",

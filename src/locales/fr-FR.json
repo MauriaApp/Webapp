@@ -302,9 +302,15 @@
       "print": "Imprimer",
       "versions": "Mises à jour",
       "settings": "Paramètres",
+      "palantir": "Palantir",
       "internships": "Stages",
       "roadmap": "Roadmap",
       "mcp": "MCP"
+    },
+    "palantirNotice": {
+      "title": "Palantir a été déplacé",
+      "body": "La recherche de salles et de plannings se trouve maintenant sur la page d'accueil, dans «@search Chercher une salle libre».",
+      "warning": "Cet accès disparaîtra dans quelques semaines."
     },
     "help": "Une question, une idée ?",
     "logOut": "Se déconnecter",
