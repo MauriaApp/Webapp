@@ -364,6 +364,7 @@
       "DS_SURV": "Exam",
       "EXAM": "Exam",
       "EXAM_SURV": "Exam",
+      "PARTIEL": "Midterm",
       "SOUTENANCE": "Defense",
       "VISITE": "Visit",
       "CONF": "Conference",

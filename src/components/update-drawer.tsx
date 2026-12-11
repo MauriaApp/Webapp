@@ -10,9 +10,10 @@ import {
     DrawerClose,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { formatUpdateContentList } from "@/lib/utils/updates";
+import { UpdateItem } from "@/components/update-item";
 import { UpdatesEntry } from "@/types/data";
 import { useTranslation } from "react-i18next";
 
@@ -45,37 +46,39 @@ export function UpdateDrawer({
                 </div>
 
                 <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 touch-pan-y [-webkit-overflow-scrolling:touch]">
-                    <Alert className="mb-4">
-                        <Eye className="h-4 w-4" />
-                        <AlertTitle>
-                            {t("update.visualImprovements")}
-                        </AlertTitle>
-                        <AlertDescription>
-                            <ul className="list-disc pl-5 space-y-1 text-sm mb-4">
-                                {formatUpdateContentList(
-                                    update.contentVisu ?? ""
-                                ).map((item, i) => (
-                                    <li key={i}>{item}</li>
-                                ))}
-                            </ul>
-                        </AlertDescription>
-                    </Alert>
+                    <section>
+                        <div className="flex items-center gap-3 text-muted-foreground">
+                            <Eye className="size-4 shrink-0" />
+                            <h3 className="text-xs font-semibold uppercase tracking-wide">
+                                {t("update.visualImprovements")}
+                            </h3>
+                        </div>
+                        <ul className="mt-2 space-y-1 text-sm">
+                            {formatUpdateContentList(
+                                update.contentVisu ?? ""
+                            ).map((item, i) => (
+                                <UpdateItem key={i} text={item} />
+                            ))}
+                        </ul>
+                    </section>
 
-                    <Alert className="mb-4">
-                        <CodeXml className="h-4 w-4" />
-                        <AlertTitle>
-                            {t("update.technicalImprovements")}
-                        </AlertTitle>
-                        <AlertDescription>
-                            <ul className="list-disc pl-5 space-y-1 text-sm mb-4">
-                                {formatUpdateContentList(
-                                    update.contentDev ?? ""
-                                ).map((item, i) => (
-                                    <li key={i}>{item}</li>
-                                ))}
-                            </ul>
-                        </AlertDescription>
-                    </Alert>
+                    <Separator className="my-4" />
+
+                    <section>
+                        <div className="flex items-center gap-3 text-muted-foreground">
+                            <CodeXml className="size-4 shrink-0" />
+                            <h3 className="text-xs font-semibold uppercase tracking-wide">
+                                {t("update.technicalImprovements")}
+                            </h3>
+                        </div>
+                        <ul className="mt-2 space-y-1 text-sm">
+                            {formatUpdateContentList(
+                                update.contentDev ?? ""
+                            ).map((item, i) => (
+                                <UpdateItem key={i} text={item} />
+                            ))}
+                        </ul>
+                    </section>
                 </div>
 
                 <DrawerFooter className="px-6 pb-safe-offset-6 border-t">
