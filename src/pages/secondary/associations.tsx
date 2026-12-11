@@ -13,6 +13,7 @@ import {
     DrawerTitle,
 } from "@/components/ui/drawer";
 import { fetchAssos } from "@/lib/api/supa";
+import { ASSO_CONTACT_URL } from "@/lib/utils/contact";
 import { AssociationData } from "@/types/data";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -22,8 +23,6 @@ import {
     fadeInIndexed,
     staggerGroup,
 } from "@/lib/motion";
-
-const formLink = "https://forms.office.com/e/Kpx2fP8Gh1";
 
 const MotionCard = motion(Card);
 
@@ -113,7 +112,9 @@ export function AssociationsPage() {
                         variant="link"
                         size="sm"
                         className="ml-2 p-0 align-baseline italic"
-                        onClick={() => window.open(formLink, "_blank")}
+                        onClick={() => {
+                            window.location.href = ASSO_CONTACT_URL;
+                        }}
                     >
                         {t("associationsPage.formLink")}
                     </Button>
@@ -126,7 +127,12 @@ export function AssociationsPage() {
                         <MotionCard
                             key={index}
                             variants={fadeInIndexed}
-                            custom={index}
+                            // La grille compte plus de 150 assos : sans
+                            // plafond, le décalage de la cascade (0,1 s par
+                            // item) repousserait les dernières cartes à plus
+                            // de 15 s — les items au-delà du 12e apparaissent
+                            // ensemble, comme sur Stages.
+                            custom={Math.min(index, 12)}
                             initial="hidden"
                             animate="show"
                             exit="exit"
