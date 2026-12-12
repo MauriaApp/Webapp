@@ -30,40 +30,21 @@ import {
     splitHighlight,
     stripRedundantFreeLabel,
 } from "@/lib/utils/findmyroom";
+import {
+    PauseAnchor,
+    findPause,
+    pickRoomSuggestions,
+    useFreeRoomsSuggestionsEnabled,
+} from "@/lib/utils/free-rooms-suggestions";
+import { applyExtraTime, useExtraTimeEnabled } from "@/lib/utils/extra-time";
+import { usePlanning } from "@/lib/hooks/use-planning";
+import { useColles, useResolvedPlanning } from "@/lib/hooks/use-colles";
 import { Building, Room } from "@/types/findmyroom";
 import { ScheduleSearch } from "./schedule-search";
 
 // Typing shouldn't fire a request per keystroke: the index is in the API's
 // memory, but the round trip still isn't free.
 const DEBOUNCE_MS = 300;
-
-// Debug scaffolding: pins the two suggestions in the free rooms view so the
-// block can be looked at without waiting for a real 30 min gap. Empty once the
-// computed suggestion lands. The strings move to the locales when it ships.
-//
-// The real block is visible while gapStart - 20 min <= now <= gapEnd - 10 min:
-// it opens 20 min before the pause, and closes 10 min before the next lesson —
-// the time it takes to walk there.
-const DEBUG_FORCED_TITLE = "Salles potentiellement libres pour ta pause";
-
-// Palantir n'a qu'un instantané hebdomadaire : une salle peut accueillir un
-// cours non prévu. D'où la formule, à garder visible sous les suggestions.
-const DEBUG_FORCED_FOOTNOTE =
-    "Ce ne sont que des suggestions : vérifie qu'aucun cours non prévu ne s'y tient avant d'entrer.";
-
-// The first suggestion anchors on the lesson you leave. Inside the gap that
-// lesson is over ("précédent"); during the 20 min before, it is still running
-// ("actuel"). Flip this to see both states.
-const DEBUG_IN_GAP = false;
-const DEBUG_FORCED_ROOMS = [
-    {
-        room: "IC2_C404",
-        reason: `près de ton cours ${
-            DEBUG_IN_GAP ? "précédent" : "actuel"
-        } (C403)`,
-    },
-    { room: "IC2_B803", reason: "près de ton cours suivant (B802)" },
-];
 
 // Availability thresholds mirrored from findmyroom's own badge logic
 // (>=50% good, >=20% limited, otherwise almost full).
@@ -258,6 +239,17 @@ export function FreeRoomsView() {
     const [query, setQuery] = useState("");
     const campus = useCampus();
     const canSearch = SCHEDULE_SEARCH_CAMPUSES.includes(campus);
+    // The suggestion block follows the clock, not only the data: it opens on
+    // its own 20 min before the lesson ends.
+    const [now, setNow] = useState(() => new Date());
+
+    useEffect(() => {
+        const interval = window.setInterval(
+            () => setNow(new Date()),
+            60 * 1000
+        );
+        return () => window.clearInterval(interval);
+    }, []);
 
     useEffect(() => {
         const timeout = window.setTimeout(
@@ -334,6 +326,72 @@ export function FreeRoomsView() {
         [sortedRooms]
     );
 
+    // Same cached planning as the home and planning pages, khôlles and
+    // "tiers temps" included: a khôlle filling the gap means no pause, and a
+    // stretched exam ends later.
+    const planned = usePlanning();
+    const resolvedLessons = useResolvedPlanning(planned);
+    const extraTimeEnabled = useExtraTimeEnabled();
+    const colles = useColles();
+    const lessons = useMemo(
+        () => [
+            ...applyExtraTime(resolvedLessons, extraTimeEnabled),
+            ...colles,
+        ],
+        [resolvedLessons, extraTimeEnabled, colles]
+    );
+
+    const suggestionsEnabled = useFreeRoomsSuggestionsEnabled();
+    const pause = useMemo(
+        () => findPause(lessons, buildings, now),
+        [lessons, buildings, now]
+    );
+    // Both anchors are tried, but one building answers both: the one holding
+    // the lesson being left, else the one being headed to.
+    const suggestionBuilding = useMemo(() => {
+        const code =
+            pause?.leaving?.buildingCode ?? pause?.next?.buildingCode ?? null;
+        if (!code) return null;
+        return buildings.find((building) => building.code === code) ?? null;
+    }, [buildings, pause]);
+
+    const { data: suggestionRooms } = useQuery({
+        queryKey: ["findmyroom", "rooms", suggestionBuilding?.code],
+        queryFn: async () => {
+            const rooms = await fetchRoomsForBuilding(suggestionBuilding!.code);
+            if (!rooms) throw new Error("findmyroom request failed");
+            return rooms;
+        },
+        enabled: suggestionsEnabled && !!suggestionBuilding && !query,
+        retry: false,
+        staleTime: 20 * 1000,
+        gcTime: 1000 * 60 * 10,
+        refetchInterval: 30 * 1000,
+    });
+
+    const suggestions = useMemo(
+        () =>
+            pause && suggestionRooms
+                ? pickRoomSuggestions(suggestionRooms.salles, pause)
+                : [],
+        [pause, suggestionRooms]
+    );
+
+    // Searching hands the screen over to the schedule search: the block would
+    // only be in the way.
+    const showSuggestions =
+        suggestionsEnabled && query.length === 0 && suggestions.length > 0;
+
+    const suggestionReason = (anchor: PauseAnchor): string => {
+        if (anchor === pause?.next) {
+            return "schedulePage.freeRooms.suggestions.nearNext";
+        }
+        // The lesson being left is still running during the 20 min lead.
+        return anchor === pause?.leaving && pause.start > now
+            ? "schedulePage.freeRooms.suggestions.nearCurrent"
+            : "schedulePage.freeRooms.suggestions.nearPrevious";
+    };
+
     const handleBuildingClick = (building: Building) => {
         setSelectedBuilding(building);
         setIsDrawerOpen(true);
@@ -368,32 +426,36 @@ export function FreeRoomsView() {
                 <ScheduleSearch query={query} />
             ) : (
                 <>
-                {DEBUG_FORCED_ROOMS.length > 0 && (
+                {showSuggestions && (
                     <motion.div variants={fadeIn} className="space-y-2">
                         <p className="text-sm font-semibold text-foreground">
-                            {DEBUG_FORCED_TITLE}
+                            {t("schedulePage.freeRooms.suggestions.title")}
                         </p>
-                        {DEBUG_FORCED_ROOMS.map((forced) => (
+                        {suggestions.map((suggestion) => (
                             <Card
-                                key={forced.room}
+                                key={suggestion.room.salle}
                                 className="flex items-start gap-3 border-none bg-white p-4 shadow-md dark:bg-mauria-card"
                             >
                                 <DoorOpen className="mt-0.5 h-5 w-5 shrink-0 text-mauria-purple dark:text-mauria-accent" />
                                 <div className="min-w-0">
                                     <p className="truncate text-sm font-semibold text-foreground">
-                                        {formatRoomName(forced.room, 1)}
+                                        {suggestion.name}
                                         <span className="ml-2 text-xs font-normal text-muted-foreground">
-                                            {formatBuildingName("IC2")}
+                                            {formatBuildingName(
+                                                suggestionBuilding?.nom ?? ""
+                                            )}
                                         </span>
                                     </p>
                                     <p className="truncate text-xs text-muted-foreground">
-                                        {forced.reason}
+                                        {t(suggestionReason(suggestion.anchor), {
+                                            room: suggestion.anchor.room,
+                                        })}
                                     </p>
                                 </div>
                             </Card>
                         ))}
                         <p className="px-1 text-xs text-muted-foreground">
-                            {DEBUG_FORCED_FOOTNOTE}
+                            {t("schedulePage.freeRooms.suggestions.footnote")}
                         </p>
                     </motion.div>
                 )}

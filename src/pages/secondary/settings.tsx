@@ -16,6 +16,7 @@ import {
     Wallpaper,
     UtensilsCrossed,
     School,
+    DoorOpen,
     TriangleAlert,
     Dices,
     Hourglass,
@@ -68,9 +69,14 @@ import {
     setTechnicalDetailsEnabled,
     useTechnicalDetailsEnabled,
 } from "@/lib/utils/technical-details";
+import {
+    setFreeRoomsSuggestionsEnabled,
+    useFreeRoomsSuggestionsEnabled,
+} from "@/lib/utils/free-rooms-suggestions";
 import { fadeIn, staggerGroup } from "@/lib/motion";
 import {
     CAMPUS_OPTIONS,
+    FREE_ROOMS_CAMPUSES,
     readCampus,
     setCampus,
     type Campus,
@@ -149,6 +155,9 @@ export function SettingsPage() {
     const restaurantMenuEnabled = useRestaurantMenuEnabled();
     const extraTimeEnabled = useExtraTimeEnabled();
     const technicalDetailsEnabled = useTechnicalDetailsEnabled();
+    const freeRoomsSuggestionsEnabled = useFreeRoomsSuggestionsEnabled();
+    // findmyroom has no room on Châteauroux: the option would do nothing there.
+    const showFreeRoomsSuggestions = FREE_ROOMS_CAMPUSES.includes(campus);
 
     const handleCampusChange = (value: string) => {
         if (!value) return;
@@ -167,6 +176,10 @@ export function SettingsPage() {
 
     const handleTechnicalDetailsToggle = (enabled: boolean) => {
         setTechnicalDetailsEnabled(enabled);
+    };
+
+    const handleFreeRoomsSuggestionsToggle = (enabled: boolean) => {
+        setFreeRoomsSuggestionsEnabled(enabled);
     };
 
     useEffect(() => {
@@ -450,6 +463,38 @@ export function SettingsPage() {
                     />
                 </div>
             </motion.div>
+
+            {showFreeRoomsSuggestions && (
+                <motion.div
+                    variants={fadeIn}
+                    className="flex items-center justify-between gap-4"
+                >
+                    <div className="flex min-w-0 flex-1 items-center gap-3 [&_svg]:size-7!">
+                        <DoorOpen className="h-5 w-5 shrink-0" />
+                        <div className="flex min-w-0 flex-col items-start">
+                            <Label
+                                htmlFor="free-rooms-suggestions"
+                                className="cursor-pointer text-left"
+                            >
+                                {t("sidebar.freeRoomsParameter.title")}
+                            </Label>
+                            <span className="text-xs text-muted-foreground text-left">
+                                {freeRoomsSuggestionsEnabled
+                                    ? t("sidebar.freeRoomsParameter.enabled")
+                                    : t("sidebar.freeRoomsParameter.disabled")}
+                            </span>
+                        </div>
+                    </div>
+                    <div className="flex shrink-0 justify-end">
+                        <Switch
+                            id="free-rooms-suggestions"
+                            checked={freeRoomsSuggestionsEnabled}
+                            onCheckedChange={handleFreeRoomsSuggestionsToggle}
+                            aria-label={t("sidebar.freeRoomsParameter.title")}
+                        />
+                    </div>
+                </motion.div>
+            )}
 
             <motion.div variants={fadeIn}>
                 <Separator />

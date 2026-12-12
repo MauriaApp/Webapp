@@ -284,6 +284,11 @@
       "enabled": "Activé",
       "disabled": "Désactivé"
     },
+    "freeRoomsParameter": {
+      "title": "Salles recommandées",
+      "enabled": "Activé",
+      "disabled": "Désactivé"
+    },
     "extraTimeParameter": {
       "title": "Tiers temps",
       "enabled": "Activé",
@@ -534,7 +539,14 @@
       "loading": "Chargement des salles…",
       "updatedAt": "Mis à jour à {{time}}",
       "empty": "Aucun bâtiment disponible pour le moment.",
-      "untilPrefix": "jusqu'à"
+      "untilPrefix": "jusqu'à",
+      "suggestions": {
+        "title": "Salles potentiellement libres pour ta pause",
+        "nearCurrent": "près de ton cours actuel ({{room}})",
+        "nearPrevious": "près de ton cours précédent ({{room}})",
+        "nearNext": "près de ton cours suivant ({{room}})",
+        "footnote": "Ce ne sont que des suggestions : vérifie qu'aucun cours non prévu ne s'y tient avant d'entrer."
+      }
     },
     "userEvents": {
       "addTitle": "Ajouter un événement",
