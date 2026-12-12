@@ -4,7 +4,7 @@ import { Grade } from "@/types/aurion";
 import { format } from "date-fns";
 import { getDateLocale } from "@/lib/utils/translations";
 import { motion } from "framer-motion";
-import { ChevronsRight, SquareArrowOutDownRightIcon } from "lucide-react";
+import { ChevronsRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getGradeBadgeInfoFromCode } from "@/lib/utils/grades";
 import { fadeInIndexed } from "@/lib/motion";
@@ -71,8 +71,8 @@ export function GradeCardAnimate({
                         </div>
                         <GradeTypeBadge code={grade.code} />
                     </div>
-                    <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
-                        <p>
+                    <div className="flex text-sm text-gray-500 dark:text-gray-400">
+                        <p className="min-w-0 truncate">
                             {grade.date
                                 ? format(
                                       new Date(
@@ -86,21 +86,13 @@ export function GradeCardAnimate({
                                   )
                                 : t("gradesPage.dateNotSpecified")}
                         </p>
-                        {!grade.comment && (
-                            <div className="mb-0 flex items-end justify-end">
-                                <SquareArrowOutDownRightIcon className="text-muted-foreground/50 h-3 w-3" />
-                            </div>
-                        )}
                     </div>
                 </div>
             </div>
             {grade.comment && (
-                <div className="flex items-end justify-between gap-2 pt-1">
-                    <p className="min-w-0 truncate text-sm text-gray-500 dark:text-gray-400">
-                        {grade.comment}
-                    </p>
-                    <SquareArrowOutDownRightIcon className="h-3 w-3 shrink-0 text-muted-foreground/50" />
-                </div>
+                <p className="min-w-0 truncate pt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {grade.comment}
+                </p>
             )}
         </MotionCard>
     );
@@ -153,8 +145,8 @@ export function GradeCard({
                         </div>
                         <GradeTypeBadge code={grade.code} />
                     </div>
-                    <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
-                        <p>
+                    <div className="flex text-sm text-gray-500 dark:text-gray-400">
+                        <p className="min-w-0 truncate">
                             {grade.date
                                 ? format(
                                       new Date(
@@ -168,21 +160,13 @@ export function GradeCard({
                                   )
                                 : t("gradesPage.dateNotSpecified")}
                         </p>
-                        {!grade.comment && (
-                            <div className="mb-0 flex items-end justify-end">
-                                <SquareArrowOutDownRightIcon className="text-muted-foreground/50 h-3 w-3" />
-                            </div>
-                        )}
                     </div>
                 </div>
             </div>
             {grade.comment && (
-                <div className="flex items-end justify-between gap-2 pt-1">
-                    <p className="min-w-0 truncate text-sm text-gray-500 dark:text-gray-400">
-                        {grade.comment}
-                    </p>
-                    <SquareArrowOutDownRightIcon className="h-3 w-3 shrink-0 text-muted-foreground/50" />
-                </div>
+                <p className="min-w-0 truncate pt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {grade.comment}
+                </p>
             )}
         </Card>
     );
