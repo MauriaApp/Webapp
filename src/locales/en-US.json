@@ -284,6 +284,11 @@
       "enabled": "Enabled",
       "disabled": "Disabled"
     },
+    "freeRoomsParameter": {
+      "title": "Suggested rooms",
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
     "extraTimeParameter": {
       "title": "Extra time",
       "enabled": "Enabled",
@@ -534,7 +539,14 @@
       "loading": "Loading rooms…",
       "updatedAt": "Updated at {{time}}",
       "empty": "No building available right now.",
-      "untilPrefix": "until"
+      "untilPrefix": "until",
+      "suggestions": {
+        "title": "Rooms that may be free during your break",
+        "nearCurrent": "near your current lesson ({{room}})",
+        "nearPrevious": "near your previous lesson ({{room}})",
+        "nearNext": "near your next lesson ({{room}})",
+        "footnote": "These are only suggestions: check that no unscheduled lesson is taking place in there before you go in."
+      }
     },
     "userEvents": {
       "addTitle": "Add an event",
