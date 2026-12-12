@@ -76,6 +76,8 @@ export function DrawerTask({
                 task: title.trim(),
                 date: startOfDay(day),
                 notes: notes.trim() || undefined,
+                // Editing the wording of a ticked task must not reopen it.
+                doneAt: task?.doneAt,
             },
         });
         toast.success(

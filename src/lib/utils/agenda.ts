@@ -34,3 +34,13 @@ export function getTasksFromLocalStorage(): TaskData[] {
 export function removeTaskFromLocalStorage({ taskId }: { taskId: string }) {
     writeTasks(readTasks().filter((task) => task.id !== taskId));
 }
+
+/**
+ * Tick or untick a task. It stays in place - struck through in the UI - so the
+ * list keeps a trace of what was done today; deleting is a separate gesture.
+ */
+export function setTaskDone({ task, done }: { task: TaskData; done: boolean }) {
+    saveTaskToLocalStorage({
+        task: { ...task, doneAt: done ? new Date().toISOString() : undefined },
+    });
+}

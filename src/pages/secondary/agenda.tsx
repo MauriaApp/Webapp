@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { format, isToday, isTomorrow, startOfDay } from "date-fns";
-import { Check, ClipboardListIcon, Plus } from "lucide-react";
+import { Check, ClipboardListIcon, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -11,6 +11,7 @@ import {
     getTasksFromLocalStorage,
     removeTaskFromLocalStorage,
     saveTaskToLocalStorage,
+    setTaskDone,
 } from "@/lib/utils/agenda";
 import { cn } from "@/lib/utils/cn";
 import { getDateLocale } from "@/lib/utils/translations";
@@ -94,6 +95,10 @@ export function AgendaPage() {
                       : format(day, "EEEE d MMMM", { locale });
                 result.push({ key, label, overdue: false, tasks: [task] });
             });
+        // Ticked tasks stay in their day, but below the ones still to do.
+        for (const group of result) {
+            group.tasks.sort((a, b) => Number(!!a.doneAt) - Number(!!b.doneAt));
+        }
         return result;
     }, [tasks, now, t, locale]);
 
@@ -155,10 +160,17 @@ export function AgendaPage() {
                                             task={task}
                                             due={formatDue(task, group.overdue)}
                                             onOpen={() => openForm(task)}
-                                            onComplete={() =>
+                                            onToggleDone={() => {
+                                                setTaskDone({
+                                                    task,
+                                                    done: !task.doneAt,
+                                                });
+                                                refreshTasks();
+                                            }}
+                                            onDelete={() =>
                                                 removeTask(
                                                     task,
-                                                    "agendaPage.taskDone"
+                                                    "agendaPage.taskDeleted"
                                                 )
                                             }
                                         />
@@ -206,15 +218,18 @@ function TaskCard({
     task,
     due,
     onOpen,
-    onComplete,
+    onToggleDone,
+    onDelete,
 }: {
     task: TaskData;
     /** Only overdue tasks get one: their group mixes several days. */
     due?: string;
     onOpen: () => void;
-    onComplete: () => void;
+    onToggleDone: () => void;
+    onDelete: () => void;
 }) {
     const { t } = useTranslation();
+    const isDone = !!task.doneAt;
 
     return (
         <motion.div
@@ -228,18 +243,43 @@ function TaskCard({
         >
             <button
                 type="button"
-                className="group/check flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-muted-foreground/40 transition-colors hover:border-mauria-green hover:bg-mauria-green/10"
+                className={cn(
+                    "group/check flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+                    isDone
+                        ? "border-mauria-green bg-mauria-green"
+                        : "border-muted-foreground/40 hover:border-mauria-green hover:bg-mauria-green/10"
+                )}
                 onClick={(event) => {
                     event.stopPropagation();
-                    onComplete();
+                    onToggleDone();
                 }}
-                title={t("agendaPage.markTaskDone")}
-                aria-label={t("agendaPage.markTaskDone")}
+                title={
+                    isDone
+                        ? t("agendaPage.markTaskUndone")
+                        : t("agendaPage.markTaskDone")
+                }
+                aria-label={
+                    isDone
+                        ? t("agendaPage.markTaskUndone")
+                        : t("agendaPage.markTaskDone")
+                }
             >
-                <Check className="size-4 text-muted-foreground/40 transition-colors group-hover/check:text-mauria-green" />
+                <Check
+                    className={cn(
+                        "size-4 transition-colors",
+                        isDone
+                            ? "text-white"
+                            : "text-muted-foreground/40 group-hover/check:text-mauria-green"
+                    )}
+                />
             </button>
             <div className="min-w-0 flex-1 space-y-1">
-                <p className="break-words font-semibold leading-tight">
+                <p
+                    className={cn(
+                        "break-words font-semibold leading-tight",
+                        isDone && "text-muted-foreground line-through"
+                    )}
+                >
                     {task.task}
                 </p>
                 {due && (
@@ -253,6 +293,20 @@ function TaskCard({
                     </p>
                 )}
             </div>
+            {isDone && (
+                <button
+                    type="button"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        onDelete();
+                    }}
+                    title={t("agendaPage.delete")}
+                    aria-label={t("agendaPage.delete")}
+                >
+                    <Trash2 className="size-4" />
+                </button>
+            )}
         </motion.div>
     );
 }

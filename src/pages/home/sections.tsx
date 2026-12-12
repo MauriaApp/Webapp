@@ -13,7 +13,6 @@ import {
     Megaphone,
     Search,
     ServerCrash,
-    SquareArrowOutDownRightIcon,
     WifiOff,
     type LucideIcon,
 } from "lucide-react";
@@ -74,20 +73,19 @@ export const LessonCard = ({
                     </Badge>
                 </div>
 
-                <div className="grid grid-cols-[1fr_1fr_auto] text-sm text-muted-foreground ">
-                    <div className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" />
-                        <span className="font-medium">{lesson.time}</span>
+                <div className="grid grid-cols-[1fr_1fr] text-sm text-muted-foreground ">
+                    <div className="flex min-w-0 items-center gap-1">
+                        <Clock className="h-4 w-4 shrink-0" />
+                        <span className="truncate font-medium">
+                            {lesson.time}
+                        </span>
                     </div>
                     {location && (
-                        <div className="flex items-center gap-1 ml-4">
-                            <MapPin className="h-4 w-4" />
-                            <span>{location}</span>
+                        <div className="ml-4 flex min-w-0 items-center gap-1">
+                            <MapPin className="h-4 w-4 shrink-0" />
+                            <span className="truncate">{location}</span>
                         </div>
                     )}
-                    <div className="mb-0 col-start-3 flex items-center justify-end">
-                        <SquareArrowOutDownRightIcon className="text-muted-foreground/50 h-3 w-3" />
-                    </div>
                 </div>
             </div>
         </MotionCard>

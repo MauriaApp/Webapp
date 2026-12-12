@@ -937,7 +937,7 @@
     "subjects": {
       "maths": "Maths",
       "physics": "Physics",
-      "computerScience": "Computer Science",
+      "computerScience": "CS",
       "english": "English",
       "sii": "SII",
       "fhs": "FHS",
@@ -984,6 +984,7 @@
     "save": "Save",
     "delete": "Delete",
     "markTaskDone": "Mark as done",
+    "markTaskUndone": "Mark as not done",
     "overdue": "Overdue",
     "taskAdded": "Task added",
     "taskUpdated": "Task updated",

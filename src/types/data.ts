@@ -36,6 +36,11 @@ export type TaskData = {
     /** The day it's due, at midnight: tasks carry no time. */
     date: Date;
     notes?: string;
+    /**
+     * ISO instant the task was ticked. A ticked task stays in the list struck
+     * through until it is deleted on purpose.
+     */
+    doneAt?: string;
 };
 
 export type MenuSection = {
