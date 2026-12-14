@@ -31,6 +31,11 @@ const buildIcsContent = (events: Lesson[]): string => {
       const start = new Date(lesson.start);
       const end = new Date(lesson.end);
 
+      const descriptionParts = [
+        `${i18n.t("schedulePage.calendar.teacher")}: ${parsed.teacher || i18n.t("schedulePage.calendar.unknown")}, ${i18n.t("schedulePage.calendar.type")}: ${parsed.type || i18n.t("schedulePage.calendar.unknown")}`,
+        ...(parsed.notes ? [parsed.notes] : []),
+      ];
+
       return [
         "BEGIN:VEVENT",
         `UID:${lesson.id}@mauria`,
@@ -39,9 +44,7 @@ const buildIcsContent = (events: Lesson[]): string => {
         `DTEND:${formatDateUTC(end)}`,
         `SUMMARY:${escapeIcsText(parsed.courseTitle || i18n.t("schedulePage.calendar.untitledEvent"))}`,
         `LOCATION:${escapeIcsText(parsed.location || "Mauria")}`,
-        `DESCRIPTION:${escapeIcsText(
-          `${i18n.t("schedulePage.calendar.teacher")}: ${parsed.teacher || i18n.t("schedulePage.calendar.unknown")}, ${i18n.t("schedulePage.calendar.type")}: ${parsed.type || i18n.t("schedulePage.calendar.unknown")}`
-        )}`,
+        `DESCRIPTION:${escapeIcsText(descriptionParts.join("\n\n"))}`,
         "END:VEVENT",
       ].join("\r\n");
     })

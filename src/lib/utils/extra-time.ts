@@ -4,6 +4,7 @@ import { format } from "date-fns";
 
 import type { EventRef } from "@/lib/api/aurion";
 import { Lesson } from "@/types/aurion";
+import { isRoomLine, parseRoomRangeLine } from "./exam-rooms";
 import { parseFromTitle, toDate } from "./home";
 import { getFromStorage, saveToStorage } from "./storage";
 
@@ -66,11 +67,15 @@ const TT_SCHEDULE =
     /(?:horaire\s+)?(?:tt|tiers[\s-]*temps)\s*:\s*(\d{1,2})\s*h\s*(\d{2})?\s*-\s*(\d{1,2})\s*h\s*(\d{2})?(?:\s+en\s+salle\s+([^\s,;]+(?:\s+[^\s,;]+)?))?/i;
 
 // The same note carries the room the TT student sits the exam in, when it
-// differs from the nominal one ("Salle TT : A903, IC2, 41 Bvd Vauban"). The
-// capture stops at the next field so a flattened title still parses. The
-// "… en salle X" shape rides along with the schedule itself (see
-// TT_SCHEDULE), so both sources feed withTtRoom.
-const TT_ROOM = /\bsalle\s+tt\s*:\s*(.+?)(?=\s+horaire\s+tt\b|\n|$)/i;
+// differs from the nominal one ("Salle TT : A903, IC2, 41 Bvd Vauban",
+// "Salle TT + Prénom NOM : C350, IC2, 41 bvd Vauban"). The capture stops at
+// the next field so a flattened title still parses. The "… en salle X" shape
+// rides along with the schedule itself (see TT_SCHEDULE), so both sources
+// feed withTtRoom.
+const TT_ROOM =
+    /\bsalle\s+(?:tt|tiers[\s-]*temps)\b[^:\n]*:\s*(.+?)(?=\s+horaire\s+tt\b|\n|$)/i;
+
+const TIME_RANGE = /^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/;
 
 // Swap the nominal room for the TT one in the title: every reader
 // (parseFromTitle, the calendar, the drawer) then shows the right room. The
@@ -80,24 +85,41 @@ const withTtRoom = (lesson: Lesson, ttRoom?: string): string => {
     const room = (ttRoom ?? TT_ROOM.exec(lesson.title)?.[1])?.trim();
     if (!room) return lesson.title;
 
+    const prefixedRoom = /^(?:salle|amphi)\b/i.test(room)
+        ? room
+        : `Salle ${room}`;
+
     // Like the schedule, this must not depend on the title having real line
     // breaks: flattened, the nominal room is everything before the TT note.
     if (!lesson.title.includes("\n")) {
         const at = lesson.title.search(TT_NOTE);
         return at === -1
             ? lesson.title
-            : `Salle ${room} ${lesson.title.slice(at)}`;
+            : `${prefixedRoom} ${lesson.title.slice(at)}`;
     }
 
-    const nominal = parseFromTitle(lesson).location;
-    if (!nominal) return lesson.title;
-
     const lines = lesson.title.split("\n");
-    const index = lines.findIndex((line) => line.trim() === nominal);
-    if (index === -1) return lesson.title;
+    const trimmed = lines.map((line) => line.trim());
+    const timeIndex = trimmed.findIndex((line) => TIME_RANGE.test(line));
+    const typeIndex = timeIndex === -1 ? lines.length - 2 : timeIndex - 1;
+    if (typeIndex < 2) return lesson.title;
 
-    lines[index] = `Salle ${room}`;
-    return lines.join("\n");
+    // Keep exam instructions and TT schedule in the leading block, dropping
+    // nominal room / alphabetical-split lines and the redundant "Salle TT"
+    // line so parseFromTitle picks the TT room cleanly and surfaces the rest
+    // under Notes.
+    const leading = lines.slice(0, typeIndex - 1);
+    const tail = lines.slice(typeIndex - 1);
+    const keptLeading = leading.filter((line) => {
+        const t = line.trim();
+        if (!t) return false;
+        if (parseRoomRangeLine(t)) return false;
+        if (isRoomLine(t)) return false;
+        if (TT_ROOM.test(t)) return false;
+        return true;
+    });
+
+    return [prefixedRoom, ...keptLeading, ...tail].join("\n");
 };
 
 const atTime = (day: Date, hours: string, minutes?: string) => {

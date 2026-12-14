@@ -278,12 +278,14 @@ export function PlanningPage() {
                                     location,
                                     type,
                                     teacher,
+                                    notes,
                                 } = parseFromTitle(event as Lesson);
                                 const mixedEvent = {
                                     courseTitle,
                                     location,
                                     type,
                                     teacher,
+                                    ...(notes ? { notes } : {}),
                                     details: event,
                                 } as unknown as PreparedLesson;
 

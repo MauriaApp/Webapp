@@ -45,9 +45,15 @@ export const PlanningCalendar = forwardRef<
         eventClassNames?: (arg: EventContentArg) => string[];
         /** Makes empty slots selectable (long press on touch screens). */
         onSelect?: (info: DateSelectArg) => void;
+        /**
+         * Override the student email used to pick a single room from
+         * alphabetical exam splits. Pass `null` when showing another
+         * promo/room/teacher schedule.
+         */
+        studentEmail?: string | null;
     }
 >(function PlanningCalendar(
-    { eventSources, onEventClick, eventClassNames, onSelect },
+    { eventSources, onEventClick, eventClassNames, onSelect, studentEmail },
     ref
 ) {
     const { t, i18n } = useTranslation();
@@ -231,10 +237,15 @@ export const PlanningCalendar = forwardRef<
                     // carries a multi-line note, so they can't be read
                     // by position from the top of the title.
                     const { courseTitle, location, type, teacher } =
-                        parseFromTitle({
-                            title: arg.event.title,
-                            className: arg.event.classNames[0] ?? "",
-                        } as Lesson);
+                        parseFromTitle(
+                            {
+                                title: arg.event.title,
+                                className: arg.event.classNames[0] ?? "",
+                            } as Lesson,
+                            studentEmail === undefined
+                                ? undefined
+                                : { studentEmail }
+                        );
 
                     // An exam stretched by "tiers temps" carries its
                     // nominal bounds (extendedProps.origStart / origEnd,
