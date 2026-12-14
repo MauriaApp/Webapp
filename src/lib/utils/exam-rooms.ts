@@ -118,6 +118,33 @@ export const isRoomLine = (line: string): boolean => {
     );
 };
 
+// The first token is what separates a room from a qualifier: Aurion's room
+// lines start with a code ("C401", "J104_COURS", "IC1 106", "20RT") or a place
+// word ("Salle", "Amphi", "Labo"…), while its qualifiers start with a word
+// ("projet YES", "Partiels selon planning", "Etude de cas - Point 1",
+// "Passage du TASK … (salle avec prises)"). Codes need at least two digits, so
+// "A4" or "Point 1" never passes for one.
+const PLACE_AT_START =
+    /^(?:[A-Z]{2,3}\s+)?(?:\d{2,4}[A-Za-z]{0,2}|(?:[A-Za-z]{1,4}\d{1,4}|[A-Za-z]{1,4}\s\d{2,4})[A-Za-z]{0,2}|salle|amphi|amphith[ée]âtre|labo|campus|b[âa]timent|atelier|halle|distanciel|visio|theia|classlab)\b/i;
+
+// Campus venues Aurion writes with no code and no place word after them
+// ("EPS à Ozanam", "Palais Rameau Food Lab", "IC1 espace projet 1").
+const VENUE =
+    /\b(?:ozanam|palais\s+rameau|espace\s+projet|coworking|la\s+halle|classlab|ccg|jnd|edf|marie-?h\s?olla|food\s?lab)\b/i;
+
+/** Aurion glues its own labels with underscores ("J104_COURS"). */
+const labelOf = (line: string) => line.replace(/_+/g, " ");
+
+/**
+ * Whether a line can be a place at all. Aurion writes non-room qualifiers in
+ * the room field ("projet YES", "Partiels selon planning", "Vacances", an
+ * English exam instruction): they must reach the notes instead of the card.
+ */
+export const isPlaceLabel = (line: string): boolean => {
+    const label = labelOf(line);
+    return PLACE_AT_START.test(label) || VENUE.test(label);
+};
+
 const INSTRUCTION_LINE =
     /^(?:aucun\s+documents?\b|tous\s+documents?\b|documents?\s+(?:autoris|interdit)|calculatrice\b|examen\s+sur\b|pensez\s+[àa]\b|ordinateur\b|sans\s+documents?\b|interdiction\b|note\s*:|consigne)/i;
 
@@ -161,13 +188,13 @@ export function resolveLeadingBlock(
 
     if (leading.length === 1) {
         const [only] = leading;
-        if (isInstructionLine(only) || isTtLine(only)) {
+        if (!isPlaceLabel(only) || isTtLine(only)) {
             return { location: "", notes: [only] };
         }
         return { location: only, notes: [] };
     }
 
-    const roomIndex = leading.findIndex((line) => isRoomLine(line));
+    const roomIndex = leading.findIndex((line) => isPlaceLabel(line));
     if (roomIndex !== -1) {
         return {
             location: leading[roomIndex],
