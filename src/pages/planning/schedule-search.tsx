@@ -199,6 +199,7 @@ export function ScheduleSearch({ query }: { query: string }) {
                         <PlanningCalendar
                             ref={calendarRef}
                             eventSources={[planningLessons]}
+                            studentEmail={null}
                             onEventClick={(info) => {
                                 const event = info.event.toJSON();
                                 const {
@@ -206,12 +207,16 @@ export function ScheduleSearch({ query }: { query: string }) {
                                     location,
                                     type,
                                     teacher,
-                                } = parseFromTitle(event as Lesson);
+                                    notes,
+                                } = parseFromTitle(event as Lesson, {
+                                    studentEmail: null,
+                                });
                                 setEventInfo({
                                     courseTitle,
                                     location,
                                     type,
                                     teacher,
+                                    ...(notes ? { notes } : {}),
                                     details: event,
                                 } as unknown as PreparedLesson);
                                 setDrawerOpen(true);

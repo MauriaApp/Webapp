@@ -6,7 +6,7 @@ export type PreparedLesson = {
     location: string;
     type: string;
     teacher: string;
-    /** Free text a personal event can carry. */
+    /** Free text from a personal event or Aurion exam instructions/room breakdown. */
     notes?: string;
     details: Lesson;
 };

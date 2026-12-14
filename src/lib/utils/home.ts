@@ -2,6 +2,8 @@ import { Lesson } from "@/types/aurion";
 import { PreparedLesson, HomeUpcoming } from "@/types/home";
 import i18n from "@/i18n";
 import { getDateLocale } from "@/lib/utils/translations";
+import { resolveLeadingBlock } from "./exam-rooms";
+import { getFromStorage } from "./storage";
 import {
     addDays,
     format,
@@ -27,6 +29,9 @@ const timeRange = /^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/;
 // le meme dictionnaire que le badge plutot que d'afficher le code brut.
 const TYPE_CODE = /^[A-Z0-9]+(?:_[A-Z0-9]+)+$/;
 
+const readStudentEmail = (): string | null =>
+    typeof localStorage === "undefined" ? null : getFromStorage("email");
+
 /**
  * Aurion titles are fixed fields joined by newlines — room, free-text note,
  * course, type, (time range), teacher — and any of them can be blank. The
@@ -36,7 +41,10 @@ const TYPE_CODE = /^[A-Z0-9]+(?:_[A-Z0-9]+)+$/;
  * rather than from the top, which also keeps colles and the personal
  * planning — same fields, no time range — on the same code path.
  */
-export const parseFromTitle = (lesson: Lesson) => {
+export const parseFromTitle = (
+    lesson: Lesson,
+    options?: { studentEmail?: string | null }
+) => {
     const lines = lesson.title.split("\n").map((l) => l.trim());
     const timeIndex = lines.findIndex((line) => timeRange.test(line));
     const typeIndex = timeIndex === -1 ? lines.length - 2 : timeIndex - 1;
@@ -49,6 +57,7 @@ export const parseFromTitle = (lesson: Lesson) => {
             location: filled[0] ?? "",
             type: filled[2] ?? lesson.className ?? "",
             teacher: filled[3] ?? "",
+            notes: "",
         };
     }
 
@@ -58,19 +67,27 @@ export const parseFromTitle = (lesson: Lesson) => {
         .find((line) => line && !timeRange.test(line));
 
     // The room normally sits on the first line, but Aurion sometimes pads
-    // the title with a leading newline and the room slides into the note
-    // block (ISEN exams: "\nSalle C854, IC2, 41 Bvd Vauban\nTT : …\n…").
-    // Everything before the course is then the room followed by its notes.
+    // the title with a leading newline, puts exam instructions before the
+    // room, or splits rooms alphabetically across several lines. Separate the
+    // resolved room from the instructions/notes so cards stay compact and the
+    // drawer still surfaces everything Aurion wrote.
     const leading = lines.slice(0, typeIndex - 1).filter(Boolean);
-    const location = leading[0] ?? "";
-    const note = leading.slice(1);
+    const studentEmail =
+        options && "studentEmail" in options
+            ? options.studentEmail
+            : readStudentEmail();
+    const { location, notes: noteLines } = resolveLeadingBlock(
+        leading,
+        studentEmail
+    );
 
     const type = lines[typeIndex] || lesson.className || "";
     const courseLabel = course
         ? TYPE_CODE.test(course)
             ? formatLessonType(course)
             : course
-        : note.join(" ");
+        : noteLines.join(" ");
+    const notes = course ? noteLines.join("\n") : "";
 
     return {
         // A blank course with no note really happens — a partiel posted as
@@ -83,6 +100,7 @@ export const parseFromTitle = (lesson: Lesson) => {
         location,
         type,
         teacher: teacher ?? "",
+        notes,
     };
 };
 
@@ -133,9 +151,18 @@ export const getHomeUpcoming = ({
         start: Date;
         end: Date;
     }): PreparedLesson => {
-        const { courseTitle, location, type, teacher } = parseFromTitle(lesson);
+        const { courseTitle, location, type, teacher, notes } =
+            parseFromTitle(lesson);
         const time = `${format(start, "HH:mm")} - ${format(end, "HH:mm")}`;
-        return { courseTitle, time, location, type, details: lesson, teacher };
+        return {
+            courseTitle,
+            time,
+            location,
+            type,
+            ...(notes ? { notes } : {}),
+            details: lesson,
+            teacher,
+        };
     };
 
     const nextDayStart = later[0]?.start ?? null;
@@ -252,6 +279,7 @@ const lessonTypes = new Set([
     "COURS_TD_DIST",
     "CM_DIST",
     "TP_DIST",
+    "TD_DIST",
     "E_LEARNING",
     "REUNION",
     "PROMO",
@@ -265,7 +293,12 @@ const lessonTypes = new Set([
     "CONF",
     "ASSOCIATIF",
     "ENTRETIEN",
+    "ENTREPRISE",
     "SEMINAIRE",
+    "RATTRAPAGE",
+    "RENFORT_SOUTIEN",
+    "CC",
+    "IO",
     "DS",
 ]);
 
@@ -281,22 +314,36 @@ export const formatLessonType = (lessonType: string) => {
 export const formatLessonTeacher = (teacher: string) =>
     teacher.replace(/\bMonsieur\b/gi, "M.").replace(/\bMadame\b/gi, "Mme");
 
-export const formatLessonLocation = (location: string) => {
+// Short campus/building codes ("IC2", "ALG", "HEI") vs street addresses
+// ("20 rue de Toul", "41 Bvd Vauban").
+const BUILDING_CODE = /^[A-Za-z][A-Za-z0-9]{1,5}$/;
+const BARE_ROOM_CODE = /^[A-Z]?\d{2,4}[A-Z]?$/i;
+
+const formatSingleLocation = (location: string) => {
     // Aurion rooms read "A812 - Salle … - Campus …", ISEN exam rooms "Salle
-    // C854, IC2, 41 Bld Vauban": only the room itself fits in a cell, the
-    // drawer still shows the full label.
+    // C854, IC2, 41 Bld Vauban" or "C401, IC2, 41 Bvd Vauban": only the room
+    // itself fits in a cell, the drawer still shows the full label.
     const parts = location.split(",").map((part) => part.trim());
     let compact: string;
     if (parts.length >= 2 && /^salle\s+/i.test(parts[0])) {
         // ISEN's full form rebuilds in the compact style of every other
         // room ("IC2 C854"), unless the room already carries its campus
-        // ("Salle ALG 201-202, ALG, …" → "ALG 201-202").
+        // ("Salle ALG 201-202, ALG, …" → "ALG 201-202") or the second part
+        // is a street address ("Salle 20RT, 20 rue de Toul" → "20RT").
         const room = parts[0].replace(/^salle\s+/i, "");
         const campus = parts[1];
         compact =
-            campus && !room.toUpperCase().startsWith(campus.toUpperCase())
+            campus &&
+            BUILDING_CODE.test(campus) &&
+            !room.toUpperCase().startsWith(campus.toUpperCase())
                 ? `${campus} ${room}`
                 : room;
+    } else if (
+        parts.length >= 2 &&
+        BARE_ROOM_CODE.test(parts[0]) &&
+        BUILDING_CODE.test(parts[1])
+    ) {
+        compact = `${parts[1]} ${parts[0]}`;
     } else {
         compact = location.split(" - ")[0].split(",")[0].trim();
     }
@@ -308,6 +355,17 @@ export const formatLessonLocation = (location: string) => {
     // Aurion glues the campus and the room with an underscore ("IC1_222",
     // "Palais Rameau_104"): a space reads better in a cell.
     return compact.replace(/_/g, " ");
+};
+
+export const formatLessonLocation = (location: string) => {
+    if (!location.includes(" / ")) {
+        return formatSingleLocation(location);
+    }
+    return location
+        .split(" / ")
+        .map((part) => formatSingleLocation(part.trim()))
+        .filter(Boolean)
+        .join(" / ");
 };
 
 // Aurion spells course names out in full ("MATHEMATIQUES", "PHYSIQUE-CHIMIE"),
