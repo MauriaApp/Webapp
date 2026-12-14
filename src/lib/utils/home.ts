@@ -279,6 +279,7 @@ const lessonTypes = new Set([
     "COURS_TD_DIST",
     "CM_DIST",
     "TP_DIST",
+    "TD_DIST",
     "E_LEARNING",
     "REUNION",
     "PROMO",
@@ -292,7 +293,12 @@ const lessonTypes = new Set([
     "CONF",
     "ASSOCIATIF",
     "ENTRETIEN",
+    "ENTREPRISE",
     "SEMINAIRE",
+    "RATTRAPAGE",
+    "RENFORT_SOUTIEN",
+    "CC",
+    "IO",
     "DS",
 ]);
 
