@@ -384,7 +384,6 @@
       "IO": "IO",
       "DS": "Examen"
     },
-    "welcome": ", ¡Bienvenido a Mauria!",
     "restaurants": {
       "title": "Menú del día",
       "menuOf": "Menú del {{date}}",

@@ -136,7 +136,7 @@ export function AssociationsPage() {
                             initial="hidden"
                             animate="show"
                             exit="exit"
-                            className="group relative flex h-full min-h-[88px] w-full items-center overflow-hidden rounded-lg border border-border bg-card transition-[transform,translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-lg sm:min-h-[88px] cursor-pointer"
+                            className="group relative flex h-full min-h-[88px] w-full items-center overflow-hidden rounded-lg border border-border bg-card shadow-md transition-transform duration-150 hover:-translate-y-0.5 sm:min-h-[88px] cursor-pointer"
                             onClick={() => handleAssociationClick(association)}
                         >
                             <CardContent className="flex h-full w-full flex-col p-2 sm:p-3">

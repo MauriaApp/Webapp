@@ -536,7 +536,7 @@ export function Isen3Page() {
                         {/* Notes Aurion non associées (repliable pour garder la page légère) */}
                         {!isDemo && assignmentRows.length > 0 && (
                             <motion.div variants={fadeIn}>
-                                <Card className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-mauria-card shadow-sm dark:border-white/[0.09]">
+                                <Card className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-mauria-card shadow-md dark:border-white/[0.09]">
                                     <button
                                         type="button"
                                         onClick={() =>
@@ -707,7 +707,7 @@ export function Isen3Page() {
                             </div>
 
                             {optionsOpen && (
-                                <Card className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-mauria-card shadow-sm dark:border-white/[0.09]">
+                                <Card className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-mauria-card shadow-md dark:border-white/[0.09]">
                                     <CardContent className="space-y-3 p-3.5">
                                         {/* Parcours */}
                                         <div className="space-y-1.5">

@@ -123,19 +123,20 @@ export function HomePage() {
     // Idem pour le widget de notes, depuis le cache : sinon il ne se
     // rafraichit qu'en ouvrant la page notes.
     useWidgetGradesSync();
-    const [firstName, setFirstName] = useState<string>(t("homePage.welcome"));
+    // Empty until the name resolves: the header falls back to the plain
+    // welcome sentence rather than ever greeting a placeholder.
+    const [firstName, setFirstName] = useState<string>("");
 
     useEffect(() => {
         const loadFirstName = async () => {
             try {
-                const name = await getFirstName();
-                setFirstName(name || t("homePage.welcome"));
+                setFirstName(await getFirstName());
             } catch {
-                setFirstName(t("homePage.welcome"));
+                setFirstName("");
             }
         };
         loadFirstName();
-    }, [t]);
+    }, []);
 
     return (
         <PullToRefresh
