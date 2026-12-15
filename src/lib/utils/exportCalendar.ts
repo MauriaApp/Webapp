@@ -73,6 +73,30 @@ const formatDateLocalDay = (date: Date): string => {
     );
 };
 
+/** 32-bit FNV-1a, hex-encoded. Synchronous, so it works off HTTPS too. */
+const fnv1a = (input: string): string => {
+    let hash = 0x811c9dc5;
+    for (let index = 0; index < input.length; index++) {
+        hash ^= input.charCodeAt(index);
+        hash = Math.imul(hash, 0x01000193);
+    }
+    return (hash >>> 0).toString(16).padStart(8, "0");
+};
+
+/**
+ * Stable UID for one course, derived from its content.
+ *
+ * Aurion reissues its event ids on every schedule load, so `lesson.id` cannot
+ * identify a course from one export to the next: re-importing the file would
+ * duplicate every event instead of updating it. The API's subscription feed
+ * works around the same thing with a content hash. Start instant plus a hash
+ * of the raw title (which carries the room, the type and the teacher) stays
+ * put, while a moved or rescheduled course gets a new UID and calendar apps
+ * treat the old occurrence as removed.
+ */
+const eventUid = (lesson: Lesson, start: Date): string =>
+    `${start.getTime()}-${fnv1a(lesson.title)}@mauria`;
+
 /**
  * Filter lessons to the selected export window.
  * "1w" and "2w" start at local midnight today and cover the next 7 / 14 days
@@ -189,7 +213,7 @@ export const buildIcsContent = (
         ];
 
         lines.push("BEGIN:VEVENT");
-        lines.push(`UID:${lesson.id}@mauria`);
+        lines.push(`UID:${eventUid(lesson, start)}`);
         lines.push(`DTSTAMP:${dtstamp}`);
 
         if (lesson.allDay) {
