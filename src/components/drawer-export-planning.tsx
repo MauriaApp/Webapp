@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "./ui/button";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import {
     Drawer,
     DrawerContent,
@@ -31,7 +32,13 @@ import {
     OutlookLogo,
 } from "./platform-logos";
 import { Lesson } from "@/types/aurion";
-import { exportCalendar } from "@/lib/utils/exportCalendar";
+import {
+    ExportRange,
+    exportCalendar,
+    filterLessonsByRange,
+    isAppleDevice,
+    toWebcalUrl,
+} from "@/lib/utils/exportCalendar";
 import { fetchCalendarStatus, fetchCalendarUrl } from "@/lib/api/aurion";
 import { useFetchProgress } from "@/lib/hooks/use-fetch-progress";
 import { getFromStorage, saveToStorage } from "@/lib/utils/storage";
@@ -46,6 +53,8 @@ const TUTORIALS = [
     { id: "google", Icon: GoogleCalendarLogo },
     { id: "outlook", Icon: OutlookLogo },
 ] as const;
+
+const EXPORT_RANGES: readonly ExportRange[] = ["1w", "2w", "all"];
 
 type Tutorial = (typeof TUTORIALS)[number]["id"];
 
@@ -97,6 +106,10 @@ export function DrawerExportPlanning({
     const [calendarSyncBroken, setCalendarSyncBroken] = useState(false);
     const [tutorial, setTutorial] = useState<Tutorial | null>(null);
     const [passwordInfo, setPasswordInfo] = useState(false);
+    const [exportRange, setExportRange] = useState<ExportRange>("all");
+
+    const appleDevice = isAppleDevice();
+    const filteredLessons = filterLessonsByRange(lessons, exportRange);
 
     // Ask the API whether this account's subscription stopped authenticating
     // (Aurion password changed) each time the drawer opens: the banner tells
@@ -115,7 +128,7 @@ export function DrawerExportPlanning({
     }, [open]);
 
     const handleExport = () => {
-        void exportCalendar(lessons);
+        void exportCalendar(lessons, exportRange);
     };
 
     const handleGenerateCalendarUrl = async () => {
@@ -156,9 +169,19 @@ export function DrawerExportPlanning({
         : [];
     const TutorialIcon = TUTORIALS.find(({ id }) => id === tutorial)?.Icon;
 
+    const downloadLabel = busy
+        ? t("schedulePage.exportDrawer.downloadButton")
+        : lessons.length === 0
+          ? t("schedulePage.exportDrawer.downloadButton")
+          : filteredLessons.length === 0
+            ? t("schedulePage.exportDrawer.noLessonsInRange")
+            : t("schedulePage.exportDrawer.downloadButtonCount", {
+                  count: filteredLessons.length,
+              });
+
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
-            <DrawerContent>
+            <DrawerContent className="max-h-[85dvh]">
                 <DrawerHeader className="text-left">
                     <DrawerTitle>
                         {t("schedulePage.exportDrawer.title")}
@@ -167,7 +190,7 @@ export function DrawerExportPlanning({
                         {t("schedulePage.exportDrawer.description")}
                     </DrawerDescription>
                 </DrawerHeader>
-                <div className="space-y-4 px-4 pb-4">
+                <div className="space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
                     <div className="space-y-2">
                         <span className="flex items-center gap-2 text-sm font-medium text-left">
                             <Download className="size-4 shrink-0" />
@@ -178,12 +201,36 @@ export function DrawerExportPlanning({
                                 "schedulePage.exportDrawer.downloadDescription"
                             )}
                         </span>
+                        <ToggleGroup
+                            size="sm"
+                            type="single"
+                            value={exportRange}
+                            onValueChange={(value) => {
+                                if (value) setExportRange(value as ExportRange);
+                            }}
+                            className="grid w-full grid-cols-3 gap-0 overflow-hidden rounded-md border border-border/50"
+                            aria-label={t(
+                                "schedulePage.exportDrawer.rangeLabel"
+                            )}
+                        >
+                            {EXPORT_RANGES.map((range) => (
+                                <ToggleGroupItem
+                                    key={range}
+                                    value={range}
+                                    className="h-8 w-full rounded-none border-l border-border/50 px-2 text-xs first:rounded-l-md first:border-l-0 last:rounded-r-md data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                                >
+                                    {t(
+                                        `schedulePage.exportDrawer.ranges.${range}`
+                                    )}
+                                </ToggleGroupItem>
+                            ))}
+                        </ToggleGroup>
                         <Button
                             size="sm"
                             variant="outline"
                             className="w-full"
                             onClick={handleExport}
-                            disabled={lessons.length === 0 || busy}
+                            disabled={filteredLessons.length === 0 || busy}
                         >
                             {/* Permanent slots on both sides so the label
                                 stays perfectly centered and never shifts
@@ -199,7 +246,7 @@ export function DrawerExportPlanning({
                                     />
                                 )}
                             </span>
-                            {t("schedulePage.exportDrawer.downloadButton")}
+                            {downloadLabel}
                             <span className="w-4" aria-hidden="true" />
                         </Button>
                     </div>
@@ -250,6 +297,16 @@ export function DrawerExportPlanning({
 
                     {calendarUrl && (
                         <div className="space-y-2">
+                            {appleDevice && (
+                                <Button size="sm" className="w-full" asChild>
+                                    <a href={toWebcalUrl(calendarUrl)}>
+                                        <AppleLogoFilled className="size-4" />
+                                        {t(
+                                            "schedulePage.exportDrawer.openInAppleCalendar"
+                                        )}
+                                    </a>
+                                </Button>
+                            )}
                             <div className="flex items-center gap-2 rounded-md border border-border/50 px-3 py-1">
                                 <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
                                     {calendarUrl}
