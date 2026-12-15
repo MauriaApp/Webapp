@@ -154,6 +154,11 @@ export function Isen3Page() {
     const [ueTargets, setUeTargets] = useState<Record<string, number>>({});
     const [optionsOpen, setOptionsOpen] = useState(false);
     const [unmatchedOpen, setUnmatchedOpen] = useState(false);
+    // Which UE cards are expanded. Lives here rather than inside the table so
+    // that changing an option (semester, track, demo mode) — which remounts
+    // the table through its key — does not reopen a card.
+    const [openUeIds, setOpenUeIds] = useState<Record<string, boolean>>({});
+    const [openUeInitialized, setOpenUeInitialized] = useState(false);
 
     useEffect(() => {
         if (storedTrack) saveToStorage(KEY_TRACK, storedTrack);
@@ -225,6 +230,20 @@ export function Isen3Page() {
         ]
     );
 
+    // Expand the first UE that is not remediation, once, when the page is
+    // reached: the grades arrive asynchronously, so this waits for them.
+    useEffect(() => {
+        if (openUeInitialized) return;
+        const first = [...summary.ues]
+            .sort((a, b) =>
+                a.ue.code.localeCompare(b.ue.code, undefined, { numeric: true })
+            )
+            .find((ue) => !ue.ue.remediation)?.ue.id;
+        if (!first) return;
+        setOpenUeIds({ [first]: true });
+        setOpenUeInitialized(true);
+    }, [summary.ues, openUeInitialized]);
+
     // --- Slots du semestre actif (pour l'association manuelle) -------------
     const slotOptions = useMemo(
         () =>
@@ -275,6 +294,10 @@ export function Isen3Page() {
     // --- Actions -----------------------------------------------------------
     const handleRefresh = () => {
         void refetch();
+    };
+
+    const handleToggleUe = (ueId: string) => {
+        setOpenUeIds((prev) => ({ ...prev, [ueId]: !prev[ueId] }));
     };
 
     const handleSimulate = (slotId: string, value: number | null) => {
@@ -650,6 +673,8 @@ export function Isen3Page() {
                                 ueTargets={ueTargets}
                                 onSimulate={handleSimulate}
                                 onUeGoalChange={handleUeGoalChange}
+                                openIds={openUeIds}
+                                onToggleOpen={handleToggleUe}
                             />
                         </motion.div>
 

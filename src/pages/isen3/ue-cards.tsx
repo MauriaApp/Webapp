@@ -125,8 +125,8 @@ function ModuleSection({
                 </span>
             </div>
 
-            {/* Double pilule centrée : Moyenne matière / Moyenne prévue */}
-            <div className="mx-auto mb-2.5 grid max-w-[290px] grid-cols-2 gap-2">
+            {/* Double pilule : Moyenne matière / Moyenne prévue */}
+            <div className="mb-2.5 grid grid-cols-2 gap-2">
                 <div className="rounded-[14px] border border-black/[0.08] bg-black/[0.035] px-2 py-2 text-center dark:border-white/[0.09] dark:bg-white/[0.07]">
                     <div className="mb-0.5 text-[10.5px] font-semibold text-muted-foreground underline decoration-foreground/15 underline-offset-2">
                         {t("isen3Page.moduleAverage")}
@@ -302,7 +302,7 @@ function ModuleSection({
                                     clampGrade(parseFloat(e.target.value))
                                 )
                             }
-                            className="h-2 flex-1 cursor-pointer accent-mauria-accent"
+                            className="h-2 min-w-0 flex-1 cursor-pointer accent-mauria-accent"
                         />
                         <button
                             type="button"
@@ -362,7 +362,7 @@ function ModuleSection({
                                 onSimulate(editingSlot.slot.id, null);
                                 onCloseDrawer();
                             }}
-                            className="h-7 shrink-0 cursor-pointer rounded-[9px] border border-black/[0.08] bg-mauria-card px-2.5 text-[11px] font-bold text-muted-foreground hover:text-foreground dark:border-white/[0.10] dark:bg-white/[0.08]"
+                            className="h-7 shrink-0 cursor-pointer rounded-[9px] border border-destructive/40 bg-destructive/10 px-2.5 text-[11px] font-bold text-destructive hover:bg-destructive/15"
                         >
                             {t("isen3Page.tile.clear")}
                         </button>
@@ -527,10 +527,10 @@ function UeCard({
                 type="button"
                 onClick={onToggle}
                 aria-expanded={isOpen}
-                className="flex w-full cursor-pointer items-start justify-between gap-2.5 text-left"
+                className="flex w-full cursor-pointer flex-col gap-1 text-left"
             >
-                <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                <div className="flex w-full items-center justify-between gap-2.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="text-[11px] font-bold text-muted-foreground">
                             {ue.ue.code}
                         </span>
@@ -552,38 +552,39 @@ function UeCard({
                             </span>
                         )}
                     </div>
-                    <h3
-                        className={cn(
-                            "font-extrabold leading-snug tracking-tight text-foreground",
-                            isOpen ? "text-[17px]" : "text-[14.5px]"
+
+                    <div className="flex shrink-0 items-center gap-2">
+                        {!isOpen && (
+                            <div className="flex items-baseline gap-1 text-[15px] font-extrabold tabular-nums">
+                                {collapsedDiffers && (
+                                    <span className="text-xs font-semibold text-muted-foreground">
+                                        {`${fmt(ue.realAverage)} →`}
+                                    </span>
+                                )}
+                                <span className={collapsedValueColor}>
+                                    {fmt(collapsedValue)}
+                                </span>
+                            </div>
                         )}
-                    >
-                        {t(`isen3Page.ues.${ue.ue.id}`)}
-                    </h3>
+                        <span className="grid h-6.5 w-6.5 place-items-center rounded-lg bg-black/[0.05] text-muted-foreground dark:bg-white/[0.08]">
+                            <ChevronDown
+                                className={cn(
+                                    "h-3.5 w-3.5 transition-transform duration-150",
+                                    !isOpen && "-rotate-90"
+                                )}
+                            />
+                        </span>
+                    </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2 pt-0.5">
-                    {!isOpen && (
-                        <div className="flex items-baseline gap-1 text-[15px] font-extrabold tabular-nums">
-                            {collapsedDiffers && (
-                                <span className="text-xs font-semibold text-muted-foreground">
-                                    {`${fmt(ue.realAverage)} →`}
-                                </span>
-                            )}
-                            <span className={collapsedValueColor}>
-                                {fmt(collapsedValue)}
-                            </span>
-                        </div>
+                <h3
+                    className={cn(
+                        "font-extrabold leading-snug tracking-tight text-foreground",
+                        isOpen ? "text-[17px]" : "text-[14.5px]"
                     )}
-                    <span className="grid h-6.5 w-6.5 place-items-center rounded-lg bg-black/[0.05] text-muted-foreground dark:bg-white/[0.08]">
-                        <ChevronDown
-                            className={cn(
-                                "h-3.5 w-3.5 transition-transform duration-150",
-                                !isOpen && "-rotate-90"
-                            )}
-                        />
-                    </span>
-                </div>
+                >
+                    {t(`isen3Page.ues.${ue.ue.id}`)}
+                </h3>
             </button>
 
             {isOpen && (
@@ -685,6 +686,9 @@ export type Isen3GradesTableProps = {
     ueTargets: Record<string, number>;
     onSimulate: (slotId: string, value: number | null) => void;
     onUeGoalChange: (ue: EvaluatedUe, goal: number | null) => void;
+    /** Owned by the page so a remount does not reopen a card. */
+    openIds: Record<string, boolean>;
+    onToggleOpen: (ueId: string) => void;
 };
 
 export function Isen3GradesTable({
@@ -692,25 +696,17 @@ export function Isen3GradesTable({
     ueTargets,
     onSimulate,
     onUeGoalChange,
+    openIds,
+    onToggleOpen,
 }: Isen3GradesTableProps) {
     const sorted = [...ues].sort((a, b) =>
         a.ue.code.localeCompare(b.ue.code, undefined, { numeric: true })
     );
 
-    const defaultOpenId =
-        sorted.find((u) => !u.ue.remediation)?.ue.id ?? sorted[0]?.ue.id;
-
-    const [openIds, setOpenIds] = useState<Record<string, boolean>>(() =>
-        defaultOpenId ? { [defaultOpenId]: true } : {}
-    );
     const [activeSlotId, setActiveSlotId] = useState<string | null>(null);
     const [inspectedRealSlotId, setInspectedRealSlotId] = useState<
         string | null
     >(null);
-
-    const handleToggle = (ueId: string) => {
-        setOpenIds((prev) => ({ ...prev, [ueId]: !prev[ueId] }));
-    };
 
     const handleSelectSimSlot = (slot: EvaluatedSlot) => {
         setInspectedRealSlotId(null);
@@ -743,7 +739,7 @@ export function Isen3GradesTable({
                     <UeCard
                         ue={ue}
                         isOpen={Boolean(openIds[ue.ue.id])}
-                        onToggle={() => handleToggle(ue.ue.id)}
+                        onToggle={() => onToggleOpen(ue.ue.id)}
                         ueTarget={ueTargets[ue.ue.id] ?? null}
                         activeSlotId={activeSlotId}
                         inspectedRealSlotId={inspectedRealSlotId}
