@@ -230,7 +230,9 @@
     "next": "Next",
     "morePages": "More pages",
     "allSemesters": "All",
-    "semesterLabel": "S{{sem}} {{year}}"
+    "semesterLabel": "S{{sem}} {{year}}",
+    "yes": "Yes",
+    "no": "No"
   },
   "carousel": {
     "previousSlide": "See previous",
@@ -1256,7 +1258,7 @@
   },
   "update": {
     "somethingNew": "There's something new on Mauria!",
-    "seeEnhancements": "Here are the improvements brought by the update",
+    "updatedOn": "Updated on {{date}}",
     "visualImprovements": "Visual improvements",
     "technicalImprovements": "Technical improvements",
     "discardButton": "Okay"

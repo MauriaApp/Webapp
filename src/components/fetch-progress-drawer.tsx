@@ -75,14 +75,16 @@ export function FetchProgressDrawer({
 
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
-            <DrawerContent className="pb-safe max-h-[85vh]">
-                <DrawerHeader className="px-6 pt-6 pb-3">
-                    <DrawerTitle>{t("fetchDrawer.title")}</DrawerTitle>
+            <DrawerContent className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]">
+                <DrawerHeader className="shrink-0 border-b border-border px-6 pt-6 pb-3 text-left">
+                    <DrawerTitle className="text-xl font-semibold">
+                        {t("fetchDrawer.title")}
+                    </DrawerTitle>
                     <DrawerDescription>
                         {t("fetchDrawer.description")}
                     </DrawerDescription>
                 </DrawerHeader>
-                <ul className="flex flex-col overflow-y-auto px-6 pb-6">
+                <ul className="flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain touch-pan-y px-6 pt-4 pb-6">
                     <AnimatePresence initial={false}>
                         {fetches.map((fetch) => {
                             const { icon: Icon, label } =

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { ArrowLeft, ShieldCheck, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { fadeIn, staggerGroup } from "@/lib/motion";
 import { PageTransition } from "@/components/page-transition";
 import { PRIVACY_CONTACT_EMAIL } from "@/lib/utils/contact";
@@ -62,55 +62,49 @@ export function PrivacyPage() {
                     </p>
                 </motion.div>
 
-                <motion.div variants={fadeIn}>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <ShieldCheck className="h-5 w-5" />
-                                {t("privacyPage.privacyTitle")}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            {PRIVACY_SECTIONS.map((key) => (
-                                <section key={key} className="space-y-1">
-                                    <h2 className="text-sm font-semibold">
-                                        {t(`privacyPage.sections.${key}.title`)}
-                                    </h2>
-                                    <p className="text-sm leading-relaxed text-muted-foreground">
-                                        {t(`privacyPage.sections.${key}.body`, {
-                                            email: PRIVACY_CONTACT_EMAIL,
-                                        })}
-                                    </p>
-                                </section>
-                            ))}
-                        </CardContent>
-                    </Card>
-                </motion.div>
+                <motion.section variants={fadeIn} className="space-y-4">
+                    <h2 className="flex items-center gap-2 text-lg font-semibold">
+                        <ShieldCheck className="h-5 w-5" />
+                        {t("privacyPage.privacyTitle")}
+                    </h2>
+                    <div className="space-y-6">
+                        {PRIVACY_SECTIONS.map((key) => (
+                            <section key={key} className="space-y-1">
+                                <h3 className="text-sm font-semibold">
+                                    {t(`privacyPage.sections.${key}.title`)}
+                                </h3>
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    {t(`privacyPage.sections.${key}.body`, {
+                                        email: PRIVACY_CONTACT_EMAIL,
+                                    })}
+                                </p>
+                            </section>
+                        ))}
+                    </div>
+                </motion.section>
 
-                <motion.div variants={fadeIn}>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Scale className="h-5 w-5" />
-                                {t("legalPage.title")}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            {LEGAL_SECTIONS.map((key) => (
-                                <section key={key} className="space-y-1">
-                                    <h2 className="text-sm font-semibold">
-                                        {t(`legalPage.sections.${key}.title`)}
-                                    </h2>
-                                    <p className="text-sm leading-relaxed text-muted-foreground">
-                                        {t(`legalPage.sections.${key}.body`, {
-                                            email: PRIVACY_CONTACT_EMAIL,
-                                        })}
-                                    </p>
-                                </section>
-                            ))}
-                        </CardContent>
-                    </Card>
-                </motion.div>
+                <Separator />
+
+                <motion.section variants={fadeIn} className="space-y-4">
+                    <h2 className="flex items-center gap-2 text-lg font-semibold">
+                        <Scale className="h-5 w-5" />
+                        {t("legalPage.title")}
+                    </h2>
+                    <div className="space-y-6">
+                        {LEGAL_SECTIONS.map((key) => (
+                            <section key={key} className="space-y-1">
+                                <h3 className="text-sm font-semibold">
+                                    {t(`legalPage.sections.${key}.title`)}
+                                </h3>
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    {t(`legalPage.sections.${key}.body`, {
+                                        email: PRIVACY_CONTACT_EMAIL,
+                                    })}
+                                </p>
+                            </section>
+                        ))}
+                    </div>
+                </motion.section>
             </motion.div>
         </PageTransition>
     );

@@ -26,6 +26,7 @@ import {
     Drawer,
     DrawerContent,
     DrawerDescription,
+    DrawerFooter,
     DrawerHeader,
     DrawerTitle,
 } from "@/components/ui/drawer";
@@ -499,7 +500,7 @@ export function InternshipsPage() {
                                 custom={Math.min(index, 12)}
                                 initial="hidden"
                                 animate="show"
-                                className="cursor-pointer rounded-lg border border-border bg-card transition-[transform,translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-lg"
+                                className="cursor-pointer border-none bg-white shadow-md transition-transform duration-150 hover:-translate-y-0.5 dark:bg-mauria-card"
                                 onClick={() => setSelected(offer)}
                             >
                                 <CardContent className="flex h-full flex-col gap-2 p-3">
@@ -595,7 +596,7 @@ export function InternshipsPage() {
                                 custom={Math.min(index, 12)}
                                 initial="hidden"
                                 animate="show"
-                                className="cursor-pointer rounded-lg border border-border bg-card transition-[transform,translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-lg"
+                                className="cursor-pointer border-none bg-white shadow-md transition-transform duration-150 hover:-translate-y-0.5 dark:bg-mauria-card"
                                 onClick={() =>
                                     window.open(
                                         site.url,
@@ -670,14 +671,14 @@ export function InternshipsPage() {
                 open={selected !== null}
                 onOpenChange={(open) => !open && setSelected(null)}
             >
-                <DrawerContent className="border-border bg-card pb-safe">
+                <DrawerContent className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]">
                     {selected && (
-                        <div className="w-full px-4 sm:px-6">
-                            <DrawerHeader className="px-0 pb-0 text-left">
-                                <DrawerTitle className="text-xl font-semibold text-foreground">
+                        <>
+                            <DrawerHeader className="shrink-0 border-b border-border px-6 pt-6 pb-3 text-left">
+                                <DrawerTitle className="text-xl font-semibold">
                                     {selected.title}
                                 </DrawerTitle>
-                                <DrawerDescription className="text-sm text-muted-foreground">
+                                <DrawerDescription>
                                     {[
                                         selected.company,
                                         selected.variants > 1
@@ -690,7 +691,7 @@ export function InternshipsPage() {
                                         .join(" · ")}
                                 </DrawerDescription>
                             </DrawerHeader>
-                            <div className="max-h-[60vh] space-y-4 overflow-y-auto pb-8 pt-4">
+                            <div className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pt-4 pb-6">
                                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                                     <Badge variant="secondary">
                                         {t(
@@ -716,20 +717,6 @@ export function InternshipsPage() {
                                     {fullOffer?.description ??
                                         selected.description}
                                 </p>
-                                <Button
-                                    variant="outline"
-                                    asChild
-                                    className="w-full"
-                                >
-                                    <a
-                                        href={selected.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <ExternalLink className="mr-2 h-4 w-4" />
-                                        {t("internshipsPage.viewOffer")}
-                                    </a>
-                                </Button>
                                 {fullOffer?.otherVariants &&
                                     fullOffer.otherVariants.length > 0 && (
                                         <div className="space-y-2">
@@ -767,7 +754,24 @@ export function InternshipsPage() {
                                         </div>
                                     )}
                             </div>
-                        </div>
+
+                            <DrawerFooter className="shrink-0 border-t border-border px-6 pt-4 pb-4">
+                                <Button
+                                    variant="outline"
+                                    asChild
+                                    className="w-full"
+                                >
+                                    <a
+                                        href={selected.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <ExternalLink className="mr-2 h-4 w-4" />
+                                        {t("internshipsPage.viewOffer")}
+                                    </a>
+                                </Button>
+                            </DrawerFooter>
+                        </>
                     )}
                 </DrawerContent>
             </Drawer>

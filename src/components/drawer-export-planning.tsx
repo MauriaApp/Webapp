@@ -12,7 +12,7 @@ import { toast } from "sonner";
 
 import { Button } from "./ui/button";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
-import { Drawer, DrawerContent, DrawerTitle } from "./ui/drawer";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "./ui/drawer";
 import {
     Dialog,
     DialogContent,
@@ -200,13 +200,16 @@ export function DrawerExportPlanning({
 
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
-            <DrawerContent className="max-h-[85dvh]">
-                {/* Kept for screen readers: the drawer has no visible title,
-                    but a dialog without one is not announced as a dialog. */}
-                <DrawerTitle className="sr-only">
-                    {t("schedulePage.exportDrawer.title")}
-                </DrawerTitle>
-                <div className="space-y-4 overflow-y-auto overscroll-contain px-4 pt-2 pb-4">
+            <DrawerContent
+                aria-describedby={undefined}
+                className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]"
+            >
+                <DrawerHeader className="shrink-0 px-6 pt-6 pb-3 text-left">
+                    <DrawerTitle className="text-xl font-semibold">
+                        {t("schedulePage.exportDrawer.title")}
+                    </DrawerTitle>
+                </DrawerHeader>
+                <div className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pb-6">
                     {calendarSyncBroken && (
                         <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2">
                             <span className="text-left text-xs font-medium text-destructive">
@@ -282,7 +285,7 @@ export function DrawerExportPlanning({
                                 </Button>
                             )}
                             <button
-                                className="text-left text-xs font-medium underline underline-offset-2"
+                                className="block text-left text-xs font-medium underline underline-offset-2"
                                 onClick={() => setPasswordInfo(true)}
                             >
                                 {t(
@@ -290,7 +293,7 @@ export function DrawerExportPlanning({
                                 )}
                             </button>
                             <button
-                                className="text-left text-xs font-medium underline underline-offset-2"
+                                className="block text-left text-xs font-medium underline underline-offset-2"
                                 onClick={() => setTutorialPicker(true)}
                             >
                                 {t(

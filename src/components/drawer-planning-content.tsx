@@ -1,5 +1,11 @@
 import { getDateLocale } from "@/lib/utils/translations";
-import { DrawerContent, DrawerTitle, Drawer } from "./ui/drawer";
+import {
+    Drawer,
+    DrawerContent,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from "./ui/drawer";
 import { Separator } from "@/components/ui/separator";
 import { format } from "date-fns";
 import { PreparedLesson } from "@/types/home";
@@ -57,167 +63,231 @@ export function DrawerPlanningContent({
         <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
             <DrawerContent
                 aria-describedby={undefined}
-                className="max-h-[92dvh]"
+                className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]"
             >
                 {eventInfo && (
-                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 touch-pan-y [-webkit-overflow-scrolling:touch]">
-                        <DrawerTitle className="text-2xl font-bold mb-6 text-mauria-purple dark:text-white oled:text-gray-100 flex items-center gap-2">
-                            <BookOpen className="w-6 h-6" />
-                            {eventInfo.courseTitle}
-                        </DrawerTitle>
+                    <>
+                        <DrawerHeader className="shrink-0 px-6 pt-6 pb-3 text-left">
+                            <DrawerTitle className="flex items-center gap-2 text-xl font-semibold">
+                                <BookOpen className="h-5 w-5 shrink-0" />
+                                {eventInfo.courseTitle}
+                            </DrawerTitle>
+                        </DrawerHeader>
 
-                        <div className="mb-4 space-y-2">
-                            {eventInfo.location && (
-                                <div className="flex items-center gap-3 px-3 py-1">
-                                    <MapPin className="w-5 h-5 shrink-0 text-mauria-purple dark:text-gray-300 oled:text-gray-300" />
-                                    <div>
-                                        <span className="font-semibold text-muted-foreground text-sm">
-                                            {t("drawerPlanningContent.place")}
-                                        </span>
-                                        <p className="text-gray-900 dark:text-white">
-                                            {eventInfo.location}
-                                        </p>
+                        <div className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pb-6">
+                            <div className="space-y-2">
+                                {eventInfo.location && (
+                                    <div className="flex items-center gap-3">
+                                        <MapPin className="w-5 h-5 shrink-0 text-mauria-purple dark:text-muted-foreground" />
+                                        <div>
+                                            <span className="font-semibold text-muted-foreground text-sm">
+                                                {t("drawerPlanningContent.place")}
+                                            </span>
+                                            <p className="text-foreground">
+                                                {eventInfo.location}
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
-                            )}
-                            {eventInfo.type && (
-                                <div className="flex items-center gap-3 px-3 py-1">
-                                    <Tag className="w-5 h-5 shrink-0 text-mauria-purple dark:text-gray-300 oled:text-gray-300" />
-                                    <div>
-                                        <span className="font-semibold text-muted-foreground text-sm">
-                                            {t("drawerPlanningContent.type")}
-                                        </span>
-                                        <p className="text-gray-900 dark:text-white">
-                                            {formatLessonType(eventInfo.type)}
-                                        </p>
+                                )}
+                                {eventInfo.type && (
+                                    <div className="flex items-center gap-3">
+                                        <Tag className="w-5 h-5 shrink-0 text-mauria-purple dark:text-muted-foreground" />
+                                        <div>
+                                            <span className="font-semibold text-muted-foreground text-sm">
+                                                {t("drawerPlanningContent.type")}
+                                            </span>
+                                            <p className="text-foreground">
+                                                {formatLessonType(eventInfo.type)}
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
-                            )}
-                            {eventInfo.teacher && (
-                                <div className="flex items-center gap-3 px-3 py-1">
-                                    <User className="w-5 h-5 shrink-0 text-mauria-purple dark:text-gray-300 oled:text-gray-300" />
-                                    <div>
-                                        <span className="font-semibold text-muted-foreground text-sm">
-                                            {t("drawerPlanningContent.teacher")}
+                                )}
+                                {eventInfo.teacher && (
+                                    <div className="flex items-center gap-3">
+                                        <User className="w-5 h-5 shrink-0 text-mauria-purple dark:text-muted-foreground" />
+                                        <div>
+                                            <span className="font-semibold text-muted-foreground text-sm">
+                                                {t("drawerPlanningContent.teacher")}
+                                            </span>
+                                            <p className="text-foreground">
+                                                {formatLessonTeacher(
+                                                    eventInfo.teacher
+                                                )}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                                {eventInfo.notes && (
+                                    <div className="flex items-start gap-3">
+                                        <NotebookText className="w-5 h-5 shrink-0 mt-0.5 text-mauria-purple dark:text-muted-foreground" />
+                                        <div className="min-w-0">
+                                            <span className="font-semibold text-muted-foreground text-sm">
+                                                {t("drawerPlanningContent.notes")}
+                                            </span>
+                                            <p className="text-foreground whitespace-pre-line break-words">
+                                                {eventInfo.notes}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {(eventInfo.location ||
+                                eventInfo.type ||
+                                eventInfo.teacher ||
+                                eventInfo.notes) && <Separator />}
+
+                            <div className="grid w-full grid-cols-2 gap-2 min-w-0">
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <CalendarDays className="w-4 h-4 shrink-0 text-mauria-purple dark:text-muted-foreground" />
+                                    <div className="min-w-0">
+                                        <span className="font-semibold text-muted-foreground text-xs">
+                                            {t("drawerPlanningContent.date")}
                                         </span>
-                                        <p className="text-gray-900 dark:text-white">
-                                            {formatLessonTeacher(
-                                                eventInfo.teacher
+                                        <p className="text-foreground truncate">
+                                            {format(
+                                                new Date(eventInfo.details.start),
+                                                "EEEE d MMM",
+                                                { locale }
                                             )}
                                         </p>
                                     </div>
                                 </div>
-                            )}
-                            {eventInfo.notes && (
-                                <div className="flex items-start gap-3 px-3 py-1">
-                                    <NotebookText className="w-5 h-5 shrink-0 mt-0.5 text-mauria-purple dark:text-gray-300 oled:text-gray-300" />
+
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <Timer className="w-4 h-4 shrink-0 text-mauria-purple dark:text-muted-foreground" />
                                     <div className="min-w-0">
-                                        <span className="font-semibold text-muted-foreground text-sm">
-                                            {t("drawerPlanningContent.notes")}
+                                        <span className="font-semibold text-muted-foreground text-xs">
+                                            {t("drawerPlanningContent.duration")}
                                         </span>
-                                        <p className="text-gray-900 dark:text-white whitespace-pre-line break-words">
-                                            {eventInfo.notes}
+                                        <p className="text-foreground truncate">
+                                            {(() => {
+                                                const start = new Date(
+                                                    eventInfo.details.start
+                                                );
+                                                const end = new Date(
+                                                    eventInfo.details.end
+                                                );
+                                                const diffMs =
+                                                    end.getTime() - start.getTime();
+                                                const hours = Math.floor(
+                                                    diffMs / (1000 * 60 * 60)
+                                                );
+                                                const minutes = Math.floor(
+                                                    (diffMs % (1000 * 60 * 60)) /
+                                                        (1000 * 60)
+                                                );
+
+                                                if (hours === 0) {
+                                                    return `${minutes} min`;
+                                                } else if (minutes === 0) {
+                                                    return `${hours}h`;
+                                                } else {
+                                                    return `${hours}h${minutes
+                                                        .toString()
+                                                        .padStart(2, "0")}`;
+                                                }
+                                            })()}
                                         </p>
                                     </div>
                                 </div>
+
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <Clock className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                    <div className="min-w-0">
+                                        <span className="font-semibold text-muted-foreground text-xs">
+                                            {t("drawerPlanningContent.starting")}
+                                        </span>
+                                        <p className="text-foreground truncate">
+                                            {format(
+                                                new Date(eventInfo.details.start),
+                                                "HH'h'mm",
+                                                { locale }
+                                            )}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <Clock className="w-4 h-4 shrink-0 text-destructive" />
+                                    <div className="min-w-0">
+                                        <span className="font-semibold text-muted-foreground text-xs">
+                                            {t("drawerPlanningContent.ending")}
+                                        </span>
+                                        <p className="text-foreground truncate">
+                                            {format(
+                                                new Date(eventInfo.details.end),
+                                                "HH'h'mm",
+                                                { locale }
+                                            )}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Personal events have no Aurion internals to show. */}
+                            {!onEdit &&
+                                isAurionEvent(eventInfo.details) &&
+                                (showExtra ? (
+                                    <EventExtraInfo lesson={eventInfo.details} />
+                                ) : (
+                                    <Button
+                                        variant="outline"
+                                        className="w-full"
+                                        onClick={() => setRequested(true)}
+                                    >
+                                        <Info className="w-4 h-4" />
+                                        {t("drawerPlanningContent.loadMore")}
+                                    </Button>
+                                ))}
+
+                            {!onEdit && technicalDetailsEnabled && (
+                                <details>
+                                    <summary className="font-semibold cursor-pointer text-mauria-purple dark:text-muted-foreground flex items-center gap-2 hover:text-mauria-purple/80 dark:hover:text-muted-foreground transition-colors">
+                                        <Info className="w-4 h-4" />
+                                        {t(
+                                            "drawerPlanningContent.technicalDetails"
+                                        )}
+                                        <ChevronDownIcon className="w-4 h-4 ml-auto" />
+                                    </summary>
+                                    <div className="mt-2 space-y-2">
+                                        <div className="flex items-center gap-2 text-sm">
+                                            <span className="font-medium">
+                                                {t("common.id")} :
+                                            </span>
+                                            <span className="text-muted-foreground">
+                                                {eventInfo.details.id}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm">
+                                            <span className="font-medium">
+                                                {t(
+                                                    "drawerPlanningContent.formerTitle"
+                                                )}{" "}
+                                                :
+                                            </span>
+                                            <span className="text-muted-foreground">
+                                                {eventInfo.details.title}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm">
+                                            <span className="font-medium">
+                                                {t("drawerPlanningContent.allDay")}{" "}
+                                                :
+                                            </span>
+                                            <span className="text-muted-foreground">
+                                                {eventInfo.details.allDay
+                                                    ? t("common.yes")
+                                                    : t("common.no")}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </details>
                             )}
                         </div>
 
-                        {(eventInfo.location ||
-                            eventInfo.type ||
-                            eventInfo.teacher ||
-                            eventInfo.notes) && <Separator className="my-6" />}
-
-                        <div className="p-4 rounded-lg grid w-full grid-cols-2 gap-2 min-w-0">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <CalendarDays className="w-4 h-4 shrink-0 text-mauria-purple dark:text-gray-300 oled:text-gray-300" />
-                                <div className="min-w-0">
-                                    <span className="font-semibold text-muted-foreground text-xs">
-                                        {t("drawerPlanningContent.date")}
-                                    </span>
-                                    <p className="text-gray-900 dark:text-white truncate">
-                                        {format(
-                                            new Date(eventInfo.details.start),
-                                            "EEEE d MMM",
-                                            { locale }
-                                        )}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 min-w-0">
-                                <Timer className="w-4 h-4 shrink-0 text-mauria-purple dark:text-gray-300" />
-                                <div className="min-w-0">
-                                    <span className="font-semibold text-muted-foreground text-xs">
-                                        {t("drawerPlanningContent.duration")}
-                                    </span>
-                                    <p className="text-gray-900 dark:text-white truncate">
-                                        {(() => {
-                                            const start = new Date(
-                                                eventInfo.details.start
-                                            );
-                                            const end = new Date(
-                                                eventInfo.details.end
-                                            );
-                                            const diffMs =
-                                                end.getTime() - start.getTime();
-                                            const hours = Math.floor(
-                                                diffMs / (1000 * 60 * 60)
-                                            );
-                                            const minutes = Math.floor(
-                                                (diffMs % (1000 * 60 * 60)) /
-                                                    (1000 * 60)
-                                            );
-
-                                            if (hours === 0) {
-                                                return `${minutes} min`;
-                                            } else if (minutes === 0) {
-                                                return `${hours}h`;
-                                            } else {
-                                                return `${hours}h${minutes
-                                                    .toString()
-                                                    .padStart(2, "0")}`;
-                                            }
-                                        })()}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 min-w-0">
-                                <Clock className="w-4 h-4 shrink-0 text-green-600 dark:text-green-400 oled:text-gray-300" />
-                                <div className="min-w-0">
-                                    <span className="font-semibold text-muted-foreground text-xs">
-                                        {t("drawerPlanningContent.starting")}
-                                    </span>
-                                    <p className="text-gray-900 dark:text-white truncate">
-                                        {format(
-                                            new Date(eventInfo.details.start),
-                                            "HH'h'mm",
-                                            { locale }
-                                        )}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 min-w-0">
-                                <Clock className="w-4 h-4 shrink-0 text-red-600 dark:text-red-400 oled:text-gray-300" />
-                                <div className="min-w-0">
-                                    <span className="font-semibold text-muted-foreground text-xs">
-                                        {t("drawerPlanningContent.ending")}
-                                    </span>
-                                    <p className="text-gray-900 dark:text-white truncate">
-                                        {format(
-                                            new Date(eventInfo.details.end),
-                                            "HH'h'mm",
-                                            { locale }
-                                        )}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
                         {(onEdit || onDelete) && (
-                            <div className="mt-6 grid grid-cols-2 gap-3">
+                            <DrawerFooter className="shrink-0 flex-row gap-3 border-t border-border px-6 pt-4 pb-4">
                                 {onEdit && (
                                     <Button variant="outline" onClick={onEdit}>
                                         <Pencil className="w-4 h-4" />
@@ -233,69 +303,10 @@ export function DrawerPlanningContent({
                                         {t("drawerPlanningContent.delete")}
                                     </Button>
                                 )}
-                            </div>
+                            </DrawerFooter>
                         )}
 
-                        {/* Personal events have no Aurion internals to show. */}
-                        {!onEdit &&
-                            isAurionEvent(eventInfo.details) &&
-                            (showExtra ? (
-                                <EventExtraInfo lesson={eventInfo.details} />
-                            ) : (
-                                <Button
-                                    variant="outline"
-                                    className="mt-6 w-full"
-                                    onClick={() => setRequested(true)}
-                                >
-                                    <Info className="w-4 h-4" />
-                                    {t("drawerPlanningContent.loadMore")}
-                                </Button>
-                            ))}
-
-                        {!onEdit && technicalDetailsEnabled && (
-                            <details className="mt-6">
-                                <summary className="font-semibold cursor-pointer text-mauria-purple dark:text-gray-300 oled:text-gray-200 flex items-center gap-2 hover:text-mauria-purple/80 dark:hover:text-gray-300 oled:hover:text-gray-200 transition-colors">
-                                    <Info className="w-4 h-4" />
-                                    {t(
-                                        "drawerPlanningContent.technicalDetails"
-                                    )}
-                                    <ChevronDownIcon className="w-4 h-4 ml-auto" />
-                                </summary>
-                                <div className="mt-3 space-y-2 p-3 rounded-lg">
-                                    <div className="flex items-center gap-2 text-sm">
-                                        <span className="font-medium">
-                                            {t("common.id")} :
-                                        </span>
-                                        <span className="text-gray-600 dark:text-gray-400">
-                                            {eventInfo.details.id}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-sm">
-                                        <span className="font-medium">
-                                            {t(
-                                                "drawerPlanningContent.formerTitle"
-                                            )}{" "}
-                                            :
-                                        </span>
-                                        <span className="text-gray-600 dark:text-gray-400">
-                                            {eventInfo.details.title}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-sm">
-                                        <span className="font-medium">
-                                            {t("drawerPlanningContent.allDay")}{" "}
-                                            :
-                                        </span>
-                                        <span className="text-gray-600 dark:text-gray-400">
-                                            {eventInfo.details.allDay
-                                                ? "Oui"
-                                                : "Non"}
-                                        </span>
-                                    </div>
-                                </div>
-                            </details>
-                        )}
-                    </div>
+                    </>
                 )}
             </DrawerContent>
         </Drawer>

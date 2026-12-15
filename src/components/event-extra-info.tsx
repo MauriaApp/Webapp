@@ -112,7 +112,7 @@ export function EventExtraInfo({ lesson }: { lesson: Lesson }) {
 
     if (data && revealed) {
         return (
-            <div className="mt-6 space-y-4">
+            <div className="space-y-4">
                 <DetailsDropdown
                     icon={User}
                     label={t("drawerPlanningContent.teachers")}
@@ -134,7 +134,7 @@ export function EventExtraInfo({ lesson }: { lesson: Lesson }) {
 
     if (isError) {
         return (
-            <div className="mt-6 space-y-2">
+            <div className="space-y-2">
                 <p className="text-sm text-destructive">
                     {t("drawerPlanningContent.loadError")}
                 </p>
@@ -146,7 +146,7 @@ export function EventExtraInfo({ lesson }: { lesson: Lesson }) {
     }
 
     return (
-        <div className="mt-6 h-10 flex flex-col justify-center gap-1.5">
+        <div className="h-10 flex flex-col justify-center gap-1.5">
             <p className="text-sm leading-none text-muted-foreground">
                 {t("drawerPlanningContent.loadMore")}…
             </p>
