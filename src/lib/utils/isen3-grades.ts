@@ -569,6 +569,53 @@ export function computeIsen3Summary(params: {
     };
 }
 
+/**
+ * Note moyenne requise sur les épreuves sans note Aurion réelle de l'UE pour
+ * atteindre `target`, avec la liste des slots restants à pré-remplir.
+ * Retourne `null` s'il n'y a aucune épreuve restante à simuler.
+ */
+export function computeNeededGradeForUe(
+    ue: EvaluatedUe,
+    target: number
+): { needed: number; remainingSlotIds: string[] } | null {
+    const graded = ue.modules.filter((m) => isGradedModule(m.module));
+    const moduleWeightSum = graded.reduce(
+        (acc, m) => acc + m.module.weightInUe,
+        0
+    );
+    if (moduleWeightSum <= 0) return null;
+
+    let realWeightedSum = 0;
+    let remainingShare = 0;
+    const remainingSlotIds: string[] = [];
+
+    for (const m of graded) {
+        const slotWeightSum = m.slots.reduce(
+            (acc, s) => acc + s.slot.weight,
+            0
+        );
+        if (slotWeightSum <= 0) continue;
+        for (const s of m.slots) {
+            const share =
+                (m.module.weightInUe / moduleWeightSum) *
+                (s.slot.weight / slotWeightSum);
+            if (s.realAverage !== null) {
+                realWeightedSum += share * s.realAverage;
+            } else {
+                remainingShare += share;
+                remainingSlotIds.push(s.slot.id);
+            }
+        }
+    }
+
+    if (remainingShare <= EPS || remainingSlotIds.length === 0) return null;
+
+    return {
+        needed: (target - realWeightedSum) / remainingShare,
+        remainingSlotIds,
+    };
+}
+
 // ---------------------------------------------------------------------------
 // Données de démonstration
 // ---------------------------------------------------------------------------
