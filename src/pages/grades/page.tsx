@@ -826,9 +826,14 @@ export function GradesPage() {
                 }}
             />
             <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-                <DrawerContent aria-describedby={undefined}>
-                    <DrawerHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-                        <DrawerTitle>{t("gradesPage.details")}</DrawerTitle>
+                <DrawerContent
+                    aria-describedby={undefined}
+                    className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]"
+                >
+                    <DrawerHeader className="flex shrink-0 flex-row items-center justify-between gap-2 px-6 pt-6 pb-3 text-left">
+                        <DrawerTitle className="text-xl font-semibold">
+                            {t("gradesPage.details")}
+                        </DrawerTitle>
                         {revealMode !== "off" && selectedGrade && (
                             <Button
                                 type="button"
@@ -847,9 +852,9 @@ export function GradesPage() {
                         )}
                     </DrawerHeader>
                     {selectedGrade && (
-                        <div className="p-4 space-y-4 max-h-[70vh] overflow-y-auto mb-6">
+                        <div className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pb-6">
                             <div>
-                                <h3 className="font-semibold text-lg text-black dark:text-white">
+                                <h3 className="font-semibold text-lg text-foreground">
                                     {selectedGrade.name}
                                 </h3>
                                 <p className="text-sm text-muted-foreground">

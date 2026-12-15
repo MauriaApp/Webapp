@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { UpdateDrawer } from "@/components/update-drawer";
 import { fetchUpdates } from "@/lib/api/supa";
 import { useQuery } from "@tanstack/react-query";
@@ -63,9 +62,6 @@ export function VersionsPage() {
                                         {update.date}
                                     </p>
                                 </div>
-                                <Badge variant="secondary">
-                                    {`v${update.version}`}
-                                </Badge>
                             </CardContent>
                         </Card>
                     </motion.div>
@@ -79,6 +75,7 @@ export function VersionsPage() {
                     onOpenChange={(open) => {
                         if (!open) setSelected(null);
                     }}
+                    showDismissButton={false}
                 />
             )}
         </motion.div>

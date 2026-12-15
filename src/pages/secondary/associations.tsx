@@ -9,6 +9,7 @@ import {
     Drawer,
     DrawerContent,
     DrawerDescription,
+    DrawerFooter,
     DrawerHeader,
     DrawerTitle,
 } from "@/components/ui/drawer";
@@ -165,10 +166,10 @@ export function AssociationsPage() {
             </div>
 
             <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-                <DrawerContent className="bg-card border-border pb-safe">
+                <DrawerContent className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]">
                     {selectedAssociation && (
-                        <div className="w-full px-4 sm:px-6">
-                            <DrawerHeader className="px-0 pb-0 text-left">
+                        <>
+                            <DrawerHeader className="shrink-0 px-6 pt-6 pb-3 text-left">
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                                     <div className="relative mx-auto h-16 w-16 overflow-hidden rounded-lg sm:mx-0 sm:h-20 sm:w-20">
                                         <AssociationImage
@@ -178,38 +179,38 @@ export function AssociationsPage() {
                                             fallbackClassName="h-full w-full rounded-lg border border-dashed border-border/60 bg-transparent"
                                         />
                                     </div>
-                                    <div className="flex-1 space-y-2 text-center sm:text-left">
-                                        <DrawerTitle className="text-2xl font-semibold text-foreground sm:text-[26px]">
+                                    <div className="flex-1 space-y-2">
+                                        <DrawerTitle className="text-xl font-semibold">
                                             {selectedAssociation.name}
                                         </DrawerTitle>
                                     </div>
                                 </div>
                             </DrawerHeader>
 
-                            <div className="max-h-[60vh] space-y-6 overflow-y-auto pb-8 pt-4">
-                                <DrawerDescription className="mt-1 text-base leading-relaxed text-foreground sm:mt-2">
+                            <div className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pb-6">
+                                <DrawerDescription className="leading-relaxed">
                                     {selectedAssociation.description}
                                 </DrawerDescription>
-
-                                <div className="flex flex-col gap-3 sm:flex-row">
-                                    <Button
-                                        variant="outline"
-                                        asChild
-                                        className="flex-1 bg-transparent"
-                                        disabled={!selectedAssociation.contact}
-                                    >
-                                        <a
-                                            href={selectedAssociation.contact}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <ExternalLink className="mr-2 h-4 w-4" />
-                                            {t("associationsPage.contactUs")}
-                                        </a>
-                                    </Button>
-                                </div>
                             </div>
-                        </div>
+
+                            <DrawerFooter className="shrink-0 border-t border-border px-6 pt-4 pb-4">
+                                <Button
+                                    variant="outline"
+                                    asChild
+                                    className="w-full bg-transparent"
+                                    disabled={!selectedAssociation.contact}
+                                >
+                                    <a
+                                        href={selectedAssociation.contact}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <ExternalLink className="mr-2 h-4 w-4" />
+                                        {t("associationsPage.contactUs")}
+                                    </a>
+                                </Button>
+                            </DrawerFooter>
+                        </>
                     )}
                 </DrawerContent>
             </Drawer>

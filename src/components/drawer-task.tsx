@@ -5,7 +5,13 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "./ui/button";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "./ui/drawer";
+import {
+    Drawer,
+    DrawerContent,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from "./ui/drawer";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
@@ -91,11 +97,11 @@ export function DrawerTask({
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
             <DrawerContent
-                className="bg-mauria-card shadow-2xl max-h-[92dvh]"
+                className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]"
                 aria-describedby={undefined}
             >
-                <DrawerHeader className="text-left">
-                    <DrawerTitle>
+                <DrawerHeader className="shrink-0 px-6 pt-6 pb-3 text-left">
+                    <DrawerTitle className="text-xl font-semibold">
                         {t(
                             isEdit
                                 ? "agendaPage.editTaskTitle"
@@ -105,8 +111,9 @@ export function DrawerTask({
                 </DrawerHeader>
 
                 <form
+                    id="task-form"
                     onSubmit={handleSubmit}
-                    className="space-y-5 overflow-y-auto px-4 pb-4"
+                    className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pb-6"
                 >
                     <div className="space-y-2">
                         <Label htmlFor="task-title">
@@ -168,35 +175,33 @@ export function DrawerTask({
                         />
                     </div>
 
-                    <div
-                        className={
-                            task && onDelete ? "grid grid-cols-2 gap-3" : ""
-                        }
-                    >
-                        {task && onDelete && (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="text-destructive hover:text-destructive"
-                                onClick={() => onDelete(task)}
-                            >
-                                <Trash2 className="h-4 w-4" />
-                                {t("agendaPage.delete")}
-                            </Button>
-                        )}
-                        <Button
-                            type="submit"
-                            className="w-full"
-                            disabled={!canSubmit}
-                        >
-                            {t(
-                                isEdit
-                                    ? "agendaPage.save"
-                                    : "agendaPage.createTaskBtn"
-                            )}
-                        </Button>
-                    </div>
                 </form>
+
+                <DrawerFooter className="shrink-0 flex-row gap-3 border-t border-border px-6 pt-4 pb-4">
+                    {task && onDelete && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => onDelete(task)}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            {t("agendaPage.delete")}
+                        </Button>
+                    )}
+                    <Button
+                        type="submit"
+                        form="task-form"
+                        className="flex-1"
+                        disabled={!canSubmit}
+                    >
+                        {t(
+                            isEdit
+                                ? "agendaPage.save"
+                                : "agendaPage.createTaskBtn"
+                        )}
+                    </Button>
+                </DrawerFooter>
             </DrawerContent>
         </Drawer>
     );

@@ -31,6 +31,7 @@ import {
     Drawer,
     DrawerContent,
     DrawerDescription,
+    DrawerFooter,
     DrawerHeader,
     DrawerTitle,
 } from "@/components/ui/drawer";
@@ -198,11 +199,11 @@ export function RestaurantsSection() {
             </AnimatePresence>
 
             <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-                <DrawerContent className="bg-card border-border pb-safe">
+                <DrawerContent className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]">
                     {selected && (
-                        <div className="w-full px-4 pb-6 sm:px-6">
-                            <DrawerHeader className="px-0 text-left">
-                                <DrawerTitle className="text-2xl font-semibold text-foreground">
+                        <>
+                            <DrawerHeader className="shrink-0 border-b border-border px-6 pt-6 pb-3 text-left">
+                                <DrawerTitle className="text-xl font-semibold">
                                     {selected.name}
                                 </DrawerTitle>
                                 {data.date && (
@@ -214,7 +215,7 @@ export function RestaurantsSection() {
                                 )}
                             </DrawerHeader>
 
-                            <div className="grid max-h-[60vh] grid-cols-1 gap-x-6 gap-y-5 overflow-y-auto pb-6 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="grid flex-1 min-h-0 grid-cols-1 gap-x-6 gap-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pt-4 pb-6 sm:grid-cols-2 lg:grid-cols-4">
                                 {selected.sections.length === 0 && (
                                     <p className="col-span-full text-muted-foreground">
                                         {t("homePage.restaurants.unavailable")}
@@ -247,21 +248,23 @@ export function RestaurantsSection() {
                                 })}
                             </div>
 
-                            <Button
-                                variant="outline"
-                                asChild
-                                className="mt-4 w-full bg-transparent"
-                            >
-                                <a
-                                    href={data.pdfUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                            <DrawerFooter className="shrink-0 border-t border-border px-6 pt-4 pb-4">
+                                <Button
+                                    variant="outline"
+                                    asChild
+                                    className="w-full bg-transparent"
                                 >
-                                    <ExternalLink className="mr-2 h-4 w-4" />
-                                    {sourceLabel}
-                                </a>
-                            </Button>
-                        </div>
+                                    <a
+                                        href={data.pdfUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <ExternalLink className="mr-2 h-4 w-4" />
+                                        {sourceLabel}
+                                    </a>
+                                </Button>
+                            </DrawerFooter>
+                        </>
                     )}
                 </DrawerContent>
             </Drawer>

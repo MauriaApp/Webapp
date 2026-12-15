@@ -18,6 +18,7 @@ import {
     Drawer,
     DrawerContent,
     DrawerDescription,
+    DrawerFooter,
     DrawerHeader,
     DrawerTitle,
 } from "./ui/drawer";
@@ -141,19 +142,21 @@ export function DrawerUserEvent({
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
             <DrawerContent
-                className="bg-mauria-card shadow-2xl max-h-[92dvh]"
-                // Only the creation form carries a description (the hint).
-                {...(isEdit && { "aria-describedby": undefined })}
+                className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]"
+                // Only a blank creation form carries a description: the hint.
+                {...((isEdit || slot) && { "aria-describedby": undefined })}
             >
-                <DrawerHeader className="text-left">
-                    <DrawerTitle>
+                <DrawerHeader className="shrink-0 px-6 pt-6 pb-3 text-left">
+                    <DrawerTitle className="text-xl font-semibold">
                         {t(
                             isEdit
                                 ? "schedulePage.userEvents.editTitle"
                                 : "schedulePage.userEvents.addTitle"
                         )}
                     </DrawerTitle>
-                    {!isEdit && (
+                    {/* Pointless when the form already opened on a slot: the
+                        user just made the gesture the hint describes. */}
+                    {!isEdit && !slot && (
                         <DrawerDescription>
                             {t("schedulePage.userEvents.hint")}
                         </DrawerDescription>
@@ -161,8 +164,9 @@ export function DrawerUserEvent({
                 </DrawerHeader>
 
                 <form
+                    id="user-event-form"
                     onSubmit={handleSubmit}
-                    className="space-y-5 overflow-y-auto px-4 pb-4"
+                    className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pb-6"
                 >
                     <div className="space-y-2">
                         <Label htmlFor="user-event-title">
@@ -263,8 +267,12 @@ export function DrawerUserEvent({
                         />
                     </div>
 
+                </form>
+
+                <DrawerFooter className="shrink-0 border-t border-border px-6 pt-4 pb-4">
                     <Button
                         type="submit"
+                        form="user-event-form"
                         className="w-full"
                         disabled={!canSubmit}
                     >
@@ -274,7 +282,7 @@ export function DrawerUserEvent({
                                 : "schedulePage.userEvents.create"
                         )}
                     </Button>
-                </form>
+                </DrawerFooter>
             </DrawerContent>
         </Drawer>
     );

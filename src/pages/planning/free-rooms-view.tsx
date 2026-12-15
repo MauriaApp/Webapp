@@ -543,11 +543,11 @@ export function FreeRoomsView() {
             )}
 
             <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-                <DrawerContent className="bg-card border-border pb-safe">
+                <DrawerContent className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]">
                     {selectedBuilding && (
-                        <div className="w-full px-4 pb-6 sm:px-6">
-                            <DrawerHeader className="px-0 text-left">
-                                <DrawerTitle className="text-2xl font-semibold text-foreground">
+                        <>
+                            <DrawerHeader className="shrink-0 border-b border-border px-6 pt-6 pb-3 text-left">
+                                <DrawerTitle className="text-xl font-semibold">
                                     {formatBuildingName(selectedBuilding.nom)}
                                 </DrawerTitle>
                                 <DrawerDescription>
@@ -565,7 +565,7 @@ export function FreeRoomsView() {
                                 </DrawerDescription>
                             </DrawerHeader>
 
-                            <div className="max-h-[60vh] space-y-2 overflow-y-auto pt-2">
+                            <div className="flex-1 min-h-0 space-y-2 overflow-y-auto overscroll-contain touch-pan-y px-6 pt-4 pb-6">
                                 {roomsLoading &&
                                     Array.from({ length: 4 }).map((_, i) => (
                                         <Skeleton
@@ -593,7 +593,7 @@ export function FreeRoomsView() {
                                         />
                                     ))}
                             </div>
-                        </div>
+                        </>
                     )}
                 </DrawerContent>
             </Drawer>

@@ -4,6 +4,7 @@ import { CodeXml, Eye } from "lucide-react";
 import {
     Drawer,
     DrawerContent,
+    DrawerDescription,
     DrawerHeader,
     DrawerTitle,
     DrawerFooter,
@@ -11,7 +12,6 @@ import {
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import { formatUpdateContentList } from "@/lib/utils/updates";
 import { UpdateItem } from "@/components/update-item";
 import { UpdatesEntry } from "@/types/data";
@@ -21,31 +21,32 @@ export function UpdateDrawer({
     update,
     open,
     onOpenChange,
+    showDismissButton = true,
 }: {
     update: UpdatesEntry;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    /**
+     * Only the automatic popup needs an acknowledgement: opening an update
+     * from the changelog list is already a deliberate choice.
+     */
+    showDismissButton?: boolean;
 }) {
     const { t } = useTranslation();
 
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
-            <DrawerContent className="p-0 pb-safe max-h-[85vh] flex flex-col overflow-hidden">
-                <div className="sticky top-0 z-10 bg-background/95 supports-backdrop-filter:bg-background/60 border-b">
-                    <DrawerHeader className="px-6 pt-6 pb-3 items-center text-center">
-                        <DrawerTitle className="flex items-center justify-center gap-2">
-                            {t("update.somethingNew")}
-                        </DrawerTitle>
-                        <div className="mb-3 flex flex-col items-center gap-3 text-sm text-muted-foreground">
-                            <p>
-                                {t("update.seeEnhancements")} {update.version}
-                            </p>
-                            <Badge variant="secondary">{update.date}</Badge>
-                        </div>
-                    </DrawerHeader>
-                </div>
+            <DrawerContent className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]">
+                <DrawerHeader className="shrink-0 border-b border-border px-6 pt-6 pb-3 text-left">
+                    <DrawerTitle className="text-xl font-semibold">
+                        {t("update.somethingNew")}
+                    </DrawerTitle>
+                    <DrawerDescription className="mt-1">
+                        {t("update.updatedOn", { date: update.date })}
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 touch-pan-y [-webkit-overflow-scrolling:touch]">
+                <div className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pt-4 pb-6">
                     <section>
                         <div className="flex items-center gap-3 text-muted-foreground">
                             <Eye className="size-4 shrink-0" />
@@ -53,7 +54,7 @@ export function UpdateDrawer({
                                 {t("update.visualImprovements")}
                             </h3>
                         </div>
-                        <ul className="mt-2 space-y-1 text-sm">
+                        <ul className="mt-2 space-y-2 text-sm">
                             {formatUpdateContentList(
                                 update.contentVisu ?? ""
                             ).map((item, i) => (
@@ -62,7 +63,7 @@ export function UpdateDrawer({
                         </ul>
                     </section>
 
-                    <Separator className="my-4" />
+                    <Separator />
 
                     <section>
                         <div className="flex items-center gap-3 text-muted-foreground">
@@ -71,7 +72,7 @@ export function UpdateDrawer({
                                 {t("update.technicalImprovements")}
                             </h3>
                         </div>
-                        <ul className="mt-2 space-y-1 text-sm">
+                        <ul className="mt-2 space-y-2 text-sm">
                             {formatUpdateContentList(
                                 update.contentDev ?? ""
                             ).map((item, i) => (
@@ -81,11 +82,13 @@ export function UpdateDrawer({
                     </section>
                 </div>
 
-                <DrawerFooter className="px-6 pb-safe-offset-6 border-t">
-                    <DrawerClose asChild>
-                        <Button>{t("update.discardButton")}</Button>
-                    </DrawerClose>
-                </DrawerFooter>
+                {showDismissButton && (
+                    <DrawerFooter className="shrink-0 border-t border-border px-6 pt-4 pb-4">
+                        <DrawerClose asChild>
+                            <Button>{t("update.discardButton")}</Button>
+                        </DrawerClose>
+                    </DrawerFooter>
+                )}
             </DrawerContent>
         </Drawer>
     );

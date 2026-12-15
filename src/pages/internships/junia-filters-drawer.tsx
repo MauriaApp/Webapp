@@ -9,6 +9,7 @@ import {
     Drawer,
     DrawerContent,
     DrawerDescription,
+    DrawerFooter,
     DrawerHeader,
     DrawerTitle,
 } from "@/components/ui/drawer";
@@ -123,119 +124,117 @@ export function JuniaFiltersDrawer({
 
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
-            <DrawerContent className="border-border bg-card pb-safe">
-                <div className="flex max-h-[85vh] w-full flex-col px-4 sm:px-6">
-                    <DrawerHeader className="px-0 pb-2 text-left">
-                        <DrawerTitle className="text-xl font-semibold text-foreground">
-                            {t("internshipsPage.junia.filters.title")}
-                        </DrawerTitle>
-                        <DrawerDescription className="sr-only">
-                            {t("internshipsPage.junia.filters.title")}
-                        </DrawerDescription>
-                    </DrawerHeader>
+            <DrawerContent className="mx-auto w-full max-w-[960px] bg-card max-h-[85dvh]">
+                <DrawerHeader className="shrink-0 px-6 pt-6 pb-3 text-left">
+                    <DrawerTitle className="text-xl font-semibold">
+                        {t("internshipsPage.junia.filters.title")}
+                    </DrawerTitle>
+                    <DrawerDescription className="sr-only">
+                        {t("internshipsPage.junia.filters.title")}
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                    <div className="space-y-5 overflow-y-auto pb-4 pt-2">
-                        <Section
-                            Icon={CalendarDays}
-                            title={t("internshipsPage.junia.filters.promotion")}
-                        >
-                            {optionsOf(base.years, filters.years).map(
-                                (value) => (
-                                    <Option
-                                        key={value}
-                                        active={filters.years.includes(value)}
-                                        count={counts.years[value] ?? 0}
-                                        base={base.years[value] ?? 0}
-                                        onClick={() =>
-                                            set({
-                                                years: toggleJuniaFilter(
-                                                    filters.years,
-                                                    value
-                                                ),
-                                            })
-                                        }
-                                    >
-                                        {promoLabel(value)}
-                                    </Option>
-                                )
-                            )}
-                        </Section>
+                <div className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-6 pb-6">
+                    <Section
+                        Icon={CalendarDays}
+                        title={t("internshipsPage.junia.filters.promotion")}
+                    >
+                        {optionsOf(base.years, filters.years).map(
+                            (value) => (
+                                <Option
+                                    key={value}
+                                    active={filters.years.includes(value)}
+                                    count={counts.years[value] ?? 0}
+                                    base={base.years[value] ?? 0}
+                                    onClick={() =>
+                                        set({
+                                            years: toggleJuniaFilter(
+                                                filters.years,
+                                                value
+                                            ),
+                                        })
+                                    }
+                                >
+                                    {promoLabel(value)}
+                                </Option>
+                            )
+                        )}
+                    </Section>
 
-                        <Section
-                            Icon={GraduationCap}
-                            title={t("internshipsPage.junia.filters.studyYear")}
-                        >
-                            {optionsOf(base.studyYears, filters.studyYears).map(
-                                (value) => (
-                                    <Option
-                                        key={value}
-                                        active={filters.studyYears.includes(
-                                            value
-                                        )}
-                                        count={counts.studyYears[value] ?? 0}
-                                        base={base.studyYears[value] ?? 0}
-                                        onClick={() =>
-                                            set({
-                                                studyYears: toggleJuniaFilter(
-                                                    filters.studyYears,
-                                                    value
-                                                ),
-                                            })
-                                        }
-                                    >
-                                        {t(
-                                            `internshipsPage.junia.studyYear.${value}`
-                                        )}
-                                    </Option>
-                                )
-                            )}
-                        </Section>
+                    <Section
+                        Icon={GraduationCap}
+                        title={t("internshipsPage.junia.filters.studyYear")}
+                    >
+                        {optionsOf(base.studyYears, filters.studyYears).map(
+                            (value) => (
+                                <Option
+                                    key={value}
+                                    active={filters.studyYears.includes(
+                                        value
+                                    )}
+                                    count={counts.studyYears[value] ?? 0}
+                                    base={base.studyYears[value] ?? 0}
+                                    onClick={() =>
+                                        set({
+                                            studyYears: toggleJuniaFilter(
+                                                filters.studyYears,
+                                                value
+                                            ),
+                                        })
+                                    }
+                                >
+                                    {t(
+                                        `internshipsPage.junia.studyYear.${value}`
+                                    )}
+                                </Option>
+                            )
+                        )}
+                    </Section>
 
-                        <Section
-                            Icon={School}
-                            title={t("internshipsPage.junia.filters.program")}
-                        >
-                            {optionsOf(base.programs, filters.programs).map(
-                                (value) => (
-                                    <Option
-                                        key={value}
-                                        active={filters.programs.includes(
-                                            value
-                                        )}
-                                        count={counts.programs[value] ?? 0}
-                                        base={base.programs[value] ?? 0}
-                                        onClick={() =>
-                                            set({
-                                                programs: toggleJuniaFilter(
-                                                    filters.programs,
-                                                    value
-                                                ),
-                                            })
-                                        }
-                                    >
-                                        {value}
-                                    </Option>
-                                )
-                            )}
-                        </Section>
-                    </div>
-
-                    <div className="flex gap-2 border-t border-border py-4">
-                        <Button
-                            variant="outline"
-                            disabled={juniaActiveFilterCount(filters) === 0}
-                            onClick={() => onChange(EMPTY_JUNIA_FILTERS)}
-                        >
-                            {t("internshipsPage.filters.reset")}
-                        </Button>
-                        <Button
-                            className="flex-1"
-                            onClick={() => onOpenChange(false)}
-                        >
-                            {t("internshipsPage.junia.show", { count: total })}
-                        </Button>
-                    </div>
+                    <Section
+                        Icon={School}
+                        title={t("internshipsPage.junia.filters.program")}
+                    >
+                        {optionsOf(base.programs, filters.programs).map(
+                            (value) => (
+                                <Option
+                                    key={value}
+                                    active={filters.programs.includes(
+                                        value
+                                    )}
+                                    count={counts.programs[value] ?? 0}
+                                    base={base.programs[value] ?? 0}
+                                    onClick={() =>
+                                        set({
+                                            programs: toggleJuniaFilter(
+                                                filters.programs,
+                                                value
+                                            ),
+                                        })
+                                    }
+                                >
+                                    {value}
+                                </Option>
+                            )
+                        )}
+                    </Section>
                 </div>
+
+                <DrawerFooter className="shrink-0 flex-row gap-2 border-t border-border px-6 pt-4 pb-4">
+                    <Button
+                        variant="outline"
+                        disabled={juniaActiveFilterCount(filters) === 0}
+                        onClick={() => onChange(EMPTY_JUNIA_FILTERS)}
+                    >
+                        {t("internshipsPage.filters.reset")}
+                    </Button>
+                    <Button
+                        className="flex-1"
+                        onClick={() => onOpenChange(false)}
+                    >
+                        {t("internshipsPage.junia.show", { count: total })}
+                    </Button>
+                </DrawerFooter>
             </DrawerContent>
         </Drawer>
     );
