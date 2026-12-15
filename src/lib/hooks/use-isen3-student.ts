@@ -24,6 +24,12 @@ function isIsen3PlanningTitle(title: string): boolean {
 }
 
 /**
+ * Debug: treat every account as ISEN3 so the tracker entry shows up without an
+ * ISEN3 student account. Remove before merging.
+ */
+const FORCE_ISEN3_STUDENT = true;
+
+/**
  * Vrai uniquement pour les étudiants ISEN3 / CIR3 / CSI3 : la classe est
  * détectée depuis les codes de notes Aurion (cache ["grades"], partagé avec
  * la page notes), ou, à défaut de note publiée, depuis les titres du
@@ -49,6 +55,7 @@ export function useIsIsen3Student(): boolean {
 
     return useMemo(
         () =>
+            FORCE_ISEN3_STUDENT ||
             isIsen3Class(detectStudentClass(grades)) ||
             lessons.some((lesson) => isIsen3PlanningTitle(lesson.title ?? "")),
         [grades, lessons]
