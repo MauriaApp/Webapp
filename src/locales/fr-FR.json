@@ -330,7 +330,7 @@
     "learning": "Junia Learning"
   },
   "homePage": {
-    "title": "Hello ",
+    "title": "Hello",
     "nextClasses": "À venir",
     "nextClassesEmptyState": "Rien à venir pour aujourd'hui ni demain, profite bien de ton repos et de ton temps libre !",
     "loadingSchedule": "Données du planning en cours de chargement…",
@@ -384,7 +384,6 @@
       "IO": "IO",
       "DS": "DS"
     },
-    "welcome": ", Bienvenue sur Mauria !",
     "restaurants": {
       "title": "Menu du jour",
       "menuOf": "Menu du {{date}}",

@@ -145,7 +145,13 @@ export const WelcomeHeader = ({ firstName }: { firstName: string }) => {
             className="mt-4 mb-6 text-3xl font-bold text-mauria-purple dark:text-white"
             variants={fadeIn}
         >
-            {t("homePage.title")} {firstName} !
+            {firstName ? (
+                <>
+                    {t("homePage.title")} {firstName} !
+                </>
+            ) : (
+                t("welcome.welcome")
+            )}
         </motion.h2>
     );
 };
@@ -316,7 +322,7 @@ export const ImportantMessage = ({
                 Alert's bottom padding so they don't float above dead space. */}
             <MotionAlert
                 className={cn(
-                    "overflow-hidden border-none bg-mauria-accent/20 dark:bg-mauria-alert",
+                    "overflow-hidden border-none bg-mauria-accent/20 shadow-md dark:bg-mauria-alert",
                     expanded && "pb-2"
                 )}
             >
@@ -447,7 +453,7 @@ const JuniaWarning = ({
     return (
         <motion.div
             variants={fadeIn}
-            className="rounded-lg bg-white dark:bg-mauria-alert oled:bg-black"
+            className="rounded-lg bg-white shadow-md dark:bg-mauria-alert oled:bg-black"
         >
             <Alert className="border-none bg-amber-500/20 dark:bg-amber-500/15">
                 <button
