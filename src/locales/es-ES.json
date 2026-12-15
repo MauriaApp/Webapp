@@ -400,12 +400,21 @@
     "exportDrawer": {
       "openButton": "Exportar o sincronizar el horario",
       "title": "Exportar o sincronizar el horario",
-      "description": "Descarga un archivo único o suscribe tu app de calendario al horario de Mauria.",
       "downloadTitle": "Descargar el archivo .ics",
       "downloadDescription": "Importa el archivo en tu app de calendario",
+      "rangeLabel": "Periodo a exportar",
+      "ranges": {
+        "1w": "1 semana",
+        "2w": "2 semanas",
+        "all": "Todo el horario"
+      },
       "downloadButton": "Descargar",
+      "downloadButtonCount_one": "Descargar {{count}} clase",
+      "downloadButtonCount_other": "Descargar {{count}} clases",
+      "noLessonsInRange": "No hay clases en este periodo",
       "syncTitle": "Sincronizar mi calendario (Recomendado)",
       "syncDescription": "Suscribe tu app de calendarios a tu horario de Mauria",
+      "openInAppleCalendar": "Añadir a Apple Calendar",
       "generate": "Generar mi enlace",
       "generating": "Generando…",
       "generated": "Enlace de sincronización generado",

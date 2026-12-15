@@ -400,12 +400,21 @@
     "exportDrawer": {
       "openButton": "Export or sync the planning",
       "title": "Export or sync the planning",
-      "description": "Download a one-shot file or subscribe your calendar app to the Mauria planning.",
       "downloadTitle": "Download the .ics file",
       "downloadDescription": "Import the file into your calendar app",
+      "rangeLabel": "Period to export",
+      "ranges": {
+        "1w": "1 week",
+        "2w": "2 weeks",
+        "all": "Full schedule"
+      },
       "downloadButton": "Download",
+      "downloadButtonCount_one": "Download {{count}} class",
+      "downloadButtonCount_other": "Download {{count}} classes",
+      "noLessonsInRange": "No classes in this period",
       "syncTitle": "Sync my calendar (Recommended)",
       "syncDescription": "Subscribe your calendar app to your Mauria planning",
+      "openInAppleCalendar": "Add to Apple Calendar",
       "generate": "Generate my link",
       "generating": "Generating…",
       "generated": "Sync link generated",
