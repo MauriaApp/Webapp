@@ -400,17 +400,17 @@
     "exportDrawer": {
       "openButton": "Exporter ou synchroniser le planning",
       "title": "Exporter ou synchroniser le planning",
-      "description": "Télécharge un fichier unique ou abonne ton app calendrier au planning Mauria.",
       "downloadTitle": "Télécharger le fichier .ics",
       "downloadDescription": "Importe le fichier dans ton app calendrier",
       "rangeLabel": "Période à exporter",
       "ranges": {
         "1w": "1 semaine",
         "2w": "2 semaines",
-        "all": "Tout l'EDT"
+        "all": "Tout l'EdT"
       },
       "downloadButton": "Télécharger",
-      "downloadButtonCount": "Télécharger ({{count}})",
+      "downloadButtonCount_one": "Télécharger {{count}} cours",
+      "downloadButtonCount_other": "Télécharger {{count}} cours",
       "noLessonsInRange": "Aucun cours sur cette période",
       "syncTitle": "Synchroniser mon calendrier (Recommandé)",
       "syncDescription": "Abonne ton app calendrier à ton planning Mauria",
