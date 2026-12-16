@@ -11,6 +11,7 @@ import {
     Link2,
     RotateCcw,
     SlidersHorizontal,
+    Target,
     X,
 } from "lucide-react";
 import { fetchGrades } from "@/lib/api/aurion";
@@ -44,6 +45,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { LiveGradeInput } from "./grades-input";
 import { Isen3GradesTable } from "./ue-cards";
 
 // ---------------------------------------------------------------------------
@@ -152,6 +154,8 @@ export function Isen3Page() {
     // Simulations de la démo : en mémoire, jamais mélangées aux vraies.
     const [demoSimulated, setDemoSimulated] = useState<SimulatedGradesMap>({});
     const [ueTargets, setUeTargets] = useState<Record<string, number>>({});
+    const [predictionScope, setPredictionScope] = useState<string | null>(null);
+    const [semesterTarget, setSemesterTarget] = useState<number | null>(10);
     const [optionsOpen, setOptionsOpen] = useState(false);
     const [unmatchedOpen, setUnmatchedOpen] = useState(false);
     // Which UE cards are expanded. Lives here rather than inside the table so
@@ -205,6 +209,8 @@ export function Isen3Page() {
     const activeSimulated = isDemo ? demoSimulated : simulated;
     const setActiveSimulated = isDemo ? setDemoSimulated : setSimulated;
     const remediationActive = semester === 5 && includeRemediation;
+    const semesterScope = `${semester}-${track}-${isDemo}`;
+    const predictionOpen = predictionScope === semesterScope;
 
     const summary = useMemo(
         () =>
@@ -216,6 +222,7 @@ export function Isen3Page() {
                 simulated: activeSimulated,
                 manualAssignments: isDemo ? undefined : manualAssignments,
                 ueTargets,
+                targetAverage: semesterTarget ?? undefined,
             }),
         [
             isDemo,
@@ -227,8 +234,17 @@ export function Isen3Page() {
             activeSimulated,
             manualAssignments,
             ueTargets,
+            semesterTarget,
         ]
     );
+
+    const prediction = summary.semesterPrediction;
+    const predictionKey = {
+        already_secured: "alreadySecured",
+        achievable: "achievable",
+        impossible: "impossible",
+        no_remaining: "noRemaining",
+    }[prediction.status];
 
     // Expand the first UE that is not remediation, once, when the page is
     // reached: the grades arrive asynchronously, so this waits for them.
@@ -530,6 +546,56 @@ export function Isen3Page() {
                                         </div>
                                     </div>
                                 </CardContent>
+                                <div className="space-y-3 border-t border-black/[0.07] px-4 py-3 dark:border-white/[0.09]">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        aria-expanded={predictionOpen}
+                                        aria-controls={predictionOpen ? "semester-prediction" : undefined}
+                                        onClick={() => {
+                                            setPredictionScope(predictionOpen ? null : semesterScope);
+                                        }}
+                                        className="h-10 w-full rounded-[12px] bg-mauria-accent/10 font-bold text-mauria-accent hover:bg-mauria-accent/15 hover:text-mauria-accent"
+                                    >
+                                        <Target aria-hidden="true" />
+                                        {t("isen3Page.predict")}
+                                        <ChevronDown
+                                            aria-hidden="true"
+                                            className={cn(
+                                                "transition-transform",
+                                                predictionOpen && "rotate-180"
+                                            )}
+                                        />
+                                    </Button>
+                                    {predictionOpen && (
+                                        <div id="semester-prediction" className="space-y-2">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <Label htmlFor="semester-target">
+                                                    {t("isen3Page.targetLabel")}
+                                                </Label>
+                                                <div className="flex items-center gap-1 rounded-[12px] bg-black/[0.05] px-2.5 py-2 focus-within:ring-2 focus-within:ring-ring dark:bg-white/[0.08]">
+                                                    <LiveGradeInput
+                                                        id="semester-target"
+                                                        value={semesterTarget}
+                                                        onChangeValue={setSemesterTarget}
+                                                        className="w-14 bg-transparent text-right font-bold"
+                                                    />
+                                                    <span className="text-xs text-muted-foreground">/20</span>
+                                                </div>
+                                            </div>
+                                            <p className="text-sm text-muted-foreground" role="status">
+                                                {semesterTarget !== null && t(`isen3Page.prediction.${predictionKey}`, {
+                                                    target: prediction.target,
+                                                    needed: prediction.needed === null
+                                                        ? undefined
+                                                        : (Math.ceil((prediction.needed - 1e-8) * 100) / 100).toFixed(2),
+                                                    pct: Math.round(prediction.remainingWeightPct),
+                                                })}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
                             </Card>
                         </motion.div>
 

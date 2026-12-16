@@ -1414,6 +1414,7 @@
     "moduleAverage": "Media asignatura",
     "modulePredicted": "Prevista",
     "moduleWeightUe": "{{weight}}% UE",
+    "predict": "Predecir",
     "goalQuestion": "¿Qué media buscas?",
     "ectsProgress": "Progreso ECTS",
     "ectsOfTotal": "{{earned}} / {{total}} ECTS",

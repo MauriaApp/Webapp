@@ -1415,6 +1415,7 @@
     "moduleAverage": "Subject average",
     "modulePredicted": "Projected",
     "moduleWeightUe": "{{weight}}% UE",
+    "predict": "Predict",
     "goalQuestion": "What average are you aiming for?",
     "ectsProgress": "ECTS progress",
     "ectsOfTotal": "{{earned}} / {{total}} ECTS",
