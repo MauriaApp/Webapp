@@ -363,7 +363,7 @@ export function SettingsPage() {
 
     return (
         <motion.div
-            className="space-y-4 pt-4 pb-4"
+            className="space-y-4 pt-4 pb-4 lg:mx-auto lg:max-w-4xl"
             variants={staggerGroup}
             initial="hidden"
             animate="show"
