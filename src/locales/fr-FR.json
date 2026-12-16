@@ -1017,6 +1017,7 @@
     "markTaskDone": "Marquer comme effectuée",
     "markTaskUndone": "Marquer comme à faire",
     "overdue": "En retard",
+    "archived": "Archivés",
     "taskAdded": "Tâche ajoutée",
     "taskUpdated": "Tâche modifiée",
     "taskDone": "Tâche effectuée",

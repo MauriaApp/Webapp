@@ -1018,6 +1018,7 @@
     "markTaskDone": "Mark as done",
     "markTaskUndone": "Mark as not done",
     "overdue": "Overdue",
+    "archived": "Archived",
     "taskAdded": "Task added",
     "taskUpdated": "Task updated",
     "taskDone": "Task done",
