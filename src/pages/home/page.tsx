@@ -27,7 +27,9 @@ import { RestaurantsSection } from "./restaurants";
 import { DrawerPlanningContent } from "@/components/drawer-planning-content";
 import { PreparedLesson } from "@/types/home";
 import { useTranslation } from "react-i18next";
+import { useIsDesktop } from "@/hooks/use-desktop";
 import { FREE_ROOMS_CAMPUSES, useCampus } from "@/lib/utils/campus";
+import { cn } from "@/lib/utils/cn";
 
 export function HomePage() {
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -105,9 +107,49 @@ export function HomePage() {
         [resolvedLessons, extraTimeEnabled]
     );
 
-    const { current, today, nextDay } = getHomeUpcoming({
+    const { current, today, nextDay, upcomingDays } = getHomeUpcoming({
         lessons: [...shownLessons, ...colles],
     });
+
+    const isDesktop = useIsDesktop();
+
+    // The blocks of the day, in chronological order. Phones keep the
+    // original rule: the lesson in progress, then today, and the next day
+    // only once today is over. PC has three columns to fill, so the following
+    // days join whatever is already there.
+    const lessonPanels: {
+        key: string;
+        title: string;
+        lessons: PreparedLesson[];
+    }[] = [];
+    if (current) {
+        lessonPanels.push({
+            key: "current",
+            title: t("homePage.current"),
+            lessons: [current],
+        });
+    }
+    if (today.length > 0) {
+        lessonPanels.push({
+            key: "today",
+            title: t("homePage.today"),
+            lessons: today,
+        });
+    }
+    const followUps = isDesktop
+        ? upcomingDays
+        : today.length === 0 && nextDay
+          ? [nextDay]
+          : [];
+    for (const day of followUps) {
+        // Never more columns than the row holds.
+        if (isDesktop && lessonPanels.length >= 3) break;
+        lessonPanels.push({
+            key: `day-${day.day.getTime()}`,
+            title: day.title,
+            lessons: day.lessons,
+        });
+    }
 
     // Pousse le planning au widget Android a chaque fois que les cours ou les
     // khôlles changent. Le planning résolu remplace le DS générique des
@@ -147,47 +189,55 @@ export function HomePage() {
         >
             <motion.div variants={staggerGroup} initial="hidden" animate="show">
                 <WelcomeHeader firstName={firstName} />
-                <ImportantMessage messages={importantMessages} />
-                <JuniaStatusWarning status={juniaStatus} />
-                {showFreeRooms && <FreeRoomsButton />}
+                {/* Desktop: the important message and the free-rooms shortcut
+                    share the row 50/50. Below `lg` the two wrappers stay
+                    `contents`, i.e. they generate no box at all, so the phone
+                    stack keeps the exact same flow and margin collapsing.
+                    No free-rooms shortcut (Châteauroux): no grid either, the
+                    message keeps the full width. */}
+                <div
+                    className={cn(
+                        "lg:gap-4",
+                        showFreeRooms &&
+                            "lg:grid lg:grid-cols-2 lg:items-start"
+                    )}
+                >
+                    <div className="contents lg:block lg:min-w-0">
+                        <ImportantMessage messages={importantMessages} />
+                        <JuniaStatusWarning status={juniaStatus} />
+                    </div>
+                    {showFreeRooms && (
+                        <div className="contents lg:block lg:min-w-0">
+                            <FreeRoomsButton />
+                        </div>
+                    )}
+                </div>
+
                 <RestaurantsSection />
 
-                {current && (
-                    <LessonsSection
-                        title={t("homePage.current")}
-                        lessons={[current]}
-                        keyPrefix="current"
-                        onClick={(lesson) => () => {
-                            setDrawerOpen(true);
-                            setCurrentLesson(lesson);
-                        }}
-                    />
-                )}
-                {today.length > 0 && (
-                    <LessonsSection
-                        title={t("homePage.today")}
-                        lessons={today}
-                        keyPrefix="today"
-                        onClick={(lesson) => () => {
-                            setDrawerOpen(true);
-                            setCurrentLesson(lesson);
-                        }}
-                    />
-                )}
-                {!current && today.length === 0 && nextDay && (
-                    <LessonsSection
-                        title={nextDay.title}
-                        lessons={nextDay.lessons}
-                        keyPrefix="nextDay"
-                        onClick={(lesson) => () => {
-                            setDrawerOpen(true);
-                            setCurrentLesson(lesson);
-                        }}
-                    />
-                )}
-                {!current && today.length === 0 && !nextDay && (
-                    <EmptyState />
-                )}
+                {/* PC: the day's blocks split the width in one row — en ce
+                    moment, today, then the following days up to three
+                    columns, one equal column per rendered block. The gutter is
+                    the children's own padding (2rem each side, none on the
+                    outer edges) so the divider sits exactly in the middle of
+                    the 4rem gap instead of hugging a column. Below `lg` the
+                    wrapper is a plain block, so the phone keeps stacking them
+                    in the same order. */}
+                <div className="lg:grid lg:auto-cols-fr lg:grid-flow-col lg:items-stretch lg:gap-0 lg:divide-x lg:divide-black/10 lg:dark:divide-white/10 lg:[&>*]:px-8 lg:[&>*:first-child]:pl-0 lg:[&>*:last-child]:pr-0">
+                    {lessonPanels.map((panel) => (
+                        <LessonsSection
+                            key={panel.key}
+                            title={panel.title}
+                            lessons={panel.lessons}
+                            keyPrefix={panel.key}
+                            onClick={(lesson) => () => {
+                                setDrawerOpen(true);
+                                setCurrentLesson(lesson);
+                            }}
+                        />
+                    ))}
+                    {lessonPanels.length === 0 && <EmptyState />}
+                </div>
             </motion.div>
             <DrawerPlanningContent
                 drawerOpen={drawerOpen}

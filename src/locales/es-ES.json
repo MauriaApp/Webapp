@@ -350,6 +350,7 @@
     "current": "En este momento",
     "today": "Hoy",
     "tomorrow": "Mañana",
+    "dayAfterTomorrow": "Pasado mañana",
     "lessonTypes": {
       "COURS_TD": "Clase",
       "CI": "Clase integrada",

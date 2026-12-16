@@ -12,7 +12,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
-// Dev-only: rejoue les fixtures récoltées par API-v2/scripts/aurion-fixtures.ts
+// Dev-only: rejoue les fixtures récoltées par API/scripts/aurion-fixtures.ts
 // (une par filière/promo) dans le vrai calendrier, pour valider le rendu des
 // cartes sur d'autres classes que la sienne. Nécessite l'API-v2 lancée en
 // local (`npm run dev`) — la route /dev/planning-fixtures n'existe qu'en dev.
@@ -41,7 +41,7 @@ export function PlanningPreviewPage() {
             })
             .catch(() =>
                 setError(
-                    `Impossible de contacter l'API en local sur ${DEV_API_URL} — lance "npm run dev" dans API-v2/.`
+                    `Impossible de contacter l'API en local sur ${DEV_API_URL} — lance "npm run dev" dans API/.`
                 )
             );
     }, []);

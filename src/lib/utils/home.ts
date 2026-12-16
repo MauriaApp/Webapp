@@ -1,5 +1,9 @@
 import { Lesson } from "@/types/aurion";
-import { PreparedLesson, HomeUpcoming } from "@/types/home";
+import {
+    PreparedLesson,
+    HomeUpcoming,
+    HomeUpcomingDay,
+} from "@/types/home";
 import i18n from "@/i18n";
 import { getDateLocale } from "@/lib/utils/translations";
 import { resolveLeadingBlock } from "./exam-rooms";
@@ -104,12 +108,16 @@ export const parseFromTitle = (
     };
 };
 
-// The section title of the next day with events: "Demain" when it falls
-// tomorrow, the weekday name otherwise ("Lundi" on a Friday evening once
-// the week is over, since Aurion plannings carry no Saturday class).
+// The section title of a day with events: "Demain" / "Après-demain" when it
+// falls in the next two days, the weekday name otherwise ("Lundi" on a Friday
+// evening once the week is over, since Aurion plannings carry no Saturday
+// class).
 const upcomingDayTitle = (day: Date, now: Date): string => {
     if (isSameDay(day, addDays(now, 1))) {
         return i18n.t("homePage.tomorrow");
+    }
+    if (isSameDay(day, addDays(now, 2))) {
+        return i18n.t("homePage.dayAfterTomorrow");
     }
     // date-fns lowercases the French weekday ("lundi"); the other section
     // headers are capitalized, so is this one.
@@ -165,20 +173,28 @@ export const getHomeUpcoming = ({
         };
     };
 
-    const nextDayStart = later[0]?.start ?? null;
+    // Every later day, chronological and grouped per day: the home page
+    // shows the first one on phones, and as many as fit its three columns on
+    // PC.
+    const upcomingDays: HomeUpcomingDay[] = [];
+    for (const item of later) {
+        const last = upcomingDays[upcomingDays.length - 1];
+        if (last && isSameDay(last.day, item.start)) {
+            last.lessons.push(toCourse(item));
+            continue;
+        }
+        upcomingDays.push({
+            day: item.start,
+            title: upcomingDayTitle(item.start, now),
+            lessons: [toCourse(item)],
+        });
+    }
 
     return {
         current: current ? toCourse(current) : null,
         today: todaysUpcoming.map(toCourse),
-        nextDay: nextDayStart
-            ? {
-                  day: nextDayStart,
-                  title: upcomingDayTitle(nextDayStart, now),
-                  lessons: later
-                      .filter(({ start }) => isSameDay(start, nextDayStart))
-                      .map(toCourse),
-              }
-            : null,
+        upcomingDays,
+        nextDay: upcomingDays[0] ?? null,
     };
 };
 
