@@ -51,9 +51,22 @@ export const PlanningCalendar = forwardRef<
          * promo/room/teacher schedule.
          */
         studentEmail?: string | null;
+        /**
+         * The date range on screen, on mount and after every navigation or
+         * view change. The page uses it to decide whether "today" still
+         * needs a button.
+         */
+        onDatesChange?: (start: Date, end: Date) => void;
     }
 >(function PlanningCalendar(
-    { eventSources, onEventClick, eventClassNames, onSelect, studentEmail },
+    {
+        eventSources,
+        onEventClick,
+        eventClassNames,
+        onSelect,
+        studentEmail,
+        onDatesChange,
+    },
     ref
 ) {
     const { t, i18n } = useTranslation();
@@ -191,10 +204,11 @@ export const PlanningCalendar = forwardRef<
         <div ref={wrapperRef} className="relative">
             <div ref={ghostRef} className="planning-press-ghost" />
             <Calendar
-                datesSet={() => {
+                datesSet={(arg) => {
                     if (ref && typeof ref !== "function") {
                         ref.current?.getApi().updateSize();
                     }
+                    onDatesChange?.(arg.start, arg.end);
                 }}
                 ref={ref}
                 locale={
