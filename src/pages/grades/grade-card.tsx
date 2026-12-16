@@ -21,10 +21,13 @@ export function GradeCardAnimate({
     grade,
     onGradeClick,
     index = 0,
+    speed = 1,
 }: {
     grade: Grade;
     onGradeClick: (grade: Grade) => void;
     index?: number;
+    /** Entrance speed multiplier: the whole cascade runs `speed` times faster. */
+    speed?: number;
 }) {
     const { t, i18n } = useTranslation();
     const gradeNum = parseGradeNum(grade.grade);
@@ -39,7 +42,7 @@ export function GradeCardAnimate({
         <MotionCard
             layout
             variants={fadeInIndexed}
-            custom={index}
+            custom={{ index, speed }}
             initial="hidden"
             animate="show"
             exit="exit"

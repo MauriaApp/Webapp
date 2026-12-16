@@ -550,8 +550,10 @@ export const FreeRoomsButton = () => {
 
     return (
         // -mt-4 cancels half of the previous block's mb-8: the dropdowns above
-        // are 16px apart, and this button has to sit that close too.
-        <motion.div variants={fadeIn} className="-mt-4 mb-8">
+        // are 16px apart, and this button has to sit that close too. Not on
+        // desktop, where the button sits next to the message instead of under
+        // it: the negative margin would pull it above the message's top edge.
+        <motion.div variants={fadeIn} className="-mt-4 mb-8 lg:mt-0">
             <Card className="border-none bg-white shadow-md transition-transform duration-150 hover:-translate-y-0.5 dark:bg-mauria-card">
                 {/* A button inside the card, not a clickable div: the RU cards
                     are divs, but this one is new and free to be tabbable. */}

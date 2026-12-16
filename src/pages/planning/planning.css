@@ -1,4 +1,7 @@
-.fc .fc-button {
+/* The planning page renders the same pills in its own header on PC (see
+   PlanningPage), outside FullCalendar's scope: one set of rules for both. */
+.fc .fc-button,
+.planning-toolbar-button {
     color: var(--planning-button-text) !important;
     background-color: var(--planning-button-background) !important;
     border-radius: 100px !important;
@@ -8,10 +11,21 @@
     border: none !important;
 }
 
-.fc .fc-button-active {
+.fc .fc-button-active,
+.planning-toolbar-button[data-active="true"] {
     background: var(--planning-button-active-gradient) !important;
     box-shadow: var(--planning-button-active-shadow);
     color: var(--planning-button-active-text) !important;
+}
+
+/* FullCalendar's own metric (`.fc-button`: padding .4em .65em, line-height
+   1.5, at the same 0.88rem), so a button moved to the header keeps the size
+   it had in the calendar toolbar. */
+.planning-toolbar-button {
+    display: inline-block;
+    padding: 0.4em 0.65em;
+    line-height: 1.5;
+    text-align: center;
 }
 
 /* FullCalendar disables (rather than hides) the "today" button once the
@@ -185,6 +199,14 @@
     display: flex;
     flex-wrap: wrap;
     padding: 8px 8px 0 8px;
+}
+
+/* PC: the toolbar's three chunks are rendered by the page header instead,
+   between the title and the action button. Phones keep FullCalendar's. */
+@media (width >= 64rem) {
+    .fc .fc-toolbar {
+        display: none !important;
+    }
 }
 
 .fc-timegrid-col-events {

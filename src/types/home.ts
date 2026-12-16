@@ -14,7 +14,7 @@ export type PreparedLesson = {
 export type HomeUpcomingDay = {
     /** The calendar day the events fall on. */
     day: Date;
-    /** "Demain" when the day is tomorrow, the weekday name otherwise. */
+    /** "Demain" / "Après-demain" for the next two days, weekday name otherwise. */
     title: string;
     lessons: PreparedLesson[];
 };
@@ -27,4 +27,6 @@ export type HomeUpcoming = {
      * weekday. Null when the stored planning holds no event after today.
      */
     nextDay: HomeUpcomingDay | null;
+    /** Every day after today that holds events, chronological. */
+    upcomingDays: HomeUpcomingDay[];
 };

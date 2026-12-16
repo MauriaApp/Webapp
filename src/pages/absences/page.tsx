@@ -5,6 +5,7 @@ import { CalendarOff, Loader2 } from "lucide-react";
 import { AurionDownState } from "@/components/aurion-down-state";
 import { useJuniaStatus } from "@/lib/hooks/use-junia-status";
 import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
+import { useIsDesktop } from "@/hooks/use-desktop";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAbsencesDurations, getAbsences, getAbsenceSemesters, getCurrentSemesterKey, isAbsenceJustified } from "@/lib/utils/absences";
@@ -35,6 +36,7 @@ export function AbsencesPage() {
         string | null | undefined
     >(undefined);
     const { isWarming } = useAurionWarm();
+    const isDesktop = useIsDesktop();
 
     const {
         data: absences = [],
@@ -122,6 +124,12 @@ export function AbsencesPage() {
     // animation replays consistently (and not just from the 2nd change on).
     const filterKey = `${semesterKey ?? "all"}|${selectedStatus ?? "all"}`;
 
+    // Only the first cards get the staggered entrance (motion + layout per
+    // card, with a delay that grows with the index). PC lays them out two per
+    // row, so it animates twice as many — eight rows, the same screenful as
+    // the eight cards on phone — and runs the cascade twice as fast.
+    const animatedCards = isDesktop ? 16 : 8;
+
     return (
         <PullToRefresh
             onRefresh={handleRefresh}
@@ -148,8 +156,8 @@ export function AbsencesPage() {
                     />
                 </motion.div>
                 <motion.div variants={fadeIn}>
-                    <Card className="mb-6 border-none bg-white shadow-md dark:bg-mauria-card">
-                        <CardHeader className=" flex-row items-center space-y-0 space-x-4">
+                    <Card className="mb-6 border-none bg-white shadow-md dark:bg-mauria-card lg:grid lg:grid-cols-[1fr_1px_2fr]">
+                        <CardHeader className=" flex-row items-center space-y-0 space-x-4 lg:flex-col lg:items-start lg:justify-end lg:space-x-0 lg:space-y-1">
                             <CardTitle className="text-sm font-medium text-muted-foreground">
                                 {t("absencesPage.total")}
                             </CardTitle>
@@ -158,11 +166,11 @@ export function AbsencesPage() {
                             </div>
                         </CardHeader>
 
-                        <Separator className="w-[90%] mx-auto" />
+                        <Separator className="w-[90%] mx-auto lg:h-20 lg:w-px lg:self-center" />
 
-                        <CardContent className="pt-4">
-                            <div className="flex items-start gap-6">
-                                <div className="flex-1">
+                        <CardContent className="pt-4 lg:py-0">
+                            <div className="flex items-start gap-6 lg:h-full lg:items-end">
+                                <div className="flex-1 lg:pb-6">
                                     <div className="text-sm font-medium text-muted-foreground">
                                         {t("absencesPage.justified")}
                                     </div>
@@ -171,9 +179,9 @@ export function AbsencesPage() {
                                     </div>
                                 </div>
 
-                                <div className="h-10 w-px bg-border" />
+                                <div className="h-10 w-px bg-border lg:h-20 lg:self-center" />
 
-                                <div className="flex-1">
+                                <div className="flex-1 lg:pb-6">
                                     <div className="text-sm font-medium text-muted-foreground">
                                         {t("absencesPage.unjustified")}
                                     </div>
@@ -233,17 +241,18 @@ export function AbsencesPage() {
                     ) : (
                         <motion.div
                             key={`list-${filterKey}`}
-                            className="space-y-4 pb-4"
+                            className="space-y-4 pb-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                         >
                             <AnimatePresence mode="popLayout">
                                 {displayedAbsences.map((absence, index) =>
-                                    index < 8 ? (
+                                    index < animatedCards ? (
                                         <AnimatedAbsenceCard
                                             key={index}
                                             index={index}
+                                            speed={isDesktop ? 2 : 1}
                                             absence={absence}
                                         />
                                     ) : (

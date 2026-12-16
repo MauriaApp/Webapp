@@ -350,6 +350,7 @@
     "current": "Currently",
     "today": "Today",
     "tomorrow": "Tomorrow",
+    "dayAfterTomorrow": "Day after tomorrow",
     "lessonTypes": {
       "COURS_TD": "Class",
       "CI": "Integrated class",
@@ -1017,6 +1018,7 @@
     "markTaskDone": "Mark as done",
     "markTaskUndone": "Mark as not done",
     "overdue": "Overdue",
+    "archived": "Archived",
     "taskAdded": "Task added",
     "taskUpdated": "Task updated",
     "taskDone": "Task done",

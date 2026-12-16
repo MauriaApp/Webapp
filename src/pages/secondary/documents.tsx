@@ -115,6 +115,7 @@ export function DocumentsPage() {
                 variants={staggerGroup}
                 initial="hidden"
                 animate="show"
+                className="lg:mx-auto lg:max-w-4xl"
             >
                 <motion.div variants={fadeIn} className="space-y-3 mb-4">
                     {categoryItems.length > 1 && (

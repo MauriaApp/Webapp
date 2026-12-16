@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import FullCalendar from "@fullcalendar/react";
 import FrLocale from "@fullcalendar/core/locales/fr";
 import EsLocale from "@fullcalendar/core/locales/es";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { fetchPlanning } from "@/lib/api/aurion";
 import { useQuery } from "@tanstack/react-query";
@@ -36,10 +36,22 @@ import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
 import { useColles, useResolvedPlanning } from "@/lib/hooks/use-colles";
 import { applyExtraTime, useExtraTimeEnabled } from "@/lib/utils/extra-time";
 import { useLocation, useNavigate } from "react-router";
+import { cn } from "@/lib/utils/cn";
 
 export function PlanningPage() {
     const calendarRef = useRef<FullCalendar>(null);
     const { t, i18n } = useTranslation();
+    // Which FullCalendar view is on screen. The calendar only changes view
+    // through the header buttons rendered below, so mirroring the click is
+    // enough to keep the active pill right.
+    const [fcView, setFcView] = useState<"timeGridWeek" | "timeGridDay">(
+        "timeGridWeek"
+    );
+    // Mirrors the phone's toolbar: FullCalendar disables its own "today"
+    // button once the visible range already contains today, and planning.css
+    // hides the disabled one. Starts hidden — an unfocused week view holds
+    // today — and `onDatesChange` corrects it as soon as the calendar mounts.
+    const [todayOnScreen, setTodayOnScreen] = useState(true);
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [eventInfo, setEventInfo] = useState<PreparedLesson | null>(null);
     const [userEvents, setUserEvents] = useState<UserEvent[]>(
@@ -179,6 +191,11 @@ export function PlanningPage() {
         setExportDrawerOpen(true);
     };
 
+    const handleCalendarViewChange = (next: "timeGridWeek" | "timeGridDay") => {
+        calendarRef.current?.getApi().changeView(next);
+        setFcView(next);
+    };
+
     return (
         <PullToRefresh
             onRefresh={handleRefresh}
@@ -189,17 +206,104 @@ export function PlanningPage() {
             <motion.div variants={staggerGroup} initial="hidden" animate="show">
                 <motion.div
                     variants={fadeIn}
-                    className="flex items-center justify-between gap-2 mt-4 mb-6"
+                    className="flex items-center justify-between gap-2 mt-4 mb-6 lg:grid lg:grid-cols-[1fr_auto_1fr]"
                 >
-                    <h2 className="text-3xl font-bold text-mauria-purple dark:text-white">
+                    <h2 className="text-3xl font-bold text-mauria-purple dark:text-white lg:justify-self-start">
                         {t(
                             view === "calendar"
                                 ? "schedulePage.title"
                                 : "schedulePage.freeRooms.title"
                         )}
                     </h2>
+
+                    {/* PC: FullCalendar's own toolbar is hidden at that width
+                        (planning.css), and its three chunks are rendered here
+                        instead, centred in the space the header had free
+                        between the title and the action button. The middle
+                        cell of the grid keeps "Semaine/Jour" on the page's
+                        centre line whatever the title's length. */}
+                    <div className="hidden items-center gap-8 lg:flex">
+                        {view === "calendar" && (
+                            <>
+                                <button
+                                    type="button"
+                                    // `invisible` rather than unmounted: the
+                                    // box stays in the row, so Semaine/Jour
+                                    // doesn't drift off the centre line.
+                                    className={cn(
+                                        "planning-toolbar-button cursor-pointer",
+                                        todayOnScreen && "invisible"
+                                    )}
+                                    onClick={() =>
+                                        calendarRef.current?.getApi().today()
+                                    }
+                                >
+                                    {t("schedulePage.buttons.today")}
+                                </button>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        className="planning-toolbar-button cursor-pointer"
+                                        data-active={fcView === "timeGridWeek"}
+                                        onClick={() =>
+                                            handleCalendarViewChange(
+                                                "timeGridWeek"
+                                            )
+                                        }
+                                    >
+                                        {t("schedulePage.buttons.week")}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="planning-toolbar-button cursor-pointer"
+                                        data-active={fcView === "timeGridDay"}
+                                        onClick={() =>
+                                            handleCalendarViewChange(
+                                                "timeGridDay"
+                                            )
+                                        }
+                                    >
+                                        {t("schedulePage.buttons.day")}
+                                    </button>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        aria-label={t("common.previous")}
+                                        className="planning-toolbar-button cursor-pointer"
+                                        onClick={() =>
+                                            calendarRef.current?.getApi().prev()
+                                        }
+                                    >
+                                        <ChevronLeft className="h-[1.5em] w-[1.5em]" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label={t("common.next")}
+                                        className="planning-toolbar-button cursor-pointer"
+                                        onClick={() =>
+                                            calendarRef.current?.getApi().next()
+                                        }
+                                    >
+                                        <ChevronRight className="h-[1.5em] w-[1.5em]" />
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+
                     {view === "calendar" ? (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 lg:justify-self-end">
+                            {/* Moved up here on PC, where the header had room;
+                                phones keep the one under the calendar. */}
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                className="hidden lg:inline-flex"
+                                onClick={handleExport}
+                            >
+                                {t("schedulePage.exportDrawer.openButton")}
+                            </Button>
                             <Button
                                 size="sm"
                                 className="w-9 px-0"
@@ -215,6 +319,7 @@ export function PlanningPage() {
                         <Button
                             variant="outline"
                             size="sm"
+                            className="lg:justify-self-end"
                             onClick={() =>
                                 fromHome ? navigate("/") : setView("calendar")
                             }
@@ -232,10 +337,17 @@ export function PlanningPage() {
                 {view === "calendar" ? (
                     <motion.section
                         variants={fadeIn}
-                        className="rounded-lg overflow-hidden shadow-lg"
+                        // No shadow on PC: the block is full width there, and
+                        // a shadow around that much area reads as a stray grey
+                        // band rather than depth. Phones keep it.
+                        className="rounded-lg overflow-hidden shadow-lg lg:shadow-none"
                     >
                         <PlanningCalendar
                             ref={calendarRef}
+                            onDatesChange={(start, end) => {
+                                const now = new Date();
+                                setTodayOnScreen(now >= start && now < end);
+                            }}
                             eventSources={[shownLessons, userEvents, colles]}
                             onSelect={(info) => {
                                 info.view.calendar.unselect();
@@ -303,7 +415,10 @@ export function PlanningPage() {
                                 }
                             )}
                         </div>
-                        <Button className="mt-2" onClick={handleExport}>
+                        <Button
+                            className="mt-2 lg:hidden"
+                            onClick={handleExport}
+                        >
                             {t("schedulePage.exportDrawer.openButton")}
                         </Button>
                     </motion.section>

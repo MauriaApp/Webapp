@@ -22,6 +22,8 @@ type TaskGroup = {
     key: string;
     label: string;
     overdue: boolean;
+    /** Tick + overdue: parked at the very bottom instead of the overdue group. */
+    archived?: boolean;
     tasks: TaskData[];
 };
 
@@ -69,7 +71,9 @@ export function AgendaPage() {
         // Tasks are due on a day, not at an hour: one due today only becomes
         // overdue tomorrow.
         const today = startOfDay(now);
-        const overdue = tasks.filter((task) => task.date < today);
+        const overdue = tasks.filter(
+            (task) => task.date < today && !task.doneAt
+        );
         if (overdue.length > 0) {
             result.push({
                 key: "overdue",
@@ -99,13 +103,27 @@ export function AgendaPage() {
         for (const group of result) {
             group.tasks.sort((a, b) => Number(!!a.doneAt) - Number(!!b.doneAt));
         }
+        // Tick + overdue = archived: gathered at the very bottom, out of the
+        // way, instead of cluttering the overdue group.
+        const archived = tasks.filter(
+            (task) => task.date < today && !!task.doneAt
+        );
+        if (archived.length > 0) {
+            result.push({
+                key: "archived",
+                label: t("agendaPage.archived"),
+                overdue: false,
+                archived: true,
+                tasks: archived,
+            });
+        }
         return result;
     }, [tasks, now, t, locale]);
 
-    // The group header already names the day, so only the overdue group, which
-    // mixes days, needs one per task.
-    const formatDue = (task: TaskData, overdue: boolean) =>
-        overdue ? format(task.date, "EEE d MMM", { locale }) : undefined;
+    // The group header already names the day, so only the groups that mix
+    // several days (overdue, archived) need a date per task.
+    const formatDue = (task: TaskData, showDue: boolean) =>
+        showDue ? format(task.date, "EEE d MMM", { locale }) : undefined;
 
     return (
         <motion.div
@@ -153,29 +171,42 @@ export function AgendaPage() {
                                 >
                                     {group.label}
                                 </h3>
-                                <AnimatePresence initial={false}>
-                                    {group.tasks.map((task) => (
-                                        <TaskCard
-                                            key={task.id}
-                                            task={task}
-                                            due={formatDue(task, group.overdue)}
-                                            onOpen={() => openForm(task)}
-                                            onToggleDone={() => {
-                                                setTaskDone({
+                                {/* PC: up to three cards per row. On phone the
+                                    wrapper carries the same space-y-2 the
+                                    section used to give the cards, so the
+                                    spacing is unchanged (a display:contents
+                                    trick would break space-y's child
+                                    selector). */}
+                                <div className="space-y-2 lg:grid lg:grid-cols-3 lg:space-y-0 lg:gap-2">
+                                    <AnimatePresence initial={false}>
+                                        {group.tasks.map((task) => (
+                                            <TaskCard
+                                                key={task.id}
+                                                task={task}
+                                                due={formatDue(
                                                     task,
-                                                    done: !task.doneAt,
-                                                });
-                                                refreshTasks();
-                                            }}
-                                            onDelete={() =>
-                                                removeTask(
-                                                    task,
-                                                    "agendaPage.taskDeleted"
-                                                )
-                                            }
-                                        />
-                                    ))}
-                                </AnimatePresence>
+                                                    group.overdue ||
+                                                        !!group.archived
+                                                )}
+                                                dueMuted={!!group.archived}
+                                                onOpen={() => openForm(task)}
+                                                onToggleDone={() => {
+                                                    setTaskDone({
+                                                        task,
+                                                        done: !task.doneAt,
+                                                    });
+                                                    refreshTasks();
+                                                }}
+                                                onDelete={() =>
+                                                    removeTask(
+                                                        task,
+                                                        "agendaPage.taskDeleted"
+                                                    )
+                                                }
+                                            />
+                                        ))}
+                                    </AnimatePresence>
+                                </div>
                             </motion.section>
                         ))}
                     </AnimatePresence>
@@ -217,13 +248,16 @@ export function AgendaPage() {
 function TaskCard({
     task,
     due,
+    dueMuted,
     onOpen,
     onToggleDone,
     onDelete,
 }: {
     task: TaskData;
-    /** Only overdue tasks get one: their group mixes several days. */
+    /** Only tasks in a day-mixing group (overdue, archived) get one. */
     due?: string;
+    /** Archived tasks are done: their due date reads muted, not destructive. */
+    dueMuted?: boolean;
     onOpen: () => void;
     onToggleDone: () => void;
     onDelete: () => void;
@@ -283,7 +317,14 @@ function TaskCard({
                     {task.task}
                 </p>
                 {due && (
-                    <p className="flex items-center gap-1 text-sm text-destructive">
+                    <p
+                        className={cn(
+                            "flex items-center gap-1 text-sm",
+                            dueMuted
+                                ? "text-muted-foreground"
+                                : "text-destructive"
+                        )}
+                    >
                         {due}
                     </p>
                 )}

@@ -350,6 +350,7 @@
     "current": "En este momento",
     "today": "Hoy",
     "tomorrow": "Mañana",
+    "dayAfterTomorrow": "Pasado mañana",
     "lessonTypes": {
       "COURS_TD": "Clase",
       "CI": "Clase integrada",
@@ -1016,6 +1017,7 @@
     "markTaskDone": "Marcar como completada",
     "markTaskUndone": "Marcar como pendiente",
     "overdue": "Atrasadas",
+    "archived": "Archivadas",
     "taskAdded": "Tarea añadida",
     "taskUpdated": "Tarea modificada",
     "taskDone": "Tarea hecha",

@@ -39,6 +39,7 @@ import { fetchCastelRuMenu, fetchDailyMenu } from "@/lib/api/lacatho";
 import { RestaurantMenu } from "@/types/data";
 import { RESTAURANT_CAMPUSES, useCampus } from "@/lib/utils/campus";
 import { useRestaurantMenuEnabled } from "@/lib/utils/restaurant-menu";
+import { useIsDesktop } from "@/hooks/use-desktop";
 import { EASE, fadeIn, staggerGroup } from "@/lib/motion";
 
 const containerVariants = staggerGroup;
@@ -126,6 +127,10 @@ export function RestaurantsSection() {
     // Collapsed by default: the RU menu is a once-a-day detail, the home page
     // stays focused on the day's classes.
     const [expanded, setExpanded] = useState(false);
+    // PC has the room for it and no thumb to tap: the menu is always unfolded
+    // there, which also removes the toggle below.
+    const isDesktop = useIsDesktop();
+    const open = expanded || isDesktop;
 
     // Désactivé depuis les réglages, campus sans RU couvert par l'app
     // (Bordeaux), API pas encore à jour / injoignable, ou week-end : le RU ne
@@ -148,23 +153,34 @@ export function RestaurantsSection() {
     // 12px rendus à l'ombre ne décalent donc pas la suite de la page.
     return (
         <motion.section className="mb-5" variants={containerVariants}>
-            <motion.button
-                variants={itemVariants}
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setExpanded((v) => !v)}
-                className="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
-            >
-                <span className="text-2xl font-bold text-mauria-purple dark:text-white">
+            {/* PC: always unfolded, so there is nothing to toggle and no
+                chevron to point anywhere — the title alone. */}
+            {isDesktop ? (
+                <motion.h2
+                    variants={itemVariants}
+                    className="text-2xl font-bold text-mauria-purple dark:text-white"
+                >
                     {t("homePage.restaurants.title")}
-                </span>
-                <ChevronDown
-                    className={`h-5 w-5 shrink-0 text-mauria-purple transition-transform duration-200 dark:text-white ${expanded ? "rotate-180" : ""}`}
-                />
-            </motion.button>
+                </motion.h2>
+            ) : (
+                <motion.button
+                    variants={itemVariants}
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => setExpanded((v) => !v)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
+                >
+                    <span className="text-2xl font-bold text-mauria-purple dark:text-white">
+                        {t("homePage.restaurants.title")}
+                    </span>
+                    <ChevronDown
+                        className={`h-5 w-5 shrink-0 text-mauria-purple transition-transform duration-200 dark:text-white ${expanded ? "rotate-180" : ""}`}
+                    />
+                </motion.button>
+            )}
 
             <AnimatePresence initial={false}>
-                {expanded && (
+                {open && (
                     <motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
