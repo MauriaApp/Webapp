@@ -1414,6 +1414,7 @@
     "moduleAverage": "Moyenne matière",
     "modulePredicted": "Moyenne prévue",
     "moduleWeightUe": "{{weight}}% UE",
+    "predict": "Prédire",
     "goalQuestion": "Quelle moyenne vises-tu ?",
     "ectsProgress": "Progression ECTS",
     "ectsOfTotal": "{{earned}} / {{total}} ECTS",
