@@ -16,8 +16,10 @@
       "planning": "tu horario",
       "grades": "tus notas",
       "absences": "tus ausencias",
+      "documents": "tus documentos de Aurion",
       "learning": "tus archivos de Junia Learning",
-      "outlook": "tu correo de Outlook",
+      "menu": "los menús de los restaurantes",
+      "associations": "el directorio de asociaciones",
       "soon": "próximamente",
       "toggleHint": "Para desactivar una de estas funciones, cambia los ajustes del conector en tu proveedor de IA"
     },

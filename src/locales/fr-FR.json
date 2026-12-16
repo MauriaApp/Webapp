@@ -16,8 +16,10 @@
       "planning": "ton planning",
       "grades": "tes notes",
       "absences": "tes absences",
+      "documents": "tes documents Aurion",
       "learning": "tes fichiers Junia Learning",
-      "outlook": "tes mails Outlook",
+      "menu": "les menus des RU",
+      "associations": "l'annuaire des associations",
       "soon": "à venir",
       "toggleHint": "Pour désactiver une de ces fonctionnalités, modifie les paramètres du connecteur chez ton fournisseur d'IA"
     },
