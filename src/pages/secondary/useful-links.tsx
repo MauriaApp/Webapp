@@ -1,16 +1,13 @@
-import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import {
     ArrowDownRightFromSquare,
-    ArrowLeft,
     BookOpen,
     Printer,
     School,
     type LucideIcon,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fadeIn, staggerGroup } from "@/lib/motion";
 
@@ -43,7 +40,6 @@ const LINKS: UsefulLink[] = [
 
 export function UsefulLinksPage() {
     const { t } = useTranslation();
-    const navigate = useNavigate();
 
     return (
         <motion.div
@@ -52,24 +48,16 @@ export function UsefulLinksPage() {
             animate="show"
             className="space-y-4 pt-4 pb-4"
         >
-            <motion.div
-                variants={fadeIn}
-                className="flex items-center justify-between gap-2"
-            >
+            <motion.div variants={fadeIn}>
                 <h1 className="text-2xl font-bold text-mauria-purple dark:text-white">
                     {t("usefulLinksPage.title")}
                 </h1>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => navigate(-1)}
-                >
-                    <ArrowLeft className="h-4 w-4" />
-                    {t("common.back")}
-                </Button>
             </motion.div>
 
-            <motion.div variants={fadeIn} className="space-y-3">
+            <motion.div
+                variants={fadeIn}
+                className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-3 lg:space-y-0"
+            >
                 {LINKS.map(({ labelKey, url, Icon }) => (
                     <a
                         key={url}
