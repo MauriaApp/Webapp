@@ -1,7 +1,8 @@
 import { addDays, startOfDay } from "date-fns";
 import { Lesson } from "@/types/aurion";
 import i18n from "@/i18n";
-import { parseFromTitle, toDate } from "./home";
+import { isInstructionLine, isPlaceLabel } from "./exam-rooms";
+import { formatLessonLocation, parseFromTitle, toDate } from "./home";
 
 export type ExportRange = "1w" | "2w" | "all";
 
@@ -207,6 +208,12 @@ export const buildIcsContent = (
         }
 
         const parsed = parseFromTitle(lesson);
+        const course = parsed.courseTitle || i18n.t("schedulePage.calendar.untitledEvent");
+        const room = parsed.location !== course &&
+            isPlaceLabel(parsed.location) && !isInstructionLine(parsed.location)
+            ? formatLessonLocation(parsed.location).replace(/(^| \/ )salle\s+/gi, "$1")
+            : "";
+        const summary = room ? `${room} · ${course}` : course;
         const descriptionParts = [
             `${i18n.t("schedulePage.calendar.teacher")}: ${parsed.teacher || i18n.t("schedulePage.calendar.unknown")}, ${i18n.t("schedulePage.calendar.type")}: ${parsed.type || i18n.t("schedulePage.calendar.unknown")}`,
             ...(parsed.notes ? [parsed.notes] : []),
@@ -228,9 +235,7 @@ export const buildIcsContent = (
             lines.push(`DTEND:${formatDateUTC(end)}`);
         }
 
-        lines.push(
-            `SUMMARY:${escapeIcsText(parsed.courseTitle || i18n.t("schedulePage.calendar.untitledEvent"))}`
-        );
+        lines.push(`SUMMARY:${escapeIcsText(summary)}`);
         lines.push(`LOCATION:${escapeIcsText(parsed.location || "Mauria")}`);
         lines.push(`DESCRIPTION:${escapeIcsText(descriptionParts.join("\n\n"))}`);
         lines.push("END:VEVENT");
