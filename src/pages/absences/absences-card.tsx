@@ -10,9 +10,12 @@ const MotionCard = motion(Card);
 export function AbsenceCardAnimate({
     absence,
     index = 0,
+    speed = 1,
 }: {
     absence: Absence;
     index?: number;
+    /** Entrance speed multiplier: the whole cascade runs `speed` times faster. */
+    speed?: number;
 }) {
     const { i18n } = useTranslation();
     const locale = getDateLocale(i18n.language);
@@ -21,7 +24,7 @@ export function AbsenceCardAnimate({
         <MotionCard
             layout
             variants={fadeInIndexed}
-            custom={index}
+            custom={{ index, speed }}
             initial="hidden"
             animate="show"
             exit="exit"
