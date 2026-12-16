@@ -7,11 +7,13 @@ import {
     CalendarOff,
     Check,
     Copy,
+    FileText,
     GraduationCap,
+    HeartHandshake,
     KeyRound,
-    Mail,
     RefreshCw,
     ShieldCheck,
+    UtensilsCrossed,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -38,14 +40,28 @@ import { getFromStorage, saveToStorage } from "@/lib/utils/storage";
  * icons are the ones the student already sees in the bottom bar and the
  * sidebar, so the list reads as the same map. `available: false` entries are
  * dimmed and labelled as coming later — announcing them without pretending
- * they work today.
+ * they work today. Mail is not listed at all: reading an academic mailbox means
+ * borrowing a known mail client's identity against a tenant that blocks
+ * third-party consent, which is not something the association can carry.
+ *
+ * Learning is listed for the files only: the tools browse the Junia Learning
+ * tree and hand out short-lived download links, they never read a course or a
+ * grade. The label stays "tes fichiers", not "Junia Learning" as a whole.
+ *
+ * The last two entries are the exception in kind: the restaurant menus and the
+ * association directory are campus information, identical for every student,
+ * not the student's own data. They sit in the same list because the AI reads
+ * them all the same way, and the student reading this page cares what the
+ * assistant can answer, not which rows are personal.
  */
 const SCOPES = [
     { id: "planning", Icon: Calendar, available: true },
     { id: "grades", Icon: GraduationCap, available: true },
     { id: "absences", Icon: CalendarOff, available: true },
-    { id: "learning", Icon: JuniaLearningLogo, available: false },
-    { id: "outlook", Icon: Mail, available: false },
+    { id: "documents", Icon: FileText, available: true },
+    { id: "learning", Icon: JuniaLearningLogo, available: true },
+    { id: "menu", Icon: UtensilsCrossed, available: true },
+    { id: "associations", Icon: HeartHandshake, available: true },
 ] as const;
 
 /** Same storage key as the drawer's `calendarUrl`: the link is recomputable. */

@@ -16,8 +16,10 @@
       "planning": "your schedule",
       "grades": "your grades",
       "absences": "your absences",
+      "documents": "your Aurion documents",
       "learning": "your Junia Learning files",
-      "outlook": "your Outlook mail",
+      "menu": "the restaurant menus",
+      "associations": "the association directory",
       "soon": "coming soon",
       "toggleHint": "To turn one of these off, change the connector settings at your AI provider"
     },
