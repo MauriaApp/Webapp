@@ -19,9 +19,11 @@ const OW_ICON = "text-orange-400 drop-shadow-[0_0_8px_rgba(249,158,26,0.9)]";
 export function LootboxEntryCard({
     count,
     onOpen,
+    className,
 }: {
     count: number;
     onOpen: () => void;
+    className?: string;
 }) {
     const { t } = useTranslation();
     const empty = count === 0;
@@ -40,7 +42,7 @@ export function LootboxEntryCard({
                 empty
                     ? "cursor-not-allowed opacity-60"
                     : "cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
-            }`}
+            } ${className ?? ""}`}
             onClick={empty ? undefined : onOpen}
         >
             <div

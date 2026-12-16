@@ -37,14 +37,24 @@ export const staggerGroup: Variants = {
  * Same entrance as `fadeIn`, but the delay is driven by the element's
  * index via framer's `custom` prop — use for list items so each row
  * comes in a bit after the previous one, regardless of nesting.
+ * `custom` is either the bare index, or `{ index, speed }` to run the whole
+ * cascade `speed` times faster (stagger step and fade alike).
  * `<motion.div variants={fadeInIndexed} custom={index} initial="hidden" animate="show" exit="exit" />`
  */
 export const fadeInIndexed: Variants = {
     hidden: { opacity: 0 },
-    show: (i = 0) => ({
-        opacity: 1,
-        transition: { duration: 0.4, ease: EASE, delay: 0.04 + i * 0.1 },
-    }),
+    show: (custom: number | { index?: number; speed?: number } = 0) => {
+        const index = typeof custom === "number" ? custom : (custom.index ?? 0);
+        const speed = typeof custom === "number" ? 1 : (custom.speed ?? 1);
+        return {
+            opacity: 1,
+            transition: {
+                duration: 0.4 / speed,
+                ease: EASE,
+                delay: 0.04 + (index * 0.1) / speed,
+            },
+        };
+    },
     exit: {
         opacity: 0,
         transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] },

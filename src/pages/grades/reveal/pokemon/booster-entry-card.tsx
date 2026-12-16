@@ -26,9 +26,11 @@ const POKE_DATE =
 export function BoosterEntryCard({
     count,
     onOpen,
+    className,
 }: {
     count: number;
     onOpen: () => void;
+    className?: string;
 }) {
     const { t } = useTranslation();
     const empty = count === 0;
@@ -46,7 +48,7 @@ export function BoosterEntryCard({
                 empty
                     ? "cursor-not-allowed opacity-60"
                     : "cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
-            }`}
+            } ${className ?? ""}`}
             onClick={empty ? undefined : onOpen}
         >
             <div

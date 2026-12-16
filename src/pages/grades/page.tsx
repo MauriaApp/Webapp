@@ -61,6 +61,7 @@ import {
 import { useGradeRevealMode } from "@/lib/utils/experimental";
 import { useAurionWarm } from "@/lib/hooks/use-aurion-warm";
 import { useIsIsen3Student } from "@/lib/hooks/use-isen3-student";
+import { useIsDesktop } from "@/hooks/use-desktop";
 import { unlockSounds } from "@/lib/utils/sfx";
 import {
     getGradeKey,
@@ -215,7 +216,7 @@ function GradesEvolutionChart({
     };
 
     return (
-        <div className="pt-2 pb-1">
+        <div className="pt-2 pb-1 lg:flex lg:h-full lg:flex-col">
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5">
                 {subject
                     ? t("gradesPage.averageEvolutionIn", {
@@ -223,9 +224,11 @@ function GradesEvolutionChart({
                       })
                     : t("gradesPage.averageEvolutionGeneral")}
             </p>
+            {/* PC: the chart fills its half of the row, never smaller than
+                the phone height and never taller than a readable card. */}
             <ChartContainer
                 config={chartConfig}
-                className="h-36 w-full aspect-auto"
+                className="h-36 w-full aspect-auto lg:h-auto lg:min-h-36 lg:max-h-80 lg:flex-1"
             >
                 <LineChart
                     data={data}
@@ -359,71 +362,92 @@ function AveragesComparison({
                 {expanded && (
                     <div className="space-y-1 pt-1">
                         <Separator />
-                        {averages.bySubject.map((subject) => {
-                            const d =
-                                (subject.student ?? 0) - (subject.class ?? 0);
-                            const isAbove = subject.student !== null && d >= 0;
-                            const isBelow = subject.student !== null && d < 0;
-                            return (
-                                <div
-                                    key={subject.labelKey}
-                                    className="flex items-center justify-between py-1"
-                                >
-                                    <div className="flex items-baseline gap-1 min-w-0">
-                                        <p
-                                            className={`text-sm truncate ${subject.excluded ? "text-gray-300 dark:text-gray-600 line-through" : "text-gray-500 dark:text-gray-400"}`}
+                        {/* PC: the by-subject list keeps the left half and the
+                            evolution chart takes the right one, with the same
+                            divider and gutter as the home columns. Below `lg`
+                            the wrappers are plain blocks that carry the row's
+                            own space-y, so the phone stack keeps its spacing
+                            exactly (a `contents` wrapper would break space-y's
+                            child selector). */}
+                        <div className="space-y-1 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-0 lg:space-y-0 lg:divide-x lg:divide-black/10 lg:dark:divide-white/10 lg:[&>*]:px-8 lg:[&>*:first-child]:pl-0 lg:[&>*:last-child]:pr-0">
+                            <div className="space-y-1">
+                                {averages.bySubject.map((subject) => {
+                                    const d =
+                                        (subject.student ?? 0) -
+                                        (subject.class ?? 0);
+                                    const isAbove =
+                                        subject.student !== null && d >= 0;
+                                    const isBelow =
+                                        subject.student !== null && d < 0;
+                                    return (
+                                        <div
+                                            key={subject.labelKey}
+                                            className="flex items-center justify-between py-1"
                                         >
-                                            {t(subject.labelKey) ||
-                                                subject.labelKey}
-                                        </p>
-                                        {subject.subjectCoef !== null &&
-                                            !subject.excluded && (
-                                                <span className="text-[10px] font-medium text-gray-400 dark:text-gray-500 shrink-0">
-                                                    ×{subject.subjectCoef}
+                                            <div className="flex items-baseline gap-1 min-w-0">
+                                                <p
+                                                    className={`text-sm truncate ${subject.excluded ? "text-gray-300 dark:text-gray-600 line-through" : "text-gray-500 dark:text-gray-400"}`}
+                                                >
+                                                    {t(subject.labelKey) ||
+                                                        subject.labelKey}
+                                                </p>
+                                                {subject.subjectCoef !== null &&
+                                                    !subject.excluded && (
+                                                        <span className="text-[10px] font-medium text-gray-400 dark:text-gray-500 shrink-0">
+                                                            ×
+                                                            {
+                                                                subject.subjectCoef
+                                                            }
+                                                        </span>
+                                                    )}
+                                                {subject.excluded && (
+                                                    <span className="text-[10px] italic text-gray-300 dark:text-gray-600 shrink-0">
+                                                        {t(
+                                                            "gradesPage.lv2NotCounted"
+                                                        )}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-3 text-sm font-medium shrink-0 ml-2">
+                                                <span
+                                                    className={
+                                                        subject.excluded
+                                                            ? "text-gray-300 dark:text-gray-600"
+                                                            : isAbove
+                                                              ? "text-green-700/70 dark:text-green-400/60 oled:text-green-300/65"
+                                                              : isBelow
+                                                                ? "text-amber-700/70 dark:text-amber-400/60 oled:text-amber-400/60"
+                                                                : "text-gray-400 dark:text-gray-500"
+                                                    }
+                                                >
+                                                    {fmt(subject.student)}
                                                 </span>
-                                            )}
-                                        {subject.excluded && (
-                                            <span className="text-[10px] italic text-gray-300 dark:text-gray-600 shrink-0">
-                                                {t("gradesPage.lv2NotCounted")}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="flex items-center gap-3 text-sm font-medium shrink-0 ml-2">
-                                        <span
-                                            className={
-                                                subject.excluded
-                                                    ? "text-gray-300 dark:text-gray-600"
-                                                    : isAbove
-                                                      ? "text-green-700/70 dark:text-green-400/60 oled:text-green-300/65"
-                                                      : isBelow
-                                                        ? "text-amber-700/70 dark:text-amber-400/60 oled:text-amber-400/60"
-                                                        : "text-gray-400 dark:text-gray-500"
-                                            }
-                                        >
-                                            {fmt(subject.student)}
-                                        </span>
-                                        <span className="text-gray-300 dark:text-gray-600">
-                                            /
-                                        </span>
-                                        <span
-                                            className={
-                                                subject.excluded
-                                                    ? "text-gray-300 dark:text-gray-600"
-                                                    : "text-gray-500 dark:text-gray-400"
-                                            }
-                                        >
-                                            {fmt(subject.class)}
-                                        </span>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                        <Separator className="mt-2" />
-                        <GradesEvolutionChart
-                            grades={chartGrades}
-                            subject={subject}
-                            t={t}
-                        />
+                                                <span className="text-gray-300 dark:text-gray-600">
+                                                    /
+                                                </span>
+                                                <span
+                                                    className={
+                                                        subject.excluded
+                                                            ? "text-gray-300 dark:text-gray-600"
+                                                            : "text-gray-500 dark:text-gray-400"
+                                                    }
+                                                >
+                                                    {fmt(subject.class)}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                            <Separator className="mt-2 lg:hidden" />
+                            <div className="lg:flex lg:h-full lg:flex-col">
+                                <GradesEvolutionChart
+                                    grades={chartGrades}
+                                    subject={subject}
+                                    t={t}
+                                />
+                            </div>
+                        </div>
                     </div>
                 )}
                 <div className="flex items-start gap-1.5 pt-1">
@@ -458,6 +482,7 @@ export function GradesPage() {
         string | null | undefined
     >(undefined);
     const { isWarming } = useAurionWarm();
+    const isDesktop = useIsDesktop();
     const navigate = useNavigate();
 
     const {
@@ -597,6 +622,13 @@ export function GradesPage() {
     // animation replays consistently (and not just from the 2nd change on).
     const filterKey = `${semesterKey ?? "all"}|${selectedSubject ?? "all"}`;
 
+    // Only the first cards get the staggered entrance (motion + layout per
+    // card, with a delay that grows with the index). Phone animates the eight
+    // cards of its first screen; PC lays them out three per row, so the same
+    // screenful is eight rows: twenty-four cards, and the cut still falls on a
+    // row boundary.
+    const animatedCards = isDesktop ? 24 : 8;
+
     return (
         <PullToRefresh
             onRefresh={handleRefresh}
@@ -730,7 +762,7 @@ export function GradesPage() {
                         ) : (
                             <motion.div
                                 key={`list-${filterKey}`}
-                                className="space-y-4"
+                                className="space-y-4 lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0"
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{
@@ -742,6 +774,7 @@ export function GradesPage() {
                                     {revealMode === "pokemon" && (
                                         <BoosterEntryCard
                                             key="booster"
+                                            className="lg:col-span-full"
                                             count={pendingGrades.length}
                                             onOpen={() => setBoosterOpen(true)}
                                         />
@@ -749,6 +782,7 @@ export function GradesPage() {
                                     {revealMode === "overwatch" && (
                                         <LootboxEntryCard
                                             key="lootbox"
+                                            className="lg:col-span-full"
                                             count={pendingGrades.length}
                                             onOpen={() => setBoosterOpen(true)}
                                         />
@@ -774,10 +808,11 @@ export function GradesPage() {
                                                     setOpeningGrade(grade);
                                                 }}
                                             />
-                                        ) : index < 8 ? (
+                                        ) : index < animatedCards ? (
                                             <AnimatedGradeCard
                                                 key={index}
                                                 index={index}
+                                                speed={isDesktop ? 3 : 1}
                                                 grade={grade}
                                                 onGradeClick={(grade) => {
                                                     setSelectedGrade(grade);
