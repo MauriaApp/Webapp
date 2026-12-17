@@ -342,15 +342,16 @@ function weightedAverage(
  */
 function predictTarget(
     slots: WeightedSlot[],
-    target: number
+    target: number,
+    field: "real" | "effective" = "effective"
 ): TargetPrediction {
     let total = 0;
     let weightedFilled = 0;
     let remainingShare = 0;
     for (const s of slots) {
         total += s.share;
-        if (s.effective === null) remainingShare += s.share;
-        else weightedFilled += s.share * s.effective;
+        if (s[field] === null) remainingShare += s.share;
+        else weightedFilled += s.share * s[field];
     }
     const remainingWeightPct = total > EPS ? (remainingShare / total) * 100 : 0;
 
@@ -382,28 +383,11 @@ function predictTarget(
     return { target, needed, remainingWeightPct, status: "achievable" };
 }
 
-function statusFor(
-    slots: WeightedSlot[],
-    pick: (s: WeightedSlot) => number | null
-): "validated" | "at_risk" | "pending" {
-    if (slots.length === 0) return "pending";
-    const filled = slots.filter((s) => pick(s) !== null);
-    if (filled.length === 0) return "pending";
-    const avg = weightedAverage(slots, pick);
-    if (filled.length === slots.length) {
-        return avg !== null && avg >= VALIDATION_THRESHOLD - EPS
-            ? "validated"
-            : "at_risk";
-    }
-    // Partiel : validée d'avance si même 0 partout suffit, en danger si
-    // même 20 partout ne suffit pas.
-    const projected = slots.map((s) => ({
-        ...s,
-        effective: pick(s),
-    }));
-    const p = predictTarget(projected, VALIDATION_THRESHOLD);
-    if (p.status === "already_secured") return "validated";
-    if (p.status === "impossible") return "at_risk";
+function statusFor(slots: WeightedSlot[], field: "real" | "effective") {
+    const { status } = predictTarget(slots, VALIDATION_THRESHOLD, field);
+    if (status === "already_secured") return "validated";
+    if (status === "impossible" || (status === "no_remaining" && slots.length))
+        return "at_risk";
     return "pending";
 }
 
@@ -476,8 +460,8 @@ function evaluateUe(
         };
     });
 
-    const status = statusFor(weighted, (s) => s.real);
-    const predictedStatus = statusFor(weighted, (s) => s.effective);
+    const status = statusFor(weighted, "real");
+    const predictedStatus = statusFor(weighted, "effective");
     const scoringUe = u.ects > 0 && weighted.length > 0;
 
     return {
@@ -498,12 +482,11 @@ function evaluateUe(
 }
 
 export function computeIsen3Summary(params: {
-    grades: Grade[];
+    matches: ReturnType<typeof matchGradesToIsen3>;
     semester: Isen3Semester;
     track: Isen3Track;
     includeRemediation?: boolean;
     simulated?: SimulatedGradesMap;
-    manualAssignments?: ManualGradeAssignments;
     targetAverage?: number;
     ueTargets?: Record<string, number>;
 }): Isen3SemesterSummary & {
@@ -511,18 +494,14 @@ export function computeIsen3Summary(params: {
     detectedTrack: Isen3Track | null;
 } {
     const {
-        grades,
+        matches: { matchedBySlot, unmatchedGrades, detectedTrack },
         semester,
         track,
         includeRemediation = false,
         simulated,
-        manualAssignments,
         targetAverage = VALIDATION_THRESHOLD,
         ueTargets,
     } = params;
-
-    const { matchedBySlot, unmatchedGrades, detectedTrack } =
-        matchGradesToIsen3(grades, semester, track, manualAssignments);
 
     const ues = getIsen3Ues(semester, track, includeRemediation);
     const evaluations = ues.map((u) =>

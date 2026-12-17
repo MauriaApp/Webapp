@@ -62,32 +62,32 @@ function readTrack(): Isen3Track | null {
     return raw === "prepa" || raw === "neo_cpge" ? raw : null;
 }
 
-function readNumberRecord(key: string): Record<string, number> {
+function readRecord<T extends string | number>(
+    key: string,
+    valid: (v: unknown) => v is T
+): Record<string, T> {
     try {
         const parsed: unknown = JSON.parse(getFromStorage(key) ?? "{}");
         if (!parsed || typeof parsed !== "object") return {};
-        const out: Record<string, number> = {};
-        for (const [k, v] of Object.entries(parsed)) {
-            if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
-        }
+        const out: Record<string, T> = {};
+        for (const [k, v] of Object.entries(parsed)) if (valid(v)) out[k] = v;
         return out;
     } catch {
         return {};
     }
 }
 
-function readStringRecord(key: string): Record<string, string> {
-    try {
-        const parsed: unknown = JSON.parse(getFromStorage(key) ?? "{}");
-        if (!parsed || typeof parsed !== "object") return {};
-        const out: Record<string, string> = {};
-        for (const [k, v] of Object.entries(parsed)) {
-            if (typeof v === "string" && v) out[k] = v;
-        }
-        return out;
-    } catch {
-        return {};
+function patchRecord<T>(
+    prev: Record<string, T>,
+    keys: string[],
+    value: T | null
+) {
+    const next = { ...prev };
+    for (const key of keys) {
+        if (value === null) delete next[key];
+        else next[key] = value;
     }
+    return next;
 }
 
 function countMatched(matchedBySlot: Record<string, Grade[]>): number {
@@ -135,11 +135,17 @@ export function Isen3Page() {
         readTrack
     );
     const [simulated, setSimulated] = useState<SimulatedGradesMap>(() =>
-        readNumberRecord(KEY_SIMULATED)
+        readRecord(
+            KEY_SIMULATED,
+            (v): v is number => typeof v === "number" && Number.isFinite(v)
+        )
     );
     const [manualAssignments, setManualAssignments] =
         useState<ManualGradeAssignments>(() =>
-            readStringRecord(KEY_ASSIGNMENTS)
+            readRecord(
+                KEY_ASSIGNMENTS,
+                (v): v is string => typeof v === "string" && !!v
+            )
         );
     const [includeRemediation, setIncludeRemediation] = useState<boolean>(
         () => getFromStorage(KEY_REMEDIATION) === "true"
@@ -201,9 +207,21 @@ export function Isen3Page() {
     const hasRealData = detection.s5Count + detection.s6Count > 0;
     const isDemo = demoChoice ?? (!isBusy && !hasRealData);
 
-    const demoGrades = useMemo(
-        () => (isDemo ? createIsen3DemoGrades(semester, track) : []),
-        [isDemo, semester, track]
+    const matches = useMemo(
+        () =>
+            isDemo
+                ? matchGradesToIsen3(
+                      createIsen3DemoGrades(semester, track),
+                      semester,
+                      track
+                  )
+                : matchGradesToIsen3(
+                      grades,
+                      semester,
+                      track,
+                      manualAssignments
+                  ),
+        [isDemo, semester, track, grades, manualAssignments]
     );
 
     const activeSimulated = isDemo ? demoSimulated : simulated;
@@ -215,24 +233,20 @@ export function Isen3Page() {
     const summary = useMemo(
         () =>
             computeIsen3Summary({
-                grades: isDemo ? demoGrades : grades,
+                matches,
                 semester,
                 track,
                 includeRemediation: remediationActive,
                 simulated: activeSimulated,
-                manualAssignments: isDemo ? undefined : manualAssignments,
                 ueTargets,
                 targetAverage: semesterTarget ?? undefined,
             }),
         [
-            isDemo,
-            demoGrades,
-            grades,
+            matches,
             semester,
             track,
             remediationActive,
             activeSimulated,
-            manualAssignments,
             ueTargets,
             semesterTarget,
         ]
@@ -317,60 +331,26 @@ export function Isen3Page() {
     };
 
     const handleSimulate = (slotId: string, value: number | null) => {
-        setActiveSimulated((prev) => {
-            const next = { ...prev };
-            if (value === null) delete next[slotId];
-            else next[slotId] = value;
-            return next;
-        });
+        setActiveSimulated((prev) => patchRecord(prev, [slotId], value));
     };
 
-    // Quand l'élève tape une note dans "Quelle moyenne vises-tu ?",
-    // remplit directement les épreuves restantes de l'UE avec la note exacte
-    // nécessaire (ou les efface si le champ est vidé).
     const handleUeGoalChange = (ue: EvaluatedUe, goal: number | null) => {
-        setUeTargets((prev) => {
-            const next = { ...prev };
-            if (goal === null) delete next[ue.ue.id];
-            else next[ue.ue.id] = goal;
-            return next;
-        });
-
+        setUeTargets((prev) => patchRecord(prev, [ue.ue.id], goal));
         const calc = computeNeededGradeForUe(ue, goal ?? 10);
         if (!calc) return;
-
-        if (goal === null) {
-            setActiveSimulated((prev) => {
-                const next = { ...prev };
-                for (const id of calc.remainingSlotIds) {
-                    delete next[id];
-                }
-                return next;
-            });
-            return;
-        }
-
-        const fillVal = Math.min(
-            20,
-            Math.max(0, Math.ceil(Math.max(0, calc.needed) * 100) / 100)
+        const value =
+            goal === null
+                ? null
+                : Math.min(20, Math.ceil(Math.max(0, calc.needed) * 100) / 100);
+        setActiveSimulated((prev) =>
+            patchRecord(prev, calc.remainingSlotIds, value)
         );
-        setActiveSimulated((prev) => {
-            const next = { ...prev };
-            for (const id of calc.remainingSlotIds) {
-                next[id] = fillVal;
-            }
-            return next;
-        });
     };
 
     const handleAssign = (grade: Grade, slotId: string | null) => {
-        const key = getIsen3GradeKey(grade);
-        setManualAssignments((prev) => {
-            const next = { ...prev };
-            if (slotId) next[key] = slotId;
-            else delete next[key];
-            return next;
-        });
+        setManualAssignments((prev) =>
+            patchRecord(prev, [getIsen3GradeKey(grade)], slotId || null)
+        );
     };
 
     const handleReset = () => {
