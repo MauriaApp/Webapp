@@ -1417,6 +1417,17 @@
     "predictedAverage": "Media prevista",
     "moduleAverage": "Media asignatura",
     "modulePredicted": "Prevista",
+    "goal": {
+      "title": "Notas necesarias",
+      "target": "Media deseada sobre 20",
+      "hint": "Elige la dificultad. Las pruebas fáciles suman 2 puntos a la base y las difíciles restan 2.",
+      "easy": "Fácil",
+      "medium": "Media",
+      "hard": "Difícil",
+      "apply": "Reemplazar simulaciones del módulo",
+      "max": "Objetivo imposible. Máximo con notas de 20: {{max}}",
+      "invalid": "Introduce de 0 a 20 con dos decimales como máximo."
+    },
     "moduleWeightUe": "{{weight}}% UE",
     "predict": "Predecir",
     "goalQuestion": "¿Qué media buscas?",

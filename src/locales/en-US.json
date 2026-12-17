@@ -1418,6 +1418,17 @@
     "predictedAverage": "Predicted average",
     "moduleAverage": "Subject average",
     "modulePredicted": "Projected",
+    "goal": {
+      "title": "Target grades",
+      "target": "Target average out of 20",
+      "hint": "Choose difficulty. Easy exams add 2 points to the baseline and hard exams subtract 2.",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "apply": "Replace module simulations",
+      "max": "Unreachable. Maximum with perfect scores: {{max}}",
+      "invalid": "Enter 0 to 20 with up to two decimals."
+    },
     "moduleWeightUe": "{{weight}}% UE",
     "predict": "Predict",
     "goalQuestion": "What average are you aiming for?",

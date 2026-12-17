@@ -1417,6 +1417,17 @@
     "predictedAverage": "Moyenne prévisionnelle",
     "moduleAverage": "Moyenne matière",
     "modulePredicted": "Moyenne prévue",
+    "goal": {
+      "title": "Notes à viser",
+      "target": "Moyenne visée sur 20",
+      "hint": "Choisis la difficulté. À niveau égal, vise 2 points de plus sur une épreuve facile et 2 de moins sur une difficile.",
+      "easy": "Facile",
+      "medium": "Moyenne",
+      "hard": "Difficile",
+      "apply": "Remplacer les simulations du module",
+      "max": "Objectif impossible. Maximum avec des 20/20 : {{max}}",
+      "invalid": "Entre une note de 0 à 20, avec deux décimales maximum."
+    },
     "moduleWeightUe": "{{weight}}% UE",
     "predict": "Prédire",
     "goalQuestion": "Quelle moyenne vises-tu ?",
