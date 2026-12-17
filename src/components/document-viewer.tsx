@@ -96,6 +96,39 @@ function clampZoom(value: number): number {
     return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
 }
 
+function isDocumentScroller(element: HTMLElement | null): boolean {
+    return (
+        element === document.scrollingElement ||
+        element === document.documentElement ||
+        element === document.body
+    );
+}
+
+/**
+ * Finds the ancestor that scrolls the PDF vertically. `scrollerRef` only
+ * scrolls horizontally (`overflow-x-auto` with no height cap), so vertical
+ * scrolling lives on an ancestor container or the document itself.
+ */
+function verticalScrollerOf(element: HTMLElement): HTMLElement | null {
+    let node = element.parentElement;
+    while (node) {
+        const overflowY = getComputedStyle(node).overflowY;
+        if (
+            (overflowY === "auto" ||
+                overflowY === "scroll" ||
+                overflowY === "overlay") &&
+            node.scrollHeight > node.clientHeight + 1
+        ) {
+            return node;
+        }
+        node = node.parentElement;
+    }
+    return (
+        (document.scrollingElement as HTMLElement | null) ??
+        document.documentElement
+    );
+}
+
 /**
  * The pages of a PDF, glued vertically and rendered at the current zoom.
  *
@@ -208,7 +241,8 @@ function PdfPages({ blob }: { blob: Blob }) {
                     const target = scrollTargetRef.current;
                     if (target && scroller) {
                         scroller.scrollLeft = target.x;
-                        scroller.scrollTop = target.y;
+                        const vScroller = verticalScrollerOf(scroller);
+                        if (vScroller) vScroller.scrollTop = target.y;
                     }
                 }
             }
@@ -235,9 +269,11 @@ function PdfPages({ blob }: { blob: Blob }) {
         const holder = holderRef.current;
         const target = scrollTargetRef.current;
         if (holder) holder.style.transform = "";
+        if (scroller) scroller.scrollTop = 0;
         if (scroller && target) {
             scroller.scrollLeft = target.x;
-            scroller.scrollTop = target.y;
+            const vScroller = verticalScrollerOf(scroller);
+            if (vScroller) vScroller.scrollTop = target.y;
         }
     }, [zoom]);
 
@@ -252,12 +288,22 @@ function PdfPages({ blob }: { blob: Blob }) {
         const current = zoomRef.current;
         if (scroller && clamped !== current) {
             const rect = scroller.getBoundingClientRect();
+            const vScroller = verticalScrollerOf(scroller);
+            const vScrollTop = vScroller ? vScroller.scrollTop : 0;
+            const isDoc = isDocumentScroller(vScroller);
+            const vTop =
+                !vScroller || isDoc
+                    ? 0
+                    : vScroller.getBoundingClientRect().top;
+            const vHeight =
+                !vScroller || isDoc ? window.innerHeight : vScroller.clientHeight;
             const vx = mid ? mid.x - rect.left : rect.width / 2;
-            const vy = mid ? mid.y - rect.top : rect.height / 2;
+            const clientY = mid ? mid.y : vTop + vHeight / 2;
+            const vy = clientY - rect.top;
             const ratio = clamped / current;
             scrollTargetRef.current = {
-                x: (scroller.scrollLeft + vx) * ratio - vx,
-                y: (scroller.scrollTop + vy) * ratio - vy,
+                x: Math.max(0, (scroller.scrollLeft + vx) * ratio - vx),
+                y: Math.max(0, vScrollTop + vy * ratio - vy),
             };
         }
         setZoom(clamped);
@@ -278,9 +324,13 @@ function PdfPages({ blob }: { blob: Blob }) {
             /** Content point (layout px) under the fingers at the start. */
             ax: number;
             ay: number;
-            /** Viewport position of the midpoint, updated as the fingers move. */
+            /** Viewport position of the midpoint relative to the scroller at start. */
             vx: number;
             vy: number;
+            /** Vertical scroll state captured at gesture start. */
+            vScroller: HTMLElement | null;
+            vScrollTop: number;
+            rectTop: number;
         } | null = null;
 
         const spread = (touches: TouchList): number => {
@@ -304,14 +354,18 @@ function PdfPages({ blob }: { blob: Blob }) {
             event.stopPropagation();
             const rect = scroller.getBoundingClientRect();
             const mid = midpoint(event.touches);
+            const vScroller = verticalScrollerOf(scroller);
             gesture = {
                 distance: spread(event.touches),
                 zoom: zoomRef.current,
                 preview: zoomRef.current,
                 ax: scroller.scrollLeft + (mid.x - rect.left),
-                ay: scroller.scrollTop + (mid.y - rect.top),
+                ay: mid.y - rect.top,
                 vx: mid.x - rect.left,
                 vy: mid.y - rect.top,
+                vScroller,
+                vScrollTop: vScroller ? vScroller.scrollTop : 0,
+                rectTop: rect.top,
             };
         };
 
@@ -331,26 +385,51 @@ function PdfPages({ blob }: { blob: Blob }) {
             const rect = scroller.getBoundingClientRect();
             const mid = midpoint(event.touches);
             gesture.vx = mid.x - rect.left;
-            gesture.vy = mid.y - rect.top;
-            scroller.scrollLeft = gesture.ax * scale - gesture.vx;
-            scroller.scrollTop = gesture.ay * scale - gesture.vy;
+            gesture.vy = mid.y - gesture.rectTop;
+            scroller.scrollLeft = Math.max(0, gesture.ax * scale - gesture.vx);
+            const deltaY = gesture.ay * scale - gesture.vy;
+            if (scale >= 1) {
+                if (gesture.vScroller) {
+                    gesture.vScroller.scrollTop = gesture.vScrollTop;
+                }
+                scroller.scrollTop = Math.max(0, deltaY);
+            } else {
+                scroller.scrollTop = 0;
+                if (gesture.vScroller) {
+                    gesture.vScroller.scrollTop = Math.max(
+                        0,
+                        gesture.vScrollTop + deltaY
+                    );
+                }
+            }
         };
 
         const end = () => {
             if (!gesture) return;
-            const { preview, zoom: base, ax, ay, vx, vy } = gesture;
+            const {
+                preview,
+                zoom: base,
+                ax,
+                ay,
+                vx,
+                vy,
+                vScroller,
+                vScrollTop,
+            } = gesture;
             gesture = null;
             if (preview === base) {
                 // Nothing to commit: drop the preview transform and snap
                 // back to the current zoom.
                 const holder = holderRef.current;
                 if (holder) holder.style.transform = "";
+                scroller.scrollTop = 0;
+                if (vScroller) vScroller.scrollTop = vScrollTop;
                 return;
             }
             const scale = preview / base;
             scrollTargetRef.current = {
-                x: ax * scale - vx,
-                y: ay * scale - vy,
+                x: Math.max(0, ax * scale - vx),
+                y: Math.max(0, vScrollTop + ay * scale - vy),
             };
             // The preview transform is dropped by the layout effect that
             // commits the zoom: the pages stretch to the new width at the
