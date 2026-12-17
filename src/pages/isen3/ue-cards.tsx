@@ -1,3 +1,4 @@
+import { moduleGoal } from "@/lib/utils/module-goal";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, Lock, Pencil, X } from "lucide-react";
@@ -50,9 +51,117 @@ function slotGridClass(count: number): string {
 
 function hasRemainingSlots(ue: EvaluatedUe): boolean {
     return ue.modules.some(
-        (m) =>
-            isGradedModule(m) &&
-            m.slots.some((s) => s.realAverage === null)
+        (m) => isGradedModule(m) && m.slots.some((s) => s.realAverage === null)
+    );
+}
+function ModuleGoal({
+    mod,
+    apply,
+}: {
+    mod: EvaluatedModule;
+    apply: (id: string, value: number) => void;
+}) {
+    const { t } = useTranslation();
+    const [open, setOpen] = useState(false);
+    const [raw, setRaw] = useState("10");
+    const [offsets, setOffsets] = useState<Record<string, number>>({});
+    const pending = mod.slots.filter((s) => s.realAverage === null);
+    if (!pending.length) return null;
+    const target = Number(raw.replace(",", "."));
+    const result =
+        /^\d{1,2}([.,]\d{0,2})?$/.test(raw) && target <= 20
+            ? moduleGoal(mod.slots, target, offsets)
+            : null;
+    const grades = result?.grades;
+    return (
+        <div className="mb-2 text-xs">
+            <button
+                type="button"
+                aria-expanded={open}
+                className="rounded-full bg-mauria-accent/10 px-3 py-1.5 font-semibold text-mauria-accent"
+                onClick={() => setOpen(!open)}
+            >
+                {t("isen3Page.goal.title")}
+            </button>
+            {open && (
+                <div className="mt-2 space-y-2 rounded-xl bg-black/[0.04] p-3 dark:bg-white/[0.06]">
+                    <label className="flex items-center justify-between gap-2 font-semibold">
+                        {t("isen3Page.goal.target")}
+                        <input
+                            className="w-16 rounded-lg bg-background p-2 text-center"
+                            inputMode="decimal"
+                            value={raw}
+                            onChange={(e) => setRaw(e.target.value)}
+                        />
+                    </label>
+                    {pending.length > 1 && (
+                        <p className="text-muted-foreground">
+                            {t("isen3Page.goal.hint")}
+                        </p>
+                    )}
+                    {pending.map(({ slot }) => (
+                        <label
+                            key={slot.id}
+                            className="flex items-center justify-between gap-2"
+                        >
+                            {t(
+                                `isen3Page.evalShortTypes.${getShortEvalKey(
+                                    slot.type,
+                                    mod.slots.map((s) => s.slot.type)
+                                )}`
+                            )}
+                            {pending.length > 1 && (
+                                <select
+                                    className="rounded-lg bg-background p-1.5"
+                                    value={offsets[slot.id] ?? 0}
+                                    onChange={(e) =>
+                                        setOffsets({
+                                            ...offsets,
+                                            [slot.id]: Number(e.target.value),
+                                        })
+                                    }
+                                >
+                                    <option value={2}>
+                                        {t("isen3Page.goal.easy")}
+                                    </option>
+                                    <option value={0}>
+                                        {t("isen3Page.goal.medium")}
+                                    </option>
+                                    <option value={-2}>
+                                        {t("isen3Page.goal.hard")}
+                                    </option>
+                                </select>
+                            )}
+                            <strong className="tabular-nums">
+                                {fmt(grades?.[slot.id])}
+                            </strong>
+                        </label>
+                    ))}
+                    {grades ? (
+                        <button
+                            type="button"
+                            className="w-full rounded-lg bg-mauria-accent py-2 font-bold text-white"
+                            onClick={() => {
+                                Object.entries(grades).forEach(([id, value]) =>
+                                    apply(id, value)
+                                );
+                                setOpen(false);
+                            }}
+                        >
+                            {t("isen3Page.goal.apply")}
+                        </button>
+                    ) : (
+                        <p role="status">
+                            {result
+                                ? t("isen3Page.goal.max", {
+                                      max: fmt(result.maximum),
+                                  })
+                                : t("isen3Page.goal.invalid")}
+                        </p>
+                    )}
+                </div>
+            )}
+        </div>
     );
 }
 
@@ -125,6 +234,7 @@ function ModuleSection({
                 </span>
             </div>
 
+            <ModuleGoal mod={mod} apply={onSimulate} />
             {/* Double pilule : Moyenne matière / Moyenne prévue */}
             <div className="mb-2.5 grid grid-cols-2 gap-2">
                 <div className="rounded-[14px] border border-black/[0.08] bg-black/[0.035] px-2 py-2 text-center dark:border-white/[0.09] dark:bg-white/[0.07]">
@@ -180,7 +290,9 @@ function ModuleSection({
                             >
                                 <span
                                     className="absolute right-1.5 top-1.5 text-muted-foreground/80"
-                                    title={t("isen3Page.tile.aurionGradeTooltip")}
+                                    title={t(
+                                        "isen3Page.tile.aurionGradeTooltip"
+                                    )}
                                 >
                                     <Lock className="h-2.5 w-2.5" />
                                 </span>
@@ -197,7 +309,8 @@ function ModuleSection({
                         );
                     }
 
-                    const isSim = slot.isSimulated && slot.simulatedValue !== null;
+                    const isSim =
+                        slot.isSimulated && slot.simulatedValue !== null;
                     const isEditing = slot.slot.id === activeSlotId;
 
                     return (
